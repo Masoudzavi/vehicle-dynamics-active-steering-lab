@@ -1,5 +1,7 @@
 // Every number quoted in a lesson is computed here from the tested core.
-import { runLinear, suite } from "../core/control.js";
+import { abscissa, runLinear, suite } from "../core/control.js";
+import { discretise, errorCovariance, kalmanGain, luenbergerGain, torqueBias } from "../core/estimate.js";
+import { solve } from "../core/linalg.js";
 import { metrics } from "../core/metrics.js";
 import { G, matrices, poles, signals, steadyGains } from "../core/model.js";
 import { simulate, timeGrid } from "../core/sim.js";
@@ -67,6 +69,82 @@ export function yawStep(p, v, band = 0.02, k = 0) {
     settling: last === t.length - 1 ? null : t[last + 1] };
 }
 
+/** Both estimators for noise multiples of the nominal values, with their steady errors. */
+export function estimators(data, { sensor = 1, process = 1, speedUp = 1 } = {}) {
+  const e = data.estimation;
+  const v = data.nominal.v;
+  const Ts = e.sample_time;
+  const W = (process * e.torque_noise_std) ** 2 * Ts;
+  const R = (sensor * e.yaw_noise_std) ** 2;
+  const { Ad, Bd, Qd } = discretise(data.vehicle, v, 1, Ts, W);
+  const gains = { kalman: kalmanGain(Ad, Qd, R),
+    observer: luenbergerGain(Ad, Ts, data.observer_poles.map((s) => s * speedUp)) };
+  const Gd = [Bd[0][1], Bd[1][1]];
+  const none = [[0, 0], [0, 0]];
+  return Object.fromEntries(Object.entries(gains).map(([name, L]) => [name, {
+    L,
+    std: Math.sqrt(errorCovariance(Ad, Qd, R, L)[0][0]),
+    noiseStd: Math.sqrt(errorCovariance(Ad, none, R, L)[0][0]),
+    bias: torqueBias(Ad, Gd, L, data.experiment.torque)[0],
+  }]));
+}
+
+/** Return ratio at the steering input for integral state feedback with fixed gains, as [re, im]. */
+export function loopGain(system, K, omega) {
+  const { A, B } = system;
+  const [rRe, rIm] = yawResponse(system, omega);
+  const det = A[0][0] * A[1][1] - A[0][1] * A[1][0];
+  const [dRe, dIm] = [det - omega ** 2, -(A[0][0] + A[1][1]) * omega];
+  const norm = dRe ** 2 + dIm ** 2;
+  const [n1, n0] = [B[0], A[0][1] * B[1] - A[1][1] * B[0]];
+  const vyRe = (n0 * dRe + n1 * omega * dIm) / norm;
+  const vyIm = (n1 * omega * dRe - n0 * dIm) / norm;
+  return [K[0] * vyRe + K[1] * rRe + (K[2] * rIm) / omega, K[0] * vyIm + K[1] * rIm - (K[2] * rRe) / omega];
+}
+
+/** Phase margin, delay margin and peak sensitivity of that loop; meaningful only if it is stable. */
+export function margins(system, K) {
+  const at = (w) => loopGain(system, K, w);
+  let peak = 0;
+  let phase = null;
+  let delay = null;
+  let previous = null;
+  for (let i = 0; i <= 3600; i += 1) {
+    const w = 10 ** (-2 + i / 600);
+    const [re, im] = at(w);
+    peak = Math.max(peak, 1 / Math.hypot(1 + re, im));
+    const over = Math.hypot(re, im) - 1;
+    if (previous && over * previous.over < 0) {
+      let [lo, hi] = [previous.w, w];
+      for (let k = 0; k < 40; k += 1) {
+        const mid = (lo + hi) / 2;
+        if ((Math.hypot(...at(mid)) - 1) * previous.over > 0) lo = mid;
+        else hi = mid;
+      }
+      const [a, b] = at(lo);
+      const margin = Math.atan2(-b, -a);
+      if (margin > 0 && (delay === null || margin / lo < delay)) {
+        delay = margin / lo;
+        phase = margin / DEG;
+      }
+    }
+    previous = { w, over };
+  }
+  return { phase, delay, peak };
+}
+
+/** Highest speed up to which the fixed design stays stable, searched between lo and hi. */
+export function stabilityLimit(p, controller, lo, hi) {
+  let [a, b] = [lo, hi];
+  if (abscissa(p, b, 1, controller) < 0) return null;
+  for (let i = 0; i < 40; i += 1) {
+    const mid = (a + b) / 2;
+    if (abscissa(p, mid, 1, controller) < 0) a = mid;
+    else b = mid;
+  }
+  return a;
+}
+
 export function facts(data) {
   const p = data.vehicle;
   const v = data.nominal.v;
@@ -100,7 +178,41 @@ export function facts(data) {
   const det2 = system.A[0][0] * system.B[1] - system.B[0] * system.A[1][0];
   const rhs = [-system.A[0][1] * r, -system.A[1][1] * r - torque];
   const steerWithTorque = (system.A[0][0] * rhs[1] - system.A[1][0] * rhs[0]) / det2;
+  const nominal = estimators(data);
+  const d = data.design;
+  const M = data.experiment.torque;
+  const observerBias = solve([[d.A[0][0], d.A[0][1] - d.L[0]], [d.A[1][0], d.A[1][1] - d.L[1]]], [0, -M / p.J])[0];
+  const real = poles(system.A)[0].re;
+  const five = [...data.pole_factors.map((x) => x * real), ...data.observer_poles].sort((x, y) => x - y);
+  const run = (name) => metrics(runLinear(p, v, 1, controllers[name], experiment), experiment);
+  const observer = run("observer_integral");
+  const estimated = run("observer_estimated_integral");
+  const loop = margins(system, d.K);
   return {
+    sampledPole1: Math.exp(data.observer_poles[0] * data.estimation.sample_time),
+    sampledPole2: Math.exp(data.observer_poles[1] * data.estimation.sample_time),
+    observerBias: nominal.observer.bias,
+    observerNoiseStd: nominal.observer.noiseStd,
+    observerStd: nominal.observer.std,
+    kalmanBias: nominal.kalman.bias,
+    kalmanStd: nominal.kalman.std,
+    kalmanNoiseStd: nominal.kalman.noiseStd,
+    kalmanGain1: nominal.kalman.L[0],
+    kalmanGain2: nominal.kalman.L[1],
+    pole1: five[0],
+    pole2: five[1],
+    pole3: five[2],
+    pole4: five[3],
+    pole5: five[4],
+    designBias: observerBias,
+    observerPeakPct: observer.torque_peak_pct,
+    estimatedPeakPct: estimated.torque_peak_pct,
+    estimatedFinalPct: estimated.final_error_pct,
+    knownPeakPct: run("observer_known_torque").torque_peak_pct,
+    phaseMarginDeg: loop.phase,
+    delayMarginMs: 1000 * loop.delay,
+    peakSensitivity: loop.peak,
+    speedLimit: stabilityLimit(p, controllers.state_feedback, v, 60),
     yawZero: zeros(p, v).yaw,
     lateralZero: zeros(p, v).lateral,
     dcYaw: dc,

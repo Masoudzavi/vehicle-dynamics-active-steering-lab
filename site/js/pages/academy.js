@@ -7,11 +7,13 @@ import l5 from "../lessons/l5.js";
 import l6 from "../lessons/l6.js";
 import l7 from "../lessons/l7.js";
 import l8 from "../lessons/l8.js";
+import l9 from "../lessons/l9.js";
+import l10 from "../lessons/l10.js";
+import l11 from "../lessons/l11.js";
+import l12 from "../lessons/l12.js";
 import { fail, load, shell } from "../views/shell.js";
 
-const LESSONS = [l1, l2, l3, l4, l5, l6, l7, l8];
-const PLANNED = ["Luenberger state estimation", "Kalman estimation", "Observer-based steering",
-  "Robustness and engineering verification"];
+const LESSONS = [l1, l2, l3, l4, l5, l6, l7, l8, l9, l10, l11, l12];
 const content = document.getElementById("content");
 let redraw = () => {};
 shell(() => redraw());
@@ -22,8 +24,7 @@ function index() {
     <p class="lede">From the first velocity vector to a verified steering design. Each lesson builds the
       intuition, derives the equations, lets you experiment and ends with exercises.</p>
     <ol class="lessons">${LESSONS.map((l, i) => `<li class="panel"><a href="#l${i + 1}">${l.title}</a>
-      <p>${l.summary}</p></li>`).join("")}${PLANNED.map((title) => `<li class="panel planned">${title}
-      <small>planned</small></li>`).join("")}</ol>`;
+      <p>${l.summary}</p></li>`).join("")}</ol>`;
   redraw = () => {};
 }
 

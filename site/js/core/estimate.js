@@ -1,5 +1,5 @@
 // Sampled predictor: xh[k+1] = Ad xh[k] + Bd delta[k] + L (y[k] - r_hat[k]).
-import { dot, expm, mul, placeReal, transpose, zeros, zoh } from "./linalg.js";
+import { dot, expm, mul, placeReal, solve, transpose, zeros, zoh } from "./linalg.js";
 import { matrices } from "./model.js";
 
 export function estimate(p, v, Ts, L, delta, y) {
@@ -95,4 +95,23 @@ export function record(p, v, settings, options) {
     x = [0, 1].map((i) => dot(Ad[i], x) + Bd[i][0] * delta + Bd[i][1] * mz + w[i]);
   }
   return out;
+}
+
+/** Steady error covariance of a stable predictor gain: P = F P F' + Qd + R L L', by doubling. */
+export function errorCovariance(Ad, Qd, R, L) {
+  let F = Ad.map((row, i) => [row[0], row[1] - L[i]]);
+  let P = Qd.map((row, i) => row.map((q, j) => q + R * L[i] * L[j]));
+  for (let k = 0; k < 40; k += 1) {
+    const step = mul(mul(F, P), transpose(F));
+    P = P.map((row, i) => row.map((v, j) => v + step[i][j]));
+    F = mul(F, F);
+    if (Math.max(...F.flat().map(Math.abs)) < 1e-9) return P;
+  }
+  throw new RangeError("the estimator is not stable");
+}
+
+/** Steady error x - xh of a sampled predictor while an unknown yaw moment M acts. */
+export function torqueBias(Ad, Gd, L, M) {
+  const E = [[1 - Ad[0][0], L[0] - Ad[0][1]], [-Ad[1][0], 1 - (Ad[1][1] - L[1])]];
+  return solve(E, [Gd[0] * M, Gd[1] * M]);
 }

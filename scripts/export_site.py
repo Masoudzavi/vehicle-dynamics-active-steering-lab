@@ -9,12 +9,13 @@ import sys
 from pathlib import Path
 
 import numpy as np
+from scipy.linalg import solve_discrete_lyapunov
 from scipy.optimize import brentq
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from vdlab import actuator, closed_loop, control_config, controllers, estimation, params, properties, robustness  # noqa: E402
+from vdlab import actuator, closed_loop, control_config, controllers, estimation, loops, params, properties, robustness  # noqa: E402
 from vdlab.model import matrices  # noqa: E402
 from vdlab.simulate import simulate, time_grid, zoh  # noqa: E402
 
@@ -86,7 +87,47 @@ def lesson_facts(cfg, settings):
     suite = controllers.suite(design)
     runs = {name: closed_loop.metrics(cfg, closed_loop.run_linear(cfg, suite[name], settings), settings)
             for name in ("yaw_pi", "integral_state_feedback")}
+    est = control_config.load(params.CONFIG / "estimation.yaml")
+    Ts, M = est["sample_time"], float(settings["torque"])
+    W, V = estimation.intensities(est)
+    Ad, _, Gd, _ = estimation.discretise(cfg, Ts, W)
+    out_C = np.array([0.0, 1.0])
+    sampled = {}
+    for name, L in (("kalman", estimation.kalman_gain(cfg, Ts, W, V)),
+                    ("observer", estimation.luenberger_gain(cfg, Ts, settings["observer_poles"]))):
+        closed_loop_error = Ad - np.outer(L, out_C)
+        noise = solve_discrete_lyapunov(closed_loop_error, np.outer(L, L) * V / Ts)
+        sampled[name] = {
+            "L": L, "std": float(np.sqrt(estimation.predicted_covariance(cfg, L, Ts, W, V)[0, 0])),
+            "noise": float(np.sqrt(noise[0, 0])),
+            "bias": float(np.linalg.solve(np.eye(2) - closed_loop_error, Gd * M)[0])}
+    five = np.sort(np.linalg.eigvals(closed_loop.assemble(cfg, suite["observer_integral"])[0]).real)
+    for name in ("observer_integral", "observer_estimated_integral", "observer_known_torque"):
+        runs[name] = closed_loop.metrics(cfg, closed_loop.run_linear(cfg, suite[name], settings), settings)
+    loop = loops.analyse(cfg, suite["integral_state_feedback"], observer_input="applied")
+
+    def growth(speed):
+        changed = robustness.variant(cfg, v=speed)
+        return float(np.linalg.eigvals(closed_loop.assemble(changed, suite["state_feedback"])[0]).real.max())
+
     return {
+        "sampledPole1": float(np.exp(settings["observer_poles"][0] * Ts)),
+        "sampledPole2": float(np.exp(settings["observer_poles"][1] * Ts)),
+        "observerBias": sampled["observer"]["bias"], "observerNoiseStd": sampled["observer"]["noise"],
+        "observerStd": sampled["observer"]["std"], "kalmanBias": sampled["kalman"]["bias"],
+        "kalmanStd": sampled["kalman"]["std"], "kalmanNoiseStd": sampled["kalman"]["noise"],
+        "kalmanGain1": sampled["kalman"]["L"][0], "kalmanGain2": sampled["kalman"]["L"][1],
+        "pole1": five[0], "pole2": five[1], "pole3": five[2], "pole4": five[3], "pole5": five[4],
+        "designBias": float(np.linalg.solve(A - np.outer(design["L"], out_C), [0.0, -M / p.J])[0]),
+        "observerPeakPct": runs["observer_integral"]["torque_peak_pct"],
+        "estimatedPeakPct": runs["observer_estimated_integral"]["torque_peak_pct"],
+        "estimatedFinalPct": runs["observer_estimated_integral"]["steady_state_error_pct"]
+        if "steady_state_error_pct" in runs["observer_estimated_integral"]
+        else closed_loop.steady_state_error_pct(cfg, suite["observer_estimated_integral"], settings),
+        "knownPeakPct": runs["observer_known_torque"]["torque_peak_pct"],
+        "phaseMarginDeg": loop["crossovers"][0]["phase_margin_deg"],
+        "delayMarginMs": 1000 * loop["delay_margin_s"], "peakSensitivity": loop["sensitivity_peak"],
+        "speedLimit": float(brentq(growth, cfg.v, 60.0, xtol=1e-10)),
         "yawZero": yaw_zero, "lateralZero": lateral_zero, "dcYaw": dc, "understeerK": gradient,
         "understeerDegPerG": properties.understeer_gradient_deg_per_g(p),
         "characteristicSpeed": float(np.sqrt(p.L / gradient)),

@@ -20,6 +20,10 @@ import l5 from "../../site/js/lessons/l5.js";
 import l6 from "../../site/js/lessons/l6.js";
 import l7 from "../../site/js/lessons/l7.js";
 import l8 from "../../site/js/lessons/l8.js";
+import l9 from "../../site/js/lessons/l9.js";
+import l10 from "../../site/js/lessons/l10.js";
+import l11 from "../../site/js/lessons/l11.js";
+import l12 from "../../site/js/lessons/l12.js";
 import { tex } from "../../site/js/lessons/tex.js";
 
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
@@ -160,6 +164,12 @@ test("frequency response agrees with its zero and its steady gain", () => {
   assert.ok(zeros(data.vehicle, 10).lateral < 0 && zeros(data.vehicle, 30).lateral > 0);
 });
 
+test("an observer told the moment behaves like full state feedback", () => {
+  const known = facts(data);
+  near(known.knownPeakPct, known.isfPeakPct, 1e-6, "peak");
+  assert.ok(known.peakSensitivity <= 1);
+});
+
 test("equations become MathML and unknown commands are refused", () => {
   const out = tex("\\frac{v_y}{v} = \\matrix{{1 & 0;;0 & 1}}");
   assert.match(out, /^<math display="block">.*<mfrac><mrow><msub><mi>v<\/mi><mi>y<\/mi><\/msub><\/mrow>/);
@@ -169,7 +179,7 @@ test("equations become MathML and unknown commands are refused", () => {
 
 test("every lesson has the required parts and its equations parse", () => {
   const known = facts(data);
-  for (const lesson of [l1, l2, l3, l4, l5, l6, l7, l8]) {
+  for (const lesson of [l1, l2, l3, l4, l5, l6, l7, l8, l9, l10, l11, l12]) {
     for (const html of [lesson.derivation(), lesson.notice(known)]) assert.doesNotMatch(html, /\\[a-z]|undefined|NaN/);
     const exercises = lesson.exercises(known);
     assert.ok(exercises.length >= 3 && exercises.length <= 4 && lesson.mistakes.length >= 3);

@@ -104,8 +104,6 @@ mtd { padding: 0 .4em; }
   list-style-position: inside; }
 .lessons a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
 .lessons p { margin: 0; color: var(--ink-2); }
-.lessons .planned { color: var(--ink-2); }
-.lessons small { display: block; }
 .pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 32px; }
 .pager a, .lesson > p > a { display: inline-flex; align-items: center; min-height: 44px; }
 .lesson math[display="block"] { margin: 16px 0; }
