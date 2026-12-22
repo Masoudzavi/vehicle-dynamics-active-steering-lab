@@ -15,7 +15,7 @@ from the new analyses.
 
 **Status:** scientific core, historical replay, controllers, estimators and validation studies are in
 place. The website has five laboratories (driving, controllers, actuator limits, estimation and
-robustness). The Academy holds the first four of twelve lessons; the rest and
+robustness). The Academy holds the first eight of twelve lessons; the rest and
 the research gallery are not built yet.
 
 - [Controller benchmark](results/reports/CONTROLLER_BENCHMARK.md)

@@ -111,3 +111,4 @@ mtd { padding: 0 .4em; }
 .lesson math[display="block"] { margin: 16px 0; }
 .lesson .views .chart svg { max-width: 640px; }
 .lesson .views canvas { height: 240px; }
+.chart svg path.cursor { fill: none; }

@@ -42,7 +42,7 @@ export function chart(container, options) {
     svg.append(node("text", { x: LEFT - 6, y: py(v) + 4, "text-anchor": "end" }, Number(v.toPrecision(3))));
   }
   for (const v of ticks(xLo, end)) {
-    svg.append(node("text", { x: px(v), y: H - 8, "text-anchor": "middle" }, `${Number(v.toPrecision(3))} ${xUnit}`));
+    svg.append(node("text", { x: px(v), y: H - 8, "text-anchor": px(v) > W - 30 ? "end" : "middle" }, `${Number(v.toPrecision(3))} ${xUnit}`));
   }
   if (near) {
     for (const v of [limit, -limit].filter((x) => x <= hi && x >= lo)) {

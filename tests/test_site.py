@@ -75,7 +75,7 @@ def test_every_navigation_target_and_script_exists():
 
 def test_lesson_examples_run():
     examples = sorted((ROOT / "site" / "examples").glob("*.py"))
-    assert len(examples) == 4
+    assert len(examples) == 8
     for example in examples:
         result = subprocess.run([sys.executable, str(example)], cwd=ROOT, capture_output=True, text=True)
         assert result.returncode == 0 and result.stdout.strip(), f"{example.name}: {result.stderr}"

@@ -11,11 +11,15 @@ import { metrics } from "../../site/js/core/metrics.js";
 import { envelope, matrices } from "../../site/js/core/model.js";
 import { pose, simulate, timeGrid } from "../../site/js/core/sim.js";
 
-import { facts, reachability, singularSpeed } from "../../site/js/lessons/facts.js";
+import { facts, reachability, singularSpeed, yawResponse, zeros } from "../../site/js/lessons/facts.js";
 import l1 from "../../site/js/lessons/l1.js";
 import l2 from "../../site/js/lessons/l2.js";
 import l3 from "../../site/js/lessons/l3.js";
 import l4 from "../../site/js/lessons/l4.js";
+import l5 from "../../site/js/lessons/l5.js";
+import l6 from "../../site/js/lessons/l6.js";
+import l7 from "../../site/js/lessons/l7.js";
+import l8 from "../../site/js/lessons/l8.js";
 import { tex } from "../../site/js/lessons/tex.js";
 
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
@@ -145,6 +149,17 @@ test("the unreachable speed really is unreachable, and only there", () => {
   assert.equal(singularSpeed({ ...data.vehicle, J: 1.01 * data.vehicle.m * data.vehicle.lf * data.vehicle.lr }), null);
 });
 
+test("frequency response agrees with its zero and its steady gain", () => {
+  const system = matrices(data.vehicle, 30);
+  const [re, im] = yawResponse(system, 0);
+  near(re, facts(data).dcYaw, 1e-12, "steady gain");
+  assert.equal(Math.abs(im), 0);
+  // far above the poles the response falls as B2 / s
+  const omega = 1e6;
+  near(yawResponse(system, omega)[1], -system.B[1] / omega, 1e-4, "high frequency");
+  assert.ok(zeros(data.vehicle, 10).lateral < 0 && zeros(data.vehicle, 30).lateral > 0);
+});
+
 test("equations become MathML and unknown commands are refused", () => {
   const out = tex("\\frac{v_y}{v} = \\matrix{{1 & 0;;0 & 1}}");
   assert.match(out, /^<math display="block">.*<mfrac><mrow><msub><mi>v<\/mi><mi>y<\/mi><\/msub><\/mrow>/);
@@ -154,7 +169,7 @@ test("equations become MathML and unknown commands are refused", () => {
 
 test("every lesson has the required parts and its equations parse", () => {
   const known = facts(data);
-  for (const lesson of [l1, l2, l3, l4]) {
+  for (const lesson of [l1, l2, l3, l4, l5, l6, l7, l8]) {
     for (const html of [lesson.derivation(), lesson.notice(known)]) assert.doesNotMatch(html, /\\[a-z]|undefined|NaN/);
     const exercises = lesson.exercises(known);
     assert.ok(exercises.length >= 3 && exercises.length <= 4 && lesson.mistakes.length >= 3);

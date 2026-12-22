@@ -72,7 +72,33 @@ def lesson_facts(cfg, settings):
     front, rear = p.m * v * r * p.lr / p.L, p.m * v * r * p.lf / p.L
     g = 9.80665
     r_limit = cfg.envelope["ay_max_g"] * g / v
+    lateral_zero, yaw_zero = properties.zeros(A, B)
+    gradient = properties.understeer_gradient(p)
+    dc = properties.steady_state_gains(A, B)[1]
+    closed_A, closed_B, _ = controllers.yaw_damping(A, B, cfg.k_yaw)
+    matched = controllers.yaw_damping(A, B, cfg.k_yaw, match_open_loop_gain=True)[2]
+    closed_dc = properties.steady_state_gains(closed_A, closed_B)[1]
+    closed_y = simulate(closed_A, closed_B, np.ones((len(t), 1)), h)[:, 1] / closed_dc
+    # equilibrium with the outside moment: unknowns vy and steering at the reference yaw rate
+    held = np.linalg.solve(np.column_stack([A[:, 0], B[:, 0]]),
+                           -A[:, 1] * r - np.array([0.0, float(settings["torque"]) / p.J]))
+    design = controllers.design(cfg, settings)
+    suite = controllers.suite(design)
+    runs = {name: closed_loop.metrics(cfg, closed_loop.run_linear(cfg, suite[name], settings), settings)
+            for name in ("yaw_pi", "integral_state_feedback")}
     return {
+        "yawZero": yaw_zero, "lateralZero": lateral_zero, "dcYaw": dc, "understeerK": gradient,
+        "understeerDegPerG": properties.understeer_gradient_deg_per_g(p),
+        "characteristicSpeed": float(np.sqrt(p.L / gradient)),
+        "turnSteerDeg": float(np.degrees((p.L + gradient * 20**2) / 100)),
+        "neutralRearStiffness": p.cf * p.lf / p.lr, "closedDc": closed_dc, "prefilter": matched,
+        "closedWn": float(np.sqrt(np.linalg.det(closed_A))), "closedZeta": properties.damping_ratio(closed_A),
+        "closedOvershootPct": float(100 * (closed_y.max() - 1)), "piKi": design["ki"],
+        "steerNoTorqueDeg": float(np.degrees(r / dc)), "steerTorqueDeg": float(np.degrees(held[1])),
+        "piPeakPct": runs["yaw_pi"]["torque_peak_pct"],
+        "isfPeakPct": runs["integral_state_feedback"]["torque_peak_pct"],
+        "piSteerDeg": runs["yaw_pi"]["peak_steer_deg"],
+        "isfSteerDeg": runs["integral_state_feedback"]["peak_steer_deg"],
         "exSideslipDeg": float(np.degrees(np.arctan(-0.5 / 20))), "exRadius": float(np.hypot(20, 0.5) / 0.2),
         "exAy": v * r, "exAyG": v * r / g,
         "vyZeroSpeed": properties.lateral_zero_crossing_speed(p),
