@@ -1,0 +1,15 @@
+# Declared BEFORE the P2 results were generated. Noise levels are assumptions, not sensor data.
+sample_time:      {value: 0.01,  unit: "s",     source: assumption, note: "100 Hz sampled estimators"}
+yaw_noise_std:    {value: 0.002, unit: "rad/s", source: assumption, note: "per sample; V = std^2 * Ts"}
+torque_noise_std: {value: 200.0, unit: "N*m",   source: assumption, note: "process yaw moment; W = std^2 * Ts"}
+steer_amplitude:  {value: 0.01,  unit: "rad",   source: assumption}
+steer_frequency:  {value: 0.5,   unit: "Hz",    source: assumption}
+horizon:          {value: 10.0,  unit: "s",     source: assumption}
+statistics_from:  {value: 1.0,   unit: "s",     source: assumption}
+initial_vy:       {value: 0.5,   unit: "m/s",   source: assumption, note: "truth only; estimators start at zero"}
+initial_r:        {value: 0.05,  unit: "rad/s", source: assumption}
+torque_step:      {value: 1000.0, unit: "N*m",  source: course, note: "unknown to the estimators"}
+torque_step_time: {value: 5.0,   unit: "s",     source: assumption}
+seeds:            {value: 50,    unit: "-",     source: assumption}
+noise_factors:    {value: [0.25, 1.0, 4.0], unit: "-", source: assumption}
+mismatch_mu:      {value: 0.7,   unit: "-",     source: course}

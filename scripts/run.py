@@ -1,6 +1,7 @@
-"""Regenerate every P1 result: corrected summary, historical data, gates and recovered plots."""
+"""Regenerate every result: corrected studies, historical replay, gates and plots."""
 import argparse
 import hashlib
+import io
 import json
 import platform
 import sys
@@ -16,6 +17,9 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import p2  # noqa: E402
 
 from vdlab import corrected, gates, params, replay  # noqa: E402
 
@@ -68,9 +72,15 @@ def plot(path, columns, x, prefixes, title):
     ax.grid(alpha=0.3)
     ax.legend(fontsize=7)
     fig.tight_layout()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(path, metadata={"Date": None, "Creator": "vdlab"})
+    save_figure(fig, path)
+
+
+def save_figure(fig, path):
+    """LF line endings on every platform, no timestamp."""
+    buffer = io.BytesIO()
+    fig.savefig(buffer, format="svg", metadata={"Date": None, "Creator": "vdlab"})
     plt.close(fig)
+    write_text(path, buffer.getvalue().decode("utf-8").replace("\r\n", "\n"))
 
 
 def clean(obj):
@@ -105,6 +115,7 @@ def main():
         for dataset, x, prefixes, title in PLOTS[name]:
             plot(out / "figures" / f"{name}_{dataset}.svg", thin(result["datasets"][dataset])[0], x, prefixes, title)
         index[name] = {"notes": result["notes"], "row_stride": strides}
+    p2.write(cfg, out, write_csv, write_json, write_text, save_figure, thin, plt)
     rows = gates.evaluate(printed, gates.load())
     write_json(out / "gates.json", {"counts": gates.counts(rows), "gates": rows})
     write_json(out / "replay_index.json", index)

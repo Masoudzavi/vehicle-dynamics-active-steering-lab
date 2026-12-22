@@ -1,0 +1,17 @@
+# Declared BEFORE the P2 results were generated; not tuned to improve them.
+reference:      {value: 0.05,   unit: "rad/s", source: course}
+torque:         {value: 1000.0, unit: "N*m",   source: course}
+torque_time:    {value: 2.0,    unit: "s",     source: course}
+horizon:        {value: 5.0,    unit: "s",     source: course}
+dt:             {value: 0.001,  unit: "s",     source: assumption}
+settling_band:  {value: 0.02,   unit: "-",     source: course}
+robust_mu:      {value: [1.0, 0.7, 0.3], unit: "-", source: course}
+pi_kp:          {value: 1.0,    unit: "s",     source: assumption, note: "owner-approved design choice; ki is derived"}
+pole_factors:   {value: [1.0, 1.2, 5.0], unit: "-", source: course, note: "times the open-loop real part"}
+observer_poles: {value: [-50.0, -60.0], unit: "1/s", source: course}
+limits_nominal:
+  angle: {value: 3.0,  unit: "deg",   source: assumption, note: "added active-steering angle"}
+  rate:  {value: 15.0, unit: "deg/s", source: assumption}
+limits_stress:
+  angle: {value: 0.5,  unit: "deg",   source: assumption, note: "below the angle needed to track without the torque"}
+  rate:  {value: 5.0,  unit: "deg/s", source: assumption}

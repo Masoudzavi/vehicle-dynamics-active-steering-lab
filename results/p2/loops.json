@@ -1,0 +1,755 @@
+{
+ "feedforward": {
+  "label": "Open-loop feedforward (matched steady gain)",
+  "needs_vy": false,
+  "by_mu": {
+   "1.0": {
+    "poles": [
+     [
+      -5.575907842,
+      -5.704262961
+     ],
+     [
+      -5.575907842,
+      5.704262961
+     ]
+    ],
+    "stable": true,
+    "has_loop": false
+   },
+   "0.7": {
+    "poles": [
+     [
+      -3.90313549,
+      -4.831792696
+     ],
+     [
+      -3.90313549,
+      4.831792696
+     ]
+    ],
+    "stable": true,
+    "has_loop": false
+   },
+   "0.3": {
+    "poles": [
+     [
+      -1.672772353,
+      -3.214152187
+     ],
+     [
+      -1.672772353,
+      3.214152187
+     ]
+    ],
+    "stable": true,
+    "has_loop": false
+   }
+  }
+ },
+ "yaw_damping": {
+  "label": "Yaw-rate damping (matched steady gain)",
+  "needs_vy": false,
+  "by_mu": {
+   "1.0": {
+    "poles": [
+     [
+      -22.72557024,
+      0.0
+     ],
+     [
+      -9.41912996,
+      0.0
+     ]
+    ],
+    "stable": true,
+    "has_loop": true,
+    "sensitivity_peak": 0.9999969597,
+    "crossovers": [
+     {
+      "w_radps": 21.95751658,
+      "phase_margin_deg": 102.2584603
+     }
+    ],
+    "delay_margin_s": 0.08128181593,
+    "gain_range": {
+     "lower": null,
+     "upper": null
+    }
+   },
+   "0.7": {
+    "poles": [
+     [
+      -15.03055471,
+      0.0
+     ],
+     [
+      -7.470735431,
+      0.0
+     ]
+    ],
+    "stable": true,
+    "has_loop": true,
+    "sensitivity_peak": 0.9999985102,
+    "crossovers": [
+     {
+      "w_radps": 15.75017467,
+      "phase_margin_deg": 102.7441908
+     }
+    ],
+    "delay_margin_s": 0.1138542558,
+    "gain_range": {
+     "lower": null,
+     "upper": null
+    }
+   },
+   "0.3": {
+    "poles": [
+     [
+      -4.821705029,
+      -1.848896539
+     ],
+     [
+      -4.821705029,
+      1.848896539
+     ]
+    ],
+    "stable": true,
+    "has_loop": true,
+    "sensitivity_peak": 0.9999997264,
+    "crossovers": [
+     {
+      "w_radps": 7.411281182,
+      "phase_margin_deg": 104.5015489
+     }
+    ],
+    "delay_margin_s": 0.2460972749,
+    "gain_range": {
+     "lower": null,
+     "upper": null
+    }
+   }
+  }
+ },
+ "state_feedback": {
+  "label": "State feedback with prefilter",
+  "needs_vy": true,
+  "by_mu": {
+   "1.0": {
+    "poles": [
+     [
+      -6.691089411,
+      0.0
+     ],
+     [
+      -5.575907842,
+      0.0
+     ]
+    ],
+    "stable": true,
+    "has_loop": true,
+    "sensitivity_peak": 1.705469528,
+    "crossovers": [],
+    "delay_margin_s": null,
+    "gain_range": {
+     "lower": null,
+     "upper": 2.417486207
+    }
+   },
+   "0.7": {
+    "poles": [
+     [
+      -4.293449039,
+      -0.08291078557
+     ],
+     [
+      -4.293449039,
+      0.08291078557
+     ]
+    ],
+    "stable": true,
+    "has_loop": true,
+    "sensitivity_peak": 2.09215001,
+    "crossovers": [],
+    "delay_margin_s": null,
+    "gain_range": {
+     "lower": null,
+     "upper": 1.915614674
+    }
+   },
+   "0.3": {
+    "poles": [
+     [
+      -1.840049588,
+      -0.3622667407
+     ],
+     [
+      -1.840049588,
+      0.3622667407
+     ]
+    ],
+    "stable": true,
+    "has_loop": true,
+    "sensitivity_peak": 3.732859077,
+    "crossovers": [],
+    "delay_margin_s": null,
+    "gain_range": {
+     "lower": null,
+     "upper": 1.365901814
+    }
+   }
+  }
+ },
+ "yaw_pi": {
+  "label": "Yaw-only PI",
+  "needs_vy": false,
+  "by_mu": {
+   "1.0": {
+    "poles": [
+     [
+      -34.64383574,
+      0.0
+     ],
+     [
+      -12.91784112,
+      0.0
+     ],
+     [
+      -5.575907842,
+      0.0
+     ]
+    ],
+    "stable": true,
+    "has_loop": true,
+    "sensitivity_peak": 0.9999929948,
+    "crossovers": [
+     {
+      "w_radps": 43.33678525,
+      "phase_margin_deg": 84.69107311
+     }
+    ],
+    "delay_margin_s": 0.03410816156,
+    "gain_range": {
+     "lower": null,
+     "upper": null
+    }
+   },
+   "0.7": {
+    "poles": [
+     [
+      -16.49887988,
+      -4.360243396
+     ],
+     [
+      -16.49887988,
+      4.360243396
+     ],
+     [
+      -4.198549531,
+      0.0
+     ]
+    ],
+    "stable": true,
+    "has_loop": true,
+    "sensitivity_peak": 0.9999972987,
+    "crossovers": [
+     {
+      "w_radps": 31.05203101,
+      "phase_margin_deg": 80.54366058
+     }
+    ],
+    "delay_margin_s": 0.04527085743,
+    "gain_range": {
+     "lower": null,
+     "upper": null
+    }
+   },
+   "0.3": {
+    "poles": [
+     [
+      -7.018625691,
+      -8.287935865
+     ],
+     [
+      -7.018625691,
+      8.287935865
+     ],
+     [
+      -1.904024029,
+      0.0
+     ]
+    ],
+    "stable": true,
+    "has_loop": true,
+    "sensitivity_peak": 1.003791288,
+    "crossovers": [
+     {
+      "w_radps": 15.01929748,
+      "phase_margin_deg": 66.25219581
+     }
+    ],
+    "delay_margin_s": 0.07698888414,
+    "gain_range": {
+     "lower": null,
+     "upper": null
+    }
+   }
+  }
+ },
+ "integral_state_feedback": {
+  "label": "Integral state feedback (ideal)",
+  "needs_vy": true,
+  "by_mu": {
+   "1.0": {
+    "poles": [
+     [
+      -27.87953921,
+      0.0
+     ],
+     [
+      -6.691089411,
+      0.0
+     ],
+     [
+      -5.575907842,
+      0.0
+     ]
+    ],
+    "stable": true,
+    "has_loop": true,
+    "sensitivity_peak": 0.9999957199,
+    "crossovers": [
+     {
+      "w_radps": 29.74641502,
+      "phase_margin_deg": 91.1153925
+     }
+    ],
+    "delay_margin_s": 0.0534606808,
+    "gain_range": {
+     "lower": null,
+     "upper": null
+    }
+   },
+   "0.7": {
+    "poles": [
+     [
+      -17.35595682,
+      0.0
+     ],
+     [
+      -5.373309354,
+      -0.7025641617
+     ],
+     [
+      -5.373309354,
+      0.7025641617
+     ]
+    ],
+    "stable": true,
+    "has_loop": true,
+    "sensitivity_peak": 0.999998129,
+    "crossovers": [
+     {
+      "w_radps": 21.2136899,
+      "phase_margin_deg": 88.36055637
+     }
+    ],
+    "delay_margin_s": 0.07269751961,
+    "gain_range": {
+     "lower": null,
+     "upper": null
+    }
+   },
+   "0.3": {
+    "poles": [
+     [
+      -4.919946539,
+      -4.27403585
+     ],
+     [
+      -4.919946539,
+      4.27403585
+     ],
+     [
+      -2.204067862,
+      0.0
+     ]
+    ],
+    "stable": true,
+    "has_loop": true,
+    "sensitivity_peak": 0.999999841,
+    "crossovers": [
+     {
+      "w_radps": 9.98347119,
+      "phase_margin_deg": 77.72749103
+     }
+    ],
+    "delay_margin_s": 0.135884665,
+    "gain_range": {
+     "lower": null,
+     "upper": null
+    }
+   }
+  }
+ },
+ "observer_integral": {
+  "label": "Observer-based integral feedback",
+  "needs_vy": false,
+  "by_mu": {
+   "1.0": {
+    "poles": [
+     [
+      -60.0,
+      0.0
+     ],
+     [
+      -50.0,
+      0.0
+     ],
+     [
+      -27.87953921,
+      0.0
+     ],
+     [
+      -6.691089411,
+      0.0
+     ],
+     [
+      -5.575907842,
+      0.0
+     ]
+    ],
+    "stable": true,
+    "has_loop": true,
+    "sensitivity_peak": 1.238891183,
+    "crossovers": [
+     {
+      "w_radps": 41.38535264,
+      "phase_margin_deg": 60.08766721
+     }
+    ],
+    "delay_margin_s": 0.02534055084,
+    "gain_range": {
+     "lower": null,
+     "upper": null
+    }
+   },
+   "0.7": {
+    "poles": [
+     [
+      -99.54355022,
+      0.0
+     ],
+     [
+      -18.43101264,
+      -15.43917176
+     ],
+     [
+      -18.43101264,
+      15.43917176
+     ],
+     [
+      -5.864290097,
+      0.0
+     ],
+     [
+      -4.531126159,
+      0.0
+     ]
+    ],
+    "stable": true,
+    "has_loop": true,
+    "sensitivity_peak": 1.200913267,
+    "crossovers": [
+     {
+      "w_radps": 30.90756763,
+      "phase_margin_deg": 58.42415338
+     }
+    ],
+    "delay_margin_s": 0.03299172071,
+    "gain_range": {
+     "lower": null,
+     "upper": null
+    }
+   },
+   "0.3": {
+    "poles": [
+     [
+      -121.0341061,
+      0.0
+     ],
+     [
+      -6.744615562,
+      -12.41258312
+     ],
+     [
+      -6.744615562,
+      12.41258312
+     ],
+     [
+      -5.818665114,
+      0.0
+     ],
+     [
+      -1.99826311,
+      0.0
+     ]
+    ],
+    "stable": true,
+    "has_loop": true,
+    "sensitivity_peak": 1.278194419,
+    "crossovers": [
+     {
+      "w_radps": 16.39124244,
+      "phase_margin_deg": 47.81501026
+     }
+    ],
+    "delay_margin_s": 0.05091312414,
+    "gain_range": {
+     "lower": null,
+     "upper": null
+    }
+   }
+  }
+ },
+ "observer_estimated_integral": {
+  "label": "Observer, integral of estimated yaw (variant)",
+  "needs_vy": false,
+  "by_mu": {
+   "1.0": {
+    "poles": [
+     [
+      -60.0,
+      0.0
+     ],
+     [
+      -50.0,
+      0.0
+     ],
+     [
+      -27.87953921,
+      0.0
+     ],
+     [
+      -6.691089411,
+      0.0
+     ],
+     [
+      -5.575907842,
+      0.0
+     ]
+    ],
+    "stable": true,
+    "has_loop": true,
+    "sensitivity_peak": 1.23145386,
+    "crossovers": [
+     {
+      "w_radps": 40.80758212,
+      "phase_margin_deg": 61.28062619
+     }
+    ],
+    "delay_margin_s": 0.0262095581,
+    "gain_range": {
+     "lower": null,
+     "upper": null
+    }
+   },
+   "0.7": {
+    "poles": [
+     [
+      -98.91450069,
+      0.0
+     ],
+     [
+      -18.75812129,
+      -15.20961751
+     ],
+     [
+      -18.75812129,
+      15.20961751
+     ],
+     [
+      -5.681520482,
+      0.0
+     ],
+     [
+      -4.688728016,
+      0.0
+     ]
+    ],
+    "stable": true,
+    "has_loop": true,
+    "sensitivity_peak": 1.19251588,
+    "crossovers": [
+     {
+      "w_radps": 30.5394396,
+      "phase_margin_deg": 60.01267061
+     }
+    ],
+    "delay_margin_s": 0.03429724674,
+    "gain_range": {
+     "lower": null,
+     "upper": null
+    }
+   },
+   "0.3": {
+    "poles": [
+     [
+      -120.1079753,
+      0.0
+     ],
+     [
+      -7.240376907,
+      -12.25626406
+     ],
+     [
+      -7.240376907,
+      12.25626406
+     ],
+     [
+      -5.655168432,
+      0.0
+     ],
+     [
+      -2.096367902,
+      0.0
+     ]
+    ],
+    "stable": true,
+    "has_loop": true,
+    "sensitivity_peak": 1.227100613,
+    "crossovers": [
+     {
+      "w_radps": 16.29562896,
+      "phase_margin_deg": 51.24636265
+     }
+    ],
+    "delay_margin_s": 0.05488697369,
+    "gain_range": {
+     "lower": null,
+     "upper": null
+    }
+   }
+  }
+ },
+ "observer_known_torque": {
+  "label": "Observer told the torque (historical variant)",
+  "needs_vy": false,
+  "by_mu": {
+   "1.0": {
+    "poles": [
+     [
+      -60.0,
+      0.0
+     ],
+     [
+      -50.0,
+      0.0
+     ],
+     [
+      -27.87953921,
+      0.0
+     ],
+     [
+      -6.691089411,
+      0.0
+     ],
+     [
+      -5.575907842,
+      0.0
+     ]
+    ],
+    "stable": true,
+    "has_loop": true,
+    "sensitivity_peak": 1.23145386,
+    "crossovers": [
+     {
+      "w_radps": 40.80758212,
+      "phase_margin_deg": 61.28062619
+     }
+    ],
+    "delay_margin_s": 0.0262095581,
+    "gain_range": {
+     "lower": null,
+     "upper": null
+    }
+   },
+   "0.7": {
+    "poles": [
+     [
+      -98.91450069,
+      0.0
+     ],
+     [
+      -18.75812129,
+      -15.20961751
+     ],
+     [
+      -18.75812129,
+      15.20961751
+     ],
+     [
+      -5.681520482,
+      0.0
+     ],
+     [
+      -4.688728016,
+      0.0
+     ]
+    ],
+    "stable": true,
+    "has_loop": true,
+    "sensitivity_peak": 1.19251588,
+    "crossovers": [
+     {
+      "w_radps": 30.5394396,
+      "phase_margin_deg": 60.01267061
+     }
+    ],
+    "delay_margin_s": 0.03429724674,
+    "gain_range": {
+     "lower": null,
+     "upper": null
+    }
+   },
+   "0.3": {
+    "poles": [
+     [
+      -120.1079753,
+      0.0
+     ],
+     [
+      -7.240376907,
+      -12.25626406
+     ],
+     [
+      -7.240376907,
+      12.25626406
+     ],
+     [
+      -5.655168432,
+      0.0
+     ],
+     [
+      -2.096367902,
+      0.0
+     ]
+    ],
+    "stable": true,
+    "has_loop": true,
+    "sensitivity_peak": 1.227100613,
+    "crossovers": [
+     {
+      "w_radps": 16.29562896,
+      "phase_margin_deg": 51.24636265
+     }
+    ],
+    "delay_margin_s": 0.05488697369,
+    "gain_range": {
+     "lower": null,
+     "upper": null
+    }
+   }
+  }
+ }
+}

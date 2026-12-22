@@ -40,7 +40,7 @@ def test_no_student_id():
 
 
 def test_committed_results_are_reproducible(tmp_path):
-    subprocess.run([sys.executable, str(ROOT / "scripts" / "run_p1.py"), "--out", str(tmp_path)], check=True)
+    subprocess.run([sys.executable, str(ROOT / "scripts" / "run.py"), "--out", str(tmp_path)], check=True)
     fresh = {p.relative_to(tmp_path): p for p in tmp_path.rglob("*") if p.is_file()}
     stored_root = ROOT / "results"
     stored = {p.relative_to(stored_root): p for p in stored_root.rglob("*") if p.is_file()}
