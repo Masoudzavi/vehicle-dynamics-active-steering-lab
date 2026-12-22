@@ -1,5 +1,7 @@
 # Vehicle Dynamics & Active Steering Lab
 
+![A steady left turn with tire forces and slip angles, beside the step response of yaw rate and lateral velocity](docs/assets/hero.svg)
+
 What happens between a steering command and the motion of a vehicle?
 
 A reproducible simulation study of a front-steered single-track model: tire forces, yaw dynamics, feedback and
@@ -12,7 +14,8 @@ It starts from the author's coursework and keeps the original results, including
 from the new analyses.
 
 **Status:** scientific core, historical replay, controllers, estimators and validation studies are in
-place. The website and the lessons are not built yet.
+place. The website has its design and a first laboratory page (Drive Lab), awaiting review; the other
+laboratories and the lessons are not built yet.
 
 - [Controller benchmark](results/reports/CONTROLLER_BENCHMARK.md)
 - [Robustness and sensitivity](results/reports/ROBUSTNESS_ANALYSIS.md)
@@ -29,6 +32,15 @@ python -m venv .venv
 ```
 
 On Linux or macOS use `.venv/bin/python`. Verified so far: Python 3.12 on Windows only.
+
+## The website (in progress)
+
+```
+python -m http.server 8000 --directory site
+```
+
+Then open `http://localhost:8000/drive.html`. Its JavaScript core is checked against the Python model with
+`node --test tests/js/`. Design decisions are in [DESIGN.md](DESIGN.md).
 
 ## Two levels, never mixed
 

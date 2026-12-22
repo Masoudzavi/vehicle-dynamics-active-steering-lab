@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-TEXT = {".py", ".yaml", ".yml", ".md", ".toml", ".json", ".csv", ".svg", ".lock", ".txt", ""}
+TEXT = {".py", ".yaml", ".yml", ".md", ".toml", ".json", ".csv", ".svg", ".lock", ".txt", ".js", ".html", ".css", ""}
 LOCAL_PATH = re.compile(r"[A-Za-z]:[\\/]+(?:Users|dev)[\\/]|/(?:home|Users)/\w+/")
 FORBIDDEN_SUFFIXES = {".mlx", ".m", ".docx", ".pdf", ".emf"}
 

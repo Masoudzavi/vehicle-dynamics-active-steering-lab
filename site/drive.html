@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Drive Lab · Vehicle Dynamics &amp; Active Steering Lab</title>
+  <meta name="description" content="Change speed, tire stiffness and steering and see how a single-track vehicle model responds.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <span class="brand">Vehicle Dynamics &amp; Active Steering Lab</span>
+    <button type="button" id="theme">Theme</button>
+    <nav aria-label="Laboratories"><ul>
+      <li><a href="drive.html" aria-current="page">Drive Lab</a></li>
+      <li><span>Control Studio<small>planned</small></span></li>
+      <li><span>Robustness<small>planned</small></span></li>
+      <li><span>Estimation<small>planned</small></span></li>
+      <li><span>Academy<small>planned</small></span></li>
+    </ul></nav>
+  </header>
+
+  <main id="main">
+    <h1>What happens between a steering command and the motion of a vehicle?</h1>
+    <p class="lede">The front wheels turn, the tires slip and push sideways, and the car begins to rotate and drift.
+      Change the vehicle or the speed and watch that chain.</p>
+    <p id="error" class="panel status" data-state="bad" hidden></p>
+
+    <div class="panel status" id="status" role="status" data-state="ok"><strong>Loading</strong><span></span></div>
+
+    <div class="lab">
+      <form class="panel controls" id="controls" aria-label="Vehicle and steering">
+        <div class="field"><label for="v">Speed <output id="v-out"></output></label>
+          <input type="range" id="v" min="5" max="60" step="1"></div>
+        <div class="field"><label for="steer">Steering angle <output id="steer-out"></output></label>
+          <input type="range" id="steer" min="0.1" max="4" step="0.1"></div>
+        <div class="field"><label for="shape">Steering input</label>
+          <select id="shape"><option value="step">Step and hold</option><option value="sine">One sine period</option></select></div>
+        <div class="field"><label for="cf">Front tire stiffness <output id="cf-out"></output></label>
+          <input type="range" id="cf" min="0.3" max="1.3" step="0.05"></div>
+        <div class="field"><label for="cr">Rear tire stiffness <output id="cr-out"></output></label>
+          <input type="range" id="cr" min="0.3" max="1.3" step="0.05"></div>
+        <div class="field"><label for="m">Mass <output id="m-out"></output></label>
+          <input type="range" id="m" min="0.8" max="1.3" step="0.05"></div>
+        <div class="actions">
+          <button type="button" class="primary" id="play">Drive</button>
+          <button type="reset" id="reset">Reset</button>
+        </div>
+      </form>
+
+      <div class="views">
+        <dl class="readouts">
+          <div><dt>Peak yaw rate [°/s]</dt><dd id="r-peak">–</dd></div>
+          <div><dt>Peak lateral acceleration [g]</dt><dd id="ay-peak">–</dd></div>
+          <div><dt>Largest slip angle [°]</dt><dd id="slip-peak">–</dd></div>
+          <div><dt>Damping ratio</dt><dd id="zeta">–</dd></div>
+        </dl>
+        <section class="panel" aria-labelledby="path-title">
+          <h2 id="path-title">Path over the ground</h2>
+          <canvas id="road" role="img" aria-label="Path of the vehicle, top view"></canvas>
+        </section>
+        <div class="plots">
+          <section class="panel chart" id="chart-delta"></section>
+          <section class="panel chart" id="chart-r"></section>
+          <section class="panel chart" id="chart-vy"></section>
+          <section class="panel chart" id="chart-slip"></section>
+        </div>
+        <details class="panel"><summary>Table of values</summary><div class="scroll"><table id="table"></table></div></details>
+      </div>
+    </div>
+
+    <div class="explain">
+      <section class="panel"><h2>Why the car turns</h2>
+        <p>Each axle produces a side force in proportion to its slip angle, the angle between where the wheel
+          points and where it actually moves.</p>
+        <div class="equation"><math display="block"><mrow>
+          <msub><mi>α</mi><mi>f</mi></msub><mo>=</mo><mi>δ</mi><mo>−</mo>
+          <mfrac><mrow><msub><mi>v</mi><mi>y</mi></msub><mo>+</mo><msub><mi>l</mi><mi>f</mi></msub><mi>r</mi></mrow><mi>v</mi></mfrac>
+          <mo>,</mo><mspace width="1.5em"/><msub><mi>α</mi><mi>r</mi></msub><mo>=</mo><mo>−</mo>
+          <mfrac><mrow><msub><mi>v</mi><mi>y</mi></msub><mo>−</mo><msub><mi>l</mi><mi>r</mi></msub><mi>r</mi></mrow><mi>v</mi></mfrac>
+        </mrow></math></div>
+      </section>
+      <section class="panel"><h2>What the forces do</h2>
+        <p>The sum of the two forces moves the car sideways; their difference in moment arm rotates it.</p>
+        <div class="equation"><math display="block"><mrow>
+          <mi>m</mi><mo>(</mo><msub><mover><mi>v</mi><mo>˙</mo></mover><mi>y</mi></msub><mo>+</mo><mi>v</mi><mi>r</mi><mo>)</mo>
+          <mo>=</mo><msub><mi>F</mi><mi>f</mi></msub><mo>+</mo><msub><mi>F</mi><mi>r</mi></msub>
+          <mo>,</mo><mspace width="1.5em"/>
+          <mi>J</mi><mover><mi>r</mi><mo>˙</mo></mover><mo>=</mo>
+          <msub><mi>l</mi><mi>f</mi></msub><msub><mi>F</mi><mi>f</mi></msub><mo>−</mo><msub><mi>l</mi><mi>r</mi></msub><msub><mi>F</mi><mi>r</mi></msub>
+        </mrow></math></div>
+      </section>
+    </div>
+  </main>
+  <footer>Linear single-track model with assumed validity limits of <span id="limit-slip"></span> slip and
+    <span id="limit-ay"></span> lateral acceleration. It has no tire saturation
+    and has not been validated on a vehicle. The path is what the model predicts, not lane keeping.</footer>
+  <script type="module" src="js/pages/drive.js"></script>
+</body>
+</html>
