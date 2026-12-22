@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vdlab"
+version = "0.1.0"
+description = "Vehicle Dynamics & Active Steering Lab: single-track model, historical replay and verification"
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+dependencies = ["numpy", "scipy", "control", "matplotlib", "PyYAML"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

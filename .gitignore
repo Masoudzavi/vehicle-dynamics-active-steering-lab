@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+# original academic files never belong in this tree
+private_sources/
+originals/
+*.mlx
+*.docx
+*.pdf

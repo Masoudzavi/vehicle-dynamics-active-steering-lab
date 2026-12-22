@@ -1,0 +1,62 @@
+# Numbers printed in the saved outputs of the original scripts, at their printed precision.
+# A gate "matches" only if the replay rounds to the printed value.
+# grid_tolerance is used ONLY where the difference is attributed to MATLAB stepinfo's own time grid
+# (an inference, not verified in MATLAB). Such a gate is reported separately, never as a match.
+gates:
+  - {id: s1.zeta1_speed,        saved: 8.32,   places: 2}
+  - {id: s1.zeta07_speed,       saved: 29.92,  places: 2}
+  - {id: s1.vy_zero_speed,      saved: 16.85,  places: 2}
+  - {id: s1.r_rise_time,        saved: 0.1368, places: 4, grid_tolerance: 0.0001}
+  - {id: s1.r_settling_time,    saved: 0.6273, places: 4}
+  - {id: s1.r_overshoot_pct,    saved: 13.64,  places: 2, grid_tolerance: 0.006}
+  - {id: s1.r_peak,             saved: 0.2687, places: 4}
+  - {id: s1.r_peak_time,        saved: 0.3221, places: 4, grid_tolerance: 0.001}
+  - {id: s1.r_final,            saved: 0.2364, places: 4}
+  - {id: s1.vy_rise_time,       saved: 0.2477, places: 4}
+  - {id: s1.vy_settling_time,   saved: 0.8058, places: 4, grid_tolerance: 0.0001}
+  - {id: s1.vy_overshoot_pct,   saved: 5.03,   places: 2}
+  - {id: s1.vy_peak,            saved: 0.7118, places: 4}
+  - {id: s1.vy_peak_time,       saved: 0.5947, places: 4, grid_tolerance: 0.002}
+  - {id: s1.vy_final,           saved: -0.6777, places: 4}
+  - {id: s1.proxy_os5_speed,    saved: 30.70,  places: 2}
+  - {id: s1.proxy_ts1_speed,    saved: 41.90,  places: 2}
+  - {id: s1.wet_zeta06_speed,   saved: 32.60,  places: 2}
+  - {id: s1.k_yaw,              saved: 0.50,   places: 2}
+  - {id: s1.table_mu0.3_v40_open,   saved: 0.362, places: 3}
+  - {id: s1.table_mu0.3_v40_closed, saved: 0.935, places: 3}
+  - {id: s1.table_mu0.5_v30_open,   saved: 0.561, places: 3}
+  - {id: s1.table_mu0.5_v30_closed, saved: 1.000, places: 3}
+  - {id: s1.table_mu0.7_v50_open,   saved: 0.430, places: 3}
+  - {id: s1.table_mu0.7_v50_closed, saved: 1.000, places: 3}
+  - {id: s1.table_mu1.0_v60_open,   saved: 0.428, places: 3}
+  - {id: s1.table_mu1.0_v60_closed, saved: 1.000, places: 3}
+  - {id: s2.open_tau,   saved: 0.179, places: 3}
+  - {id: s2.open_zeta,  saved: 0.699, places: 3}
+  - {id: s2.Kp,         saved: 0.0297, places: 4}
+  - {id: s2.Kw,         saved: 0.6520, places: 4}
+  - {id: s2.Ki,         saved: 3.4574, places: 4}
+  - {id: s2.approx_pm_deg,    saved: 88.35, places: 2}
+  - {id: s2.approx_crossover, saved: 28.66, places: 2}
+  - {id: s2.mu1.0_settling,  saved: 0.773,  places: 3}
+  - {id: s2.mu1.0_overshoot, saved: 0.0000, places: 4}
+  - {id: s2.mu1.0_dist_peak, saved: 13.491, places: 3}
+  - {id: s2.mu1.0_recovery,  saved: 0.481,  places: 3}
+  - {id: s2.mu0.7_settling,  saved: 0.708,  places: 3}
+  - {id: s2.mu0.7_overshoot, saved: 0.0029097, places: 4}
+  - {id: s2.mu0.7_dist_peak, saved: 18.342, places: 3}
+  - {id: s2.mu0.7_recovery,  saved: 0.544,  places: 3}
+  - {id: s2.mu0.3_settling,  saved: 0.504,  places: 3}
+  - {id: s2.mu0.3_overshoot, saved: 3.5906, places: 4}
+  - {id: s2.mu0.3_dist_peak, saved: 36.841, places: 3}
+  - {id: s2.mu0.3_recovery,  saved: 0.640,  places: 3}
+  - {id: s2.two_state_feedback_settling, saved: 0.73,    places: 2}
+  - {id: s2.two_state_feedback_offset,   saved: -0.0523, places: 4}
+  - {id: s4.Kp, saved: 0.0297, places: 4}
+  - {id: s4.Kw, saved: 0.6520, places: 4}
+  - {id: s4.Ki, saved: 3.4574, places: 4}
+  - {id: s4.L1, saved: 2024.61, places: 2}
+  - {id: s4.L2, saved: 98.85,   places: 2}
+  - {id: s4.settling,           saved: 0.7719, places: 4}
+  - {id: s4.dist_peak,          saved: 13.44,  places: 2}
+  - {id: s4.recovery_as_coded,  saved: 0.0000, places: 4}
+  - {id: s4.peak_steer_deg,     saved: 0.6059, places: 4}

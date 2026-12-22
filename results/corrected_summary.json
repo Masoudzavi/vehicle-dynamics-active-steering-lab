@@ -1,0 +1,325 @@
+{
+ "nominal": {
+  "A": [
+   [
+    -5.640200286,
+    -27.69670959
+   ],
+   [
+    1.174968072,
+    -5.511615399
+   ]
+  ],
+  "B": [
+   54.50643777,
+   41.98576902
+  ],
+  "poles": [
+   [
+    -5.575907842,
+    -5.704262961
+   ],
+   [
+    -5.575907842,
+    5.704262961
+   ]
+  ],
+  "num_vy": [
+   54.50643777,
+   -862.4491295
+  ],
+  "num_r": [
+   41.98576902,
+   300.8514705
+  ],
+  "den": [
+   1.0,
+   11.15181568,
+   63.6293642
+  ],
+  "zeros_vy_r": [
+   15.8228856,
+   -7.165558177
+  ],
+  "dc_vy_r": [
+   -13.55426288,
+   4.728186024
+  ]
+ },
+ "structure": {
+  "singular_speed_mps": 2.164174538,
+  "pbh_margin_at_singular": 0.0,
+  "gramian": {
+   "5.0": {
+    "min_eig": 0.0001763281133,
+    "cond": 13621.73432
+   },
+   "15.0": {
+    "min_eig": 0.05900016928,
+    "cond": 101.6495392
+   },
+   "30.0": {
+    "min_eig": 1.507703558,
+    "cond": 6.010059077
+   },
+   "60.0": {
+    "min_eig": 10.43321331,
+    "cond": 3.016847821
+   }
+  }
+ },
+ "handling": {
+  "understeer_gradient_rad_per_mps2": 0.003905475581,
+  "understeer_gradient_deg_per_g": 2.194407276,
+  "lateral_zero_crossing_mps": 16.8450617,
+  "yaw_gain_peak_speed_mps": 26.91883463
+ },
+ "overshoot_5pct_speed_mps": 22.98642554,
+ "steps": {
+  "course_step_nominal": {
+   "v_mps": 30.0,
+   "mu": 1.0,
+   "command_rad": 0.05,
+   "k_s": 0.0,
+   "command_scale": 1.0,
+   "zeta": 0.699015483,
+   "tau_modal_s": 0.1793429928,
+   "envelope": {
+    "speed_outside_range": false,
+    "slip_exceeded": false,
+    "ay_exceeded": true,
+    "max_slip_deg": 3.527933277,
+    "max_ay_mps2": 7.301984015
+   },
+   "peak_steer_rad": 0.05,
+   "vy": {
+    "rise_time": 0.2477,
+    "settling_time": 0.8057253731,
+    "overshoot_pct": 5.032012693,
+    "peak": 0.7118157557,
+    "peak_time": 0.5964,
+    "final": -0.6777131442,
+    "inverse_response": 0.05758473218
+   },
+   "r": {
+    "rise_time": 0.1369,
+    "settling_time": 0.6273384785,
+    "overshoot_pct": 13.64505525,
+    "peak": 0.268667481,
+    "peak_time": 0.323,
+    "final": 0.2364093012,
+    "inverse_response": 0.0
+   }
+  },
+  "small_step_nominal": {
+   "v_mps": 30.0,
+   "mu": 1.0,
+   "command_rad": 0.01,
+   "k_s": 0.0,
+   "command_scale": 1.0,
+   "zeta": 0.699015483,
+   "tau_modal_s": 0.1793429928,
+   "envelope": {
+    "speed_outside_range": false,
+    "slip_exceeded": false,
+    "ay_exceeded": false,
+    "max_slip_deg": 0.7055866555,
+    "max_ay_mps2": 1.460396803
+   },
+   "peak_steer_rad": 0.01,
+   "vy": {
+    "rise_time": 0.2477,
+    "settling_time": 0.8057253731,
+    "overshoot_pct": 5.032012693,
+    "peak": 0.1423631511,
+    "peak_time": 0.5964,
+    "final": -0.1355426288,
+    "inverse_response": 0.01151694644
+   },
+   "r": {
+    "rise_time": 0.1369,
+    "settling_time": 0.6273384785,
+    "overshoot_pct": 13.64505525,
+    "peak": 0.05373349619,
+    "peak_time": 0.323,
+    "final": 0.04728186024,
+    "inverse_response": 0.0
+   }
+  },
+  "icy_open": {
+   "v_mps": 15.0,
+   "mu": 0.2,
+   "command_rad": 0.05,
+   "k_s": 0.0,
+   "command_scale": 1.0,
+   "zeta": 0.6551209624,
+   "tau_modal_s": 0.448357482,
+   "envelope": {
+    "speed_outside_range": false,
+    "slip_exceeded": false,
+    "ay_exceeded": true,
+    "max_slip_deg": 3.906044282,
+    "max_ay_mps2": 1.62542164
+   },
+   "peak_steer_rad": 0.05,
+   "vy": {
+    "rise_time": 0.5552,
+    "settling_time": 1.868146669,
+    "overshoot_pct": 6.934258624,
+    "peak": 0.4344816839,
+    "peak_time": 1.3117,
+    "final": -0.4063072859,
+    "inverse_response": 0.02314645327
+   },
+   "r": {
+    "rise_time": 0.2832,
+    "settling_time": 1.433402701,
+    "overshoot_pct": 19.19015979,
+    "peak": 0.1237497605,
+    "peak_time": 0.7049,
+    "final": 0.1038254842,
+    "inverse_response": 0.0
+   }
+  },
+  "icy_damped_same_command": {
+   "v_mps": 15.0,
+   "mu": 0.2,
+   "command_rad": 0.05,
+   "k_s": 0.5,
+   "command_scale": 1.0,
+   "zeta": 0.890778294,
+   "tau_modal_s": 0.2309654668,
+   "envelope": {
+    "speed_outside_range": false,
+    "slip_exceeded": false,
+    "ay_exceeded": false,
+    "max_slip_deg": 2.864788976,
+    "max_ay_mps2": 0.7649705295
+   },
+   "peak_steer_rad": 0.05,
+   "vy": {
+    "rise_time": 0.5563,
+    "settling_time": 1.034392739,
+    "overshoot_pct": 0.2315282736,
+    "peak": 0.1998022984,
+    "peak_time": 1.4987,
+    "final": -0.1993407682,
+    "inverse_response": 0.01873959809
+   },
+   "r": {
+    "rise_time": 0.1708,
+    "settling_time": 1.059879419,
+    "overshoot_pct": 13.39033747,
+    "peak": 0.057759248,
+    "peak_time": 0.4462,
+    "final": 0.05093842146,
+    "inverse_response": 0.0
+   }
+  },
+  "icy_damped_matched_gain": {
+   "v_mps": 15.0,
+   "mu": 0.2,
+   "command_rad": 0.05,
+   "k_s": 0.5,
+   "command_scale": 2.038254842,
+   "zeta": 0.890778294,
+   "tau_modal_s": 0.2309654668,
+   "envelope": {
+    "speed_outside_range": false,
+    "slip_exceeded": true,
+    "ay_exceeded": true,
+    "max_slip_deg": 5.83917,
+    "max_ay_mps2": 1.559204886
+   },
+   "peak_steer_rad": 0.1019127421,
+   "vy": {
+    "rise_time": 0.5563,
+    "settling_time": 1.034392739,
+    "overshoot_pct": 0.2315282737,
+    "peak": 0.4072480021,
+    "peak_time": 1.4987,
+    "final": -0.4063072859,
+    "inverse_response": 0.03819607654
+   },
+   "r": {
+    "rise_time": 0.1708,
+    "settling_time": 1.059879419,
+    "overshoot_pct": 13.39033747,
+    "peak": 0.1177280669,
+    "peak_time": 0.4462,
+    "final": 0.1038254842,
+    "inverse_response": 0.0
+   }
+  },
+  "nominal_damped_same_command": {
+   "v_mps": 30.0,
+   "mu": 1.0,
+   "command_rad": 0.05,
+   "k_s": 0.5,
+   "command_scale": 1.0,
+   "zeta": 1.09854182,
+   "tau_modal_s": 0.1061669182,
+   "envelope": {
+    "speed_outside_range": false,
+    "slip_exceeded": false,
+    "ay_exceeded": false,
+    "max_slip_deg": 2.864788976,
+    "max_ay_mps2": 2.725321888
+   },
+   "peak_steer_rad": 0.05,
+   "vy": {
+    "rise_time": 0.2528,
+    "settling_time": 0.5216730376,
+    "overshoot_pct": 0.0,
+    "peak": 0.2014549365,
+    "peak_time": 3.3437,
+    "final": -0.2014549365,
+    "inverse_response": 0.03669605328
+   },
+   "r": {
+    "rise_time": 0.0546,
+    "settling_time": 0.3462667827,
+    "overshoot_pct": 8.009892275,
+    "peak": 0.07590320203,
+    "peak_time": 0.1452,
+    "final": 0.07027430584,
+    "inverse_response": 0.0
+   }
+  },
+  "nominal_damped_matched_gain": {
+   "v_mps": 30.0,
+   "mu": 1.0,
+   "command_rad": 0.05,
+   "k_s": 0.5,
+   "command_scale": 3.364093012,
+   "zeta": 1.09854182,
+   "tau_modal_s": 0.1061669182,
+   "envelope": {
+    "speed_outside_range": false,
+    "slip_exceeded": true,
+    "ay_exceeded": true,
+    "max_slip_deg": 9.637416574,
+    "max_ay_mps2": 9.16823632
+   },
+   "peak_steer_rad": 0.1682046506,
+   "vy": {
+    "rise_time": 0.2528,
+    "settling_time": 0.5216730376,
+    "overshoot_pct": 0.0,
+    "peak": 0.6777131442,
+    "peak_time": 3.2777,
+    "final": -0.6777131442,
+    "inverse_response": 0.1234489364
+   },
+   "r": {
+    "rise_time": 0.0546,
+    "settling_time": 0.3462667827,
+    "overshoot_pct": 8.009892275,
+    "peak": 0.2553454316,
+    "peak_time": 0.1452,
+    "final": 0.2364093012,
+    "inverse_response": 0.0
+   }
+  }
+ }
+}

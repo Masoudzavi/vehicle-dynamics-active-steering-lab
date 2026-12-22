@@ -1,0 +1,120 @@
+"""Regenerate every P1 result: corrected summary, historical data, gates and recovered plots."""
+import argparse
+import hashlib
+import json
+import platform
+import sys
+from pathlib import Path
+
+import control
+import matplotlib
+import numpy as np
+import scipy
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from vdlab import corrected, gates, params, replay  # noqa: E402
+
+MAX_ROWS = 1201
+plt.rcParams.update({"svg.hashsalt": "vdlab", "svg.fonttype": "none", "font.size": 9})
+
+# dataset -> (x column, y columns, title); y columns are chosen by prefix
+PLOTS = {
+    "s1": [("a03_damping", "v_mps", ("zeta",), "Damping ratio against speed"),
+           ("a06_step", "t_s", ("vy", "r_"), "Step of 0.05 rad at 30 m/s"),
+           ("a07_vy_dc_gain", "v_mps", ("vy",), "Steady lateral velocity per radian (not a handling boundary)"),
+           ("a11_damping_three_mu", "v_mps", ("zeta",), "Damping for three stiffness multipliers"),
+           ("a16_step_icy", "t_s", ("r_",), "Yaw rate, multiplier 0.2, 15 m/s")],
+    "s2": [("tracking", "t_s", ("r_",), "Tracking (comparison inputs not matched)"),
+           ("torque", "t_s", ("r_",), "1000 N m yaw torque at 2 s")],
+    "s3": [("regulation_luenberger", "t_s", ("r_error",), "Luenberger runs, historical two-steering study"),
+           ("regulation_wiener", "t_s", ("r_error_d",), "Wiener runs, historical two-steering study")],
+    "s4": [("response", "t_s", ("r_",), "Observer-based control, torque known to the observer"),
+           ("sensitivity_as_coded_wrong_sign", "w_radps", ("S_", "one_"), "Sensitivity as coded (wrong loop sign)")],
+}
+
+
+def thin(columns):
+    """Keep every k-th row (first and last included) so files stay small; note the stride."""
+    n = len(next(iter(columns.values())))
+    stride = max(1, int(np.ceil((n - 1) / (MAX_ROWS - 1))))
+    index = np.unique(np.append(np.arange(0, n, stride), n - 1))
+    return {k: np.asarray(v)[index] for k, v in columns.items()}, stride
+
+
+def write_text(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(text.encode("utf-8"))
+
+
+def write_csv(path, columns):
+    rows = [",".join(columns)]
+    rows += [",".join(f"{v:.8g}" for v in row) for row in zip(*columns.values())]
+    write_text(path, "\n".join(rows) + "\n")
+
+
+def plot(path, columns, x, prefixes, title):
+    fig, ax = plt.subplots(figsize=(7, 3.6))
+    for name, values in columns.items():
+        if name != x and name.startswith(prefixes):
+            ax.plot(columns[x], values, label=name, linewidth=1.2)
+    if x == "w_radps":
+        ax.set_xscale("log")
+    ax.set(xlabel=x, title=f"Historical replay: {title}")
+    ax.grid(alpha=0.3)
+    ax.legend(fontsize=7)
+    fig.tight_layout()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, metadata={"Date": None, "Creator": "vdlab"})
+    plt.close(fig)
+
+
+def clean(obj):
+    """Round floats so that last-bit noise does not change the files."""
+    if isinstance(obj, dict):
+        return {k: clean(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [clean(v) for v in obj]
+    if isinstance(obj, (float, np.floating)):
+        return float(f"{float(obj):.10g}") if abs(obj) > 1e-9 else 0.0
+    return obj
+
+
+def write_json(path, obj):
+    write_text(path, json.dumps(clean(obj), indent=1) + "\n")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--out", type=Path, default=ROOT / "results")
+    out = parser.parse_args().out
+    cfg = params.load()
+    write_json(out / "corrected_summary.json", corrected.summary(cfg))
+    printed, index = {}, {}
+    for name, module in replay.SCRIPTS.items():
+        result = module.run(cfg)
+        printed.update(result["printed"])
+        strides = {}
+        for dataset, columns in result["datasets"].items():
+            small, strides[dataset] = thin(columns)
+            write_csv(out / "replay" / name / f"{dataset}.csv", small)
+        for dataset, x, prefixes, title in PLOTS[name]:
+            plot(out / "figures" / f"{name}_{dataset}.svg", thin(result["datasets"][dataset])[0], x, prefixes, title)
+        index[name] = {"notes": result["notes"], "row_stride": strides}
+    rows = gates.evaluate(printed, gates.load())
+    write_json(out / "gates.json", {"counts": gates.counts(rows), "gates": rows})
+    write_json(out / "replay_index.json", index)
+    write_json(out / "environment.json", {
+        "python": platform.python_version(), "numpy": np.__version__, "scipy": scipy.__version__,
+        "control": control.__version__, "matplotlib": matplotlib.__version__,
+        "config_sha256": {p.name: hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+                          for p in sorted(params.CONFIG.glob("*.yaml"))}})
+    print("gates:", gates.counts(rows))
+
+
+if __name__ == "__main__":
+    main()
