@@ -5,7 +5,7 @@ import numpy as np
 
 from .controllers import Controller
 from .metrics import last_exit_time
-from .model import disturbance_vector, envelope_flags, matrices, signals
+from .model import STANDARD_GRAVITY, disturbance_vector, envelope_flags, matrices, signals
 from .params import Config
 from .simulate import simulate, time_grid
 
@@ -41,6 +41,13 @@ def inputs(settings: dict) -> tuple[np.ndarray, np.ndarray]:
     return t, np.column_stack([np.full_like(t, settings["reference"]), torque, np.zeros_like(t)])
 
 
+def steady_state_error_pct(cfg: Config, c: Controller, settings: dict, mu: float = 1.0) -> float:
+    """Error as t -> infinity under constant reference and torque; meaningful only if the loop is stable."""
+    M, N = assemble(cfg, c, mu)
+    r = -np.linalg.solve(M, N @ np.array([settings["reference"], settings["torque"], 0.0]))[1]
+    return float(abs(r - settings["reference"]) / settings["reference"] * 100)
+
+
 def run_linear(cfg: Config, c: Controller, settings: dict, mu: float = 1.0) -> dict:
     t, u = inputs(settings)
     M, N = assemble(cfg, c, mu)
@@ -68,7 +75,7 @@ def metrics(cfg: Config, run: dict, settings: dict, mu: float = 1.0) -> dict:
     saturated = np.abs(run["delta_cmd_rad"] - delta) > 1e-9
     limit = cfg.envelope
     outside = ((np.maximum(np.abs(derived["slip_front_rad"]), np.abs(derived["slip_rear_rad"]))
-                > np.radians(limit["slip_max"])) | (np.abs(derived["ay_mps2"]) > limit["ay_max_g"] * 9.81))
+                > np.radians(limit["slip_max"])) | (np.abs(derived["ay_mps2"]) > limit["ay_max_g"] * mu * STANDARD_GRAVITY))
     nonzero = np.sign(delta[np.abs(delta) > 1e-5])
     return {
         "settling_s": settled,
@@ -89,4 +96,8 @@ def metrics(cfg: Config, run: dict, settings: dict, mu: float = 1.0) -> dict:
         "envelope_exceeded_s": float(outside.sum() * dt),
         "saturated_fraction": float(saturated.mean()),
         "not_settled": settled is None or recovered is None,
+        "iae_tracking": float(np.abs(error[pre]).sum() * dt),
+        "iae_disturbance": float(np.abs(error[post]).sum() * dt),
+        "steer_total_variation_deg": float(np.degrees(np.abs(np.diff(delta)).sum() + abs(delta[0]))),
+        "reference_inside_envelope": bool(cfg.v * ref <= cfg.envelope["ay_max_g"] * mu * STANDARD_GRAVITY),
     }

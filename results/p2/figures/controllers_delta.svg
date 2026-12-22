@@ -255,7 +255,7 @@ L 494.28 24.425304
     <path d="M 65.614741 173.478029 
 L 473.867369 173.478029 
 L 473.867369 173.478029 
-" clip-path="url(#p369731c870)" style="fill: none; stroke: #1f77b4; stroke-width: 1.1; stroke-linecap: square"/>
+" clip-path="url(#p369731c870)" style="fill: none; stroke: #257de0; stroke-width: 1.1; stroke-linecap: square"/>
    </g>
    <g id="line2d_28">
     <path d="M 65.614741 84.299656 
@@ -306,7 +306,7 @@ L 281.172128 186.37493
 L 317.506612 186.340016 
 L 473.867369 186.33948 
 L 473.867369 186.33948 
-" clip-path="url(#p369731c870)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.1; stroke-linecap: square"/>
+" clip-path="url(#p369731c870)" style="fill: none; stroke-dasharray: 4.07,1.76; stroke-dashoffset: 0; stroke: #f47230; stroke-width: 1.1"/>
    </g>
    <g id="line2d_29">
     <path d="M 65.614741 189.081851 
@@ -349,7 +349,7 @@ L 329.754191 152.403233
 L 361.189643 152.319045 
 L 473.867369 152.306744 
 L 473.867369 152.306744 
-" clip-path="url(#p369731c870)" style="fill: none; stroke: #2ca02c; stroke-width: 1.1; stroke-linecap: square"/>
+" clip-path="url(#p369731c870)" style="fill: none; stroke-dasharray: 7.04,1.76,1.1,1.76; stroke-dashoffset: 0; stroke: #00b894; stroke-width: 1.1"/>
    </g>
    <g id="line2d_30">
     <path d="M 65.614741 32.843306 
@@ -399,7 +399,7 @@ L 269.741055 191.79597
 L 308.933307 191.779256 
 L 473.867369 191.779811 
 L 473.867369 191.779811 
-" clip-path="url(#p369731c870)" style="fill: none; stroke: #d62728; stroke-width: 1.1; stroke-linecap: square"/>
+" clip-path="url(#p369731c870)" style="fill: none; stroke: #f2a600; stroke-width: 1.1; stroke-linecap: square"/>
    </g>
    <g id="line2d_31">
     <path d="M 65.614741 211.200053 
@@ -449,7 +449,7 @@ L 325.263412 191.749916
 L 402.423159 191.779608 
 L 473.867369 191.77981 
 L 473.867369 191.77981 
-" clip-path="url(#p369731c870)" style="fill: none; stroke: #9467bd; stroke-width: 1.1; stroke-linecap: square"/>
+" clip-path="url(#p369731c870)" style="fill: none; stroke-dasharray: 4.07,1.76; stroke-dashoffset: 0; stroke: #ee7fac; stroke-width: 1.1"/>
    </g>
    <g id="line2d_32">
     <path d="M 65.614741 211.200053 
@@ -502,7 +502,7 @@ L 277.906107 191.825632
 L 319.547875 191.781296 
 L 473.867369 191.779811 
 L 473.867369 191.779811 
-" clip-path="url(#p369731c870)" style="fill: none; stroke: #8c564b; stroke-width: 1.1; stroke-linecap: square"/>
+" clip-path="url(#p369731c870)" style="fill: none; stroke-dasharray: 7.04,1.76,1.1,1.76; stroke-dashoffset: 0; stroke: #008a17; stroke-width: 1.1"/>
    </g>
    <g id="patch_3">
     <path d="M 45.202109 220.117891 
@@ -510,25 +510,15 @@ L 45.202109 23.925469
 " style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="patch_4">
-    <path d="M 494.28 220.117891 
-L 494.28 23.925469 
-" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
-   </g>
-   <g id="patch_5">
     <path d="M 45.202109 220.117891 
 L 494.28 220.117891 
-" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
-   </g>
-   <g id="patch_6">
-    <path d="M 45.202109 23.925469 
-L 494.28 23.925469 
 " style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="text_16">
     <text style="font-size: 10.8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="269.741055" y="17.925469" transform="rotate(-0 269.741055 17.925469)">Steering effort</text>
    </g>
    <g id="legend_1">
-    <g id="patch_7">
+    <g id="patch_5">
      <path d="M 304.502344 92.52875 
 L 489.38 92.52875 
 Q 490.78 92.52875 490.78 91.12875 
@@ -545,7 +535,7 @@ z
      <path d="M 305.902344 33.094375 
 L 312.902344 33.094375 
 L 319.902344 33.094375 
-" style="fill: none; stroke: #1f77b4; stroke-width: 1.1; stroke-linecap: square"/>
+" style="fill: none; stroke: #257de0; stroke-width: 1.1; stroke-linecap: square"/>
     </g>
     <g id="text_17">
      <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start" x="325.502344" y="35.544375" transform="rotate(-0 325.502344 35.544375)">Open-loop feedforward (matched steady gain)</text>
@@ -554,7 +544,7 @@ L 319.902344 33.094375
      <path d="M 305.902344 43.594922 
 L 312.902344 43.594922 
 L 319.902344 43.594922 
-" style="fill: none; stroke: #ff7f0e; stroke-width: 1.1; stroke-linecap: square"/>
+" style="fill: none; stroke-dasharray: 4.07,1.76; stroke-dashoffset: 0; stroke: #f47230; stroke-width: 1.1"/>
     </g>
     <g id="text_18">
      <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start" x="325.502344" y="46.044922" transform="rotate(-0 325.502344 46.044922)">Yaw-rate damping (matched steady gain)</text>
@@ -563,7 +553,7 @@ L 319.902344 43.594922
      <path d="M 305.902344 54.095469 
 L 312.902344 54.095469 
 L 319.902344 54.095469 
-" style="fill: none; stroke: #2ca02c; stroke-width: 1.1; stroke-linecap: square"/>
+" style="fill: none; stroke-dasharray: 7.04,1.76,1.1,1.76; stroke-dashoffset: 0; stroke: #00b894; stroke-width: 1.1"/>
     </g>
     <g id="text_19">
      <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start" x="325.502344" y="56.545469" transform="rotate(-0 325.502344 56.545469)">State feedback with prefilter</text>
@@ -572,7 +562,7 @@ L 319.902344 54.095469
      <path d="M 305.902344 64.596016 
 L 312.902344 64.596016 
 L 319.902344 64.596016 
-" style="fill: none; stroke: #d62728; stroke-width: 1.1; stroke-linecap: square"/>
+" style="fill: none; stroke: #f2a600; stroke-width: 1.1; stroke-linecap: square"/>
     </g>
     <g id="text_20">
      <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start" x="325.502344" y="67.046016" transform="rotate(-0 325.502344 67.046016)">Yaw-only PI</text>
@@ -581,7 +571,7 @@ L 319.902344 64.596016
      <path d="M 305.902344 75.096563 
 L 312.902344 75.096563 
 L 319.902344 75.096563 
-" style="fill: none; stroke: #9467bd; stroke-width: 1.1; stroke-linecap: square"/>
+" style="fill: none; stroke-dasharray: 4.07,1.76; stroke-dashoffset: 0; stroke: #ee7fac; stroke-width: 1.1"/>
     </g>
     <g id="text_21">
      <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start" x="325.502344" y="77.546563" transform="rotate(-0 325.502344 77.546563)">Integral state feedback (ideal)</text>
@@ -590,7 +580,7 @@ L 319.902344 75.096563
      <path d="M 305.902344 85.597109 
 L 312.902344 85.597109 
 L 319.902344 85.597109 
-" style="fill: none; stroke: #8c564b; stroke-width: 1.1; stroke-linecap: square"/>
+" style="fill: none; stroke-dasharray: 7.04,1.76,1.1,1.76; stroke-dashoffset: 0; stroke: #008a17; stroke-width: 1.1"/>
     </g>
     <g id="text_22">
      <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start" x="325.502344" y="88.047109" transform="rotate(-0 325.502344 88.047109)">Observer-based integral feedback</text>

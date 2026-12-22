@@ -43,6 +43,12 @@ ratio is `L = -H P` and the sensitivity is `1/(1 + L)`. The observer's own use o
 closed inside `H`. Reference tracking, torque-to-yaw and noise paths are computed from the closed-loop
 state space, not from `1 - T`.
 
+## Which steering signal the observer is fed
+
+The linear closed loop is the same either way, but margins and saturation behaviour are not. The actuator
+study feeds the *applied* steering, which assumes the actuator position is measured. Loop margins are
+reported for both cases.
+
 ## Actuator limits
 
 The angle and rate limits are assumptions, fixed before the results were produced. The controller is

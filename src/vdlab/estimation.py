@@ -13,7 +13,7 @@ from scipy.linalg import expm, solve_continuous_are, solve_discrete_are, solve_d
 
 from .model import C, disturbance_vector, matrices
 from .params import Config
-from .simulate import zoh
+from .simulate import run_discrete, zoh
 
 
 def intensities(est: dict, sensor: float = 1.0, process: float = 1.0) -> tuple[float, float]:
@@ -74,19 +74,30 @@ def truth(cfg: Config, est: dict, seed: int, sensor: float = 1.0, process: float
     root = vectors * np.sqrt(np.clip(values, 0.0, None))
     w = rng.standard_normal((len(t), 2)) @ root.T
     v = rng.standard_normal(len(t)) * np.sqrt(V / Ts)
-    x = np.empty((len(t), 2))
-    x[0] = est["initial_vy"], est["initial_r"]
-    for k in range(len(t) - 1):
-        x[k + 1] = Ad @ x[k] + Bd * delta[k] + Fd * torque[k] + w[k]
+    x = run_discrete(Ad, np.column_stack([Bd, Fd, np.eye(2)]), np.column_stack([delta, torque, w]),
+                     [est["initial_vy"], est["initial_r"]])
     return {"t_s": t, "delta_rad": delta, "x": x, "y": x[:, 1] + v}
 
 
 def estimate(cfg: Config, est: dict, record: dict, L: np.ndarray) -> np.ndarray:
     """Sees only the steering and the measured yaw rate."""
     Ad, Bd, _, _ = discretise(cfg, est["sample_time"], 0.0)
+    return run_discrete(Ad - np.outer(L, C[0]), np.column_stack([Bd, L]),
+                        np.column_stack([record["delta_rad"], record["y"]]))
+
+
+def estimate_time_varying(cfg: Config, est: dict, record: dict, W: float, V: float, P0) -> np.ndarray:
+    """Kalman predictor with the full Riccati recursion from a declared initial covariance."""
+    Ts = est["sample_time"]
+    Ad, Bd, _, Qd = discretise(cfg, Ts, W)
+    R = V / Ts
+    P = np.array(P0, dtype=float)
     xh = np.zeros((len(record["t_s"]), 2))
     for k in range(len(xh) - 1):
+        L = Ad @ P[:, 1] / (P[1, 1] + R)
         xh[k + 1] = Ad @ xh[k] + Bd * record["delta_rad"][k] + L * (record["y"][k] - xh[k, 1])
+        closed = Ad - np.outer(L, C[0])
+        P = closed @ P @ closed.T + Qd + np.outer(L, L) * R
     return xh
 
 

@@ -75,3 +75,15 @@ def test_parameters_need_a_unit_and_a_known_source(tmp_path, old, new):
     path.write_text(text.replace(old, new), encoding="utf-8")
     with pytest.raises(ValueError):
         params.load(path)
+
+
+def test_block_evaluation_equals_the_plain_recursion():
+    from vdlab.simulate import run_discrete
+    rng = np.random.default_rng(1)
+    Ad = np.array([[0.99, 0.05, 0.0], [-0.04, 0.97, 0.01], [0.0, 0.02, 1.001]])
+    Bd, u = rng.standard_normal((3, 2)), rng.standard_normal((517, 2))
+    x, expected = np.array([1.0, -2.0, 0.5]), []
+    for uk in u:
+        expected.append(x)
+        x = Ad @ x + Bd @ uk
+    assert np.allclose(run_discrete(Ad, Bd, u, [1.0, -2.0, 0.5]), expected, rtol=1e-11, atol=1e-12)

@@ -1,3 +1,5 @@
+import json
+import math
 import os
 import re
 import subprocess
@@ -39,11 +41,53 @@ def test_no_student_id():
     assert offenders(tree(), re.compile(re.escape(pattern))) == []
 
 
+def environment(folder):
+    info = json.loads((folder / "environment.json").read_text(encoding="utf-8"))
+    return {k: v for k, v in info.items() if "sha" not in k}
+
+
+def numbers(path):
+    """Cells of a CSV, or leaves of a JSON document, in order."""
+    if path.suffix == ".csv":
+        return [cell for line in path.read_text(encoding="utf-8").splitlines() for cell in line.split(",")]
+
+    def leaves(node):
+        if isinstance(node, dict):
+            return [x for key in sorted(node) for x in [key, *leaves(node[key])]]
+        if isinstance(node, list):
+            return [x for item in node for x in leaves(item)]
+        return [node]
+
+    return leaves(json.loads(path.read_text(encoding="utf-8")))
+
+
+def close(a, b):
+    try:
+        x, y = float(a), float(b)
+    except (TypeError, ValueError):
+        return a == b
+    return math.isclose(x, y, rel_tol=1e-6, abs_tol=1e-7) or (math.isnan(x) and math.isnan(y))
+
+
 def test_committed_results_are_reproducible(tmp_path):
+    """Byte for byte in the environment that produced them; numerically (no figures) elsewhere."""
     subprocess.run([sys.executable, str(ROOT / "scripts" / "run.py"), "--out", str(tmp_path)], check=True)
     fresh = {p.relative_to(tmp_path): p for p in tmp_path.rglob("*") if p.is_file()}
     stored_root = ROOT / "results"
     stored = {p.relative_to(stored_root): p for p in stored_root.rglob("*") if p.is_file()}
     assert set(fresh) == set(stored)
-    different = [str(k) for k in fresh if fresh[k].read_bytes() != stored[k].read_bytes()]
+    if environment(tmp_path) == environment(stored_root):
+        assert [str(k) for k in fresh if fresh[k].read_bytes() != stored[k].read_bytes()] == []
+        return
+    different = []
+    for key in fresh:
+        if key.suffix not in (".csv", ".json") or key.name == "environment.json":
+            continue
+        a, b = numbers(fresh[key]), numbers(stored[key])
+        if len(a) != len(b) or not all(close(x, y) for x, y in zip(a, b)):
+            different.append(str(key))
     assert different == []
+
+
+def test_numeric_comparison_can_fail():
+    assert close("1.0", 1.0000000001) and not close(1.0, 1.001) and not close("valid", "unstable")

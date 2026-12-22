@@ -200,7 +200,7 @@
    "vy": {
     "rise_time": 0.5563,
     "settling_time": 1.034392739,
-    "overshoot_pct": 0.2315282736,
+    "overshoot_pct": 0.2315282737,
     "peak": 0.1998022984,
     "peak_time": 1.4987,
     "final": -0.1993407682,
@@ -272,7 +272,7 @@
     "settling_time": 0.5216730376,
     "overshoot_pct": 0.0,
     "peak": 0.2014549365,
-    "peak_time": 3.3437,
+    "peak_time": 3.6791,
     "final": -0.2014549365,
     "inverse_response": 0.03669605328
    },
@@ -307,7 +307,7 @@
     "settling_time": 0.5216730376,
     "overshoot_pct": 0.0,
     "peak": 0.6777131442,
-    "peak_time": 3.2777,
+    "peak_time": 3.5857,
     "final": -0.6777131442,
     "inverse_response": 0.1234489364
    },

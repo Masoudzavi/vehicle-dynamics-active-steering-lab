@@ -11,6 +11,11 @@ holds the verdicts. A few step-response values differ in the last printed digits
 to MATLAB `stepinfo` sampling its own time grid. That explanation is an inference, and those gates are
 reported as `grid_difference`, not as matches.
 
+Of the 57 gates, 52 match and 5 are grid differences. P2.1 fitted one uniform sample spacing to the ten
+grid-dependent step metrics of the first script; a single spacing reproduces all ten at printed
+precision, including the five differences (`results/p2_1/reconciliation.json`). This strengthens the
+explanation. It is still a fit, not a MATLAB run.
+
 ## Defects kept on purpose
 
 | Script | What to know |

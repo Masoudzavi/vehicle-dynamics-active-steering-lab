@@ -2,12 +2,22 @@
 
 What happens between a steering command and the motion of a vehicle?
 
-A reproducible study of a front-steered single-track model: tire forces, yaw dynamics, feedback and
+A reproducible simulation study of a front-steered single-track model: tire forces, yaw dynamics, feedback and
 state estimation, using a course-derived "BMW 730" parameter set. Educational analysis only. It is not
 production steering software, not validated on a physical vehicle, and not endorsed by any manufacturer.
 
-**Status: phases P1 and P2 (scientific core, historical replay, controllers and estimators).** The
-website and the lessons are not built yet.
+Masoud Esmaeili, Mechatronics Engineer | Robotics, Control & Autonomous Systems.
+
+It starts from the author's coursework and keeps the original results, including their defects, apart
+from the new analyses.
+
+**Status:** scientific core, historical replay, controllers, estimators and validation studies are in
+place. The website and the lessons are not built yet.
+
+- [Controller benchmark](results/reports/CONTROLLER_BENCHMARK.md)
+- [Robustness and sensitivity](results/reports/ROBUSTNESS_ANALYSIS.md)
+- [State estimation](results/reports/ESTIMATION_ANALYSIS.md)
+- [Validation report and limitations](docs/reports/P2_1_VALIDATION_REPORT.md)
 
 ## Quick start
 

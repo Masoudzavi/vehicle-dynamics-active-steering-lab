@@ -13,3 +13,14 @@ torque_step_time: {value: 5.0,   unit: "s",     source: assumption}
 seeds:            {value: 50,    unit: "-",     source: assumption}
 noise_factors:    {value: [0.25, 1.0, 4.0], unit: "-", source: assumption}
 mismatch_mu:      {value: 0.7,   unit: "-",     source: course}
+
+# P2.1 studies
+initial_covariance:  {value: [1.0, 0.01], unit: "(m/s)^2,(rad/s)^2", source: assumption, note: "diagonal P0 of the time-varying filter"}
+pole_scales:         {value: [0.05, 0.1, 0.2, 0.5, 1.0, 2.0], unit: "-", source: assumption, note: "times the course observer poles"}
+initial_errors:      {value: [0.0, 0.25, 0.5, 1.0, 2.0], unit: "m/s", source: assumption}
+transient_window:    {value: 1.0, unit: "s", source: assumption}
+map_seeds:           {value: 10, unit: "-", source: assumption}
+map_process_factors: {value: [0.25, 0.5, 1.0, 2.0, 4.0], unit: "-", source: assumption}
+map_torques:         {value: [0, 100, 250, 500, 1000], unit: "N*m", source: assumption}
+map_mu:              {value: [1.0, 0.95, 0.9, 0.8, 0.7], unit: "-", source: assumption}
+map_sensor_factors:  {value: [0.25, 0.5, 1.0, 2.0, 4.0], unit: "-", source: assumption}

@@ -20,11 +20,17 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import p2  # noqa: E402
+import validation  # noqa: E402
 
 from vdlab import corrected, gates, params, replay  # noqa: E402
 
 MAX_ROWS = 1201
-plt.rcParams.update({"svg.hashsalt": "vdlab", "svg.fonttype": "none", "font.size": 9})
+# categorical order validated for colour-vision deficiency; line styles repeat the identity
+PALETTE = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
+plt.rcParams.update({"svg.hashsalt": "vdlab", "svg.fonttype": "none", "font.size": 9, "lines.linewidth": 1.6,
+                     "axes.spines.top": False, "axes.spines.right": False,
+                     "axes.prop_cycle": plt.cycler(color=PALETTE)
+                     + plt.cycler(linestyle=["-", "--", "-.", "-", "--", "-.", ":", ":"])})
 
 # dataset -> (x column, y columns, title); y columns are chosen by prefix
 PLOTS = {
@@ -116,6 +122,7 @@ def main():
             plot(out / "figures" / f"{name}_{dataset}.svg", thin(result["datasets"][dataset])[0], x, prefixes, title)
         index[name] = {"notes": result["notes"], "row_stride": strides}
     p2.write(cfg, out, write_csv, write_json, write_text, save_figure, thin, plt)
+    validation.write(cfg, out, write_csv, write_json, write_text, save_figure, gates.load(), plt)
     rows = gates.evaluate(printed, gates.load())
     write_json(out / "gates.json", {"counts": gates.counts(rows), "gates": rows})
     write_json(out / "replay_index.json", index)

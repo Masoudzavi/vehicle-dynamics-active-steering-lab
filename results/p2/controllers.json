@@ -42,7 +42,11 @@
     "envelope_exceeded": false,
     "envelope_exceeded_s": 0.0,
     "saturated_fraction": 0.0,
-    "not_settled": true
+    "not_settled": true,
+    "iae_tracking": 0.005718793598,
+    "iae_disturbance": 0.07283765674,
+    "steer_total_variation_deg": 0.605895995,
+    "reference_inside_envelope": true
    },
    "0.7": {
     "settling_s": null,
@@ -62,7 +66,11 @@
     "envelope_exceeded": false,
     "envelope_exceeded_s": 0.0,
     "saturated_fraction": 0.0,
-    "not_settled": true
+    "not_settled": true,
+    "iae_tracking": 0.01932602861,
+    "iae_disturbance": 0.05703157382,
+    "steer_total_variation_deg": 0.605895995,
+    "reference_inside_envelope": true
    },
    "0.3": {
     "settling_s": null,
@@ -80,9 +88,13 @@
     "peak_slip_deg": 2.349558203,
     "peak_sideslip_deg": 1.923829213,
     "envelope_exceeded": true,
-    "envelope_exceeded_s": 0.0,
+    "envelope_exceeded_s": 2.662,
     "saturated_fraction": 0.0,
-    "not_settled": true
+    "not_settled": true,
+    "iae_tracking": 0.05201095523,
+    "iae_disturbance": 0.0366271462,
+    "steer_total_variation_deg": 0.605895995,
+    "reference_inside_envelope": false
    }
   },
   "yaw_damping": {
@@ -90,7 +102,7 @@
     "settling_s": 0.347,
     "tracking_overshoot_pct": 8.009855512,
     "yaw_opposite_sign_pct": 0.0,
-    "error_before_torque_pct": 3.571187235e-07,
+    "error_before_torque_pct": 3.571186957e-07,
     "torque_peak_pct": 17.74314755,
     "recovery_s": null,
     "final_error_pct": 14.42216302,
@@ -104,7 +116,11 @@
     "envelope_exceeded": false,
     "envelope_exceeded_s": 0.0,
     "saturated_fraction": 0.0,
-    "not_settled": true
+    "not_settled": true,
+    "iae_tracking": 0.002142052685,
+    "iae_disturbance": 0.02183245278,
+    "steer_total_variation_deg": 4.001871885,
+    "reference_inside_envelope": true
    },
    "0.7": {
     "settling_s": null,
@@ -124,7 +140,11 @@
     "envelope_exceeded": false,
     "envelope_exceeded_s": 0.0,
     "saturated_fraction": 0.0,
-    "not_settled": true
+    "not_settled": true,
+    "iae_tracking": 0.007275833939,
+    "iae_disturbance": 0.01953601033,
+    "steer_total_variation_deg": 4.136787913,
+    "reference_inside_envelope": true
    },
    "0.3": {
     "settling_s": null,
@@ -142,9 +162,13 @@
     "peak_slip_deg": 2.038290483,
     "peak_sideslip_deg": 1.606168232,
     "envelope_exceeded": true,
-    "envelope_exceeded_s": 0.0,
+    "envelope_exceeded_s": 2.716,
     "saturated_fraction": 0.0,
-    "not_settled": true
+    "not_settled": true,
+    "iae_tracking": 0.02403389984,
+    "iae_disturbance": 0.01527653776,
+    "steer_total_variation_deg": 4.747570389,
+    "reference_inside_envelope": false
    }
   },
   "state_feedback": {
@@ -166,7 +190,11 @@
     "envelope_exceeded": false,
     "envelope_exceeded_s": 0.0,
     "saturated_fraction": 0.0,
-    "not_settled": true
+    "not_settled": true,
+    "iae_tracking": 0.009486804646,
+    "iae_disturbance": 0.1471213581,
+    "steer_total_variation_deg": 0.9584045577,
+    "reference_inside_envelope": true
    },
    "0.7": {
     "settling_s": 1.167,
@@ -184,9 +212,13 @@
     "peak_slip_deg": 2.313882853,
     "peak_sideslip_deg": 1.235924998,
     "envelope_exceeded": true,
-    "envelope_exceeded_s": 0.0,
+    "envelope_exceeded_s": 2.571,
     "saturated_fraction": 0.0,
-    "not_settled": true
+    "not_settled": true,
+    "iae_tracking": 0.01408247732,
+    "iae_disturbance": 0.2013709931,
+    "steer_total_variation_deg": 1.443199136,
+    "reference_inside_envelope": true
    },
    "0.3": {
     "settling_s": null,
@@ -204,9 +236,13 @@
     "peak_slip_deg": 9.683720688,
     "peak_sideslip_deg": 5.383248696,
     "envelope_exceeded": true,
-    "envelope_exceeded_s": 2.488,
+    "envelope_exceeded_s": 3.374,
     "saturated_fraction": 0.0,
-    "not_settled": true
+    "not_settled": true,
+    "iae_tracking": 0.03161697589,
+    "iae_disturbance": 0.3960592331,
+    "steer_total_variation_deg": 4.904420306,
+    "reference_inside_envelope": false
    }
   },
   "yaw_pi": {
@@ -217,7 +253,7 @@
     "error_before_torque_pct": 0.0002200004082,
     "torque_peak_pct": 8.80439757,
     "recovery_s": 0.197,
-    "final_error_pct": 8.950756802e-09,
+    "final_error_pct": 8.950784558e-09,
     "peak_steer_deg": 2.864788976,
     "peak_steer_rate_degps": 94.77243902,
     "rms_steer_deg": 0.467893326,
@@ -228,7 +264,11 @@
     "envelope_exceeded": false,
     "envelope_exceeded_s": 0.0,
     "saturated_fraction": 0.0,
-    "not_settled": false
+    "not_settled": false,
+    "iae_tracking": 0.001399346762,
+    "iae_disturbance": 0.0006185357632,
+    "steer_total_variation_deg": 5.893468525,
+    "reference_inside_envelope": true
    },
    "0.7": {
     "settling_s": 0.425,
@@ -237,7 +277,7 @@
     "error_before_torque_pct": 0.00311606732,
     "torque_peak_pct": 11.94741216,
     "recovery_s": 0.234,
-    "final_error_pct": 2.736042518e-06,
+    "final_error_pct": 2.736042476e-06,
     "peak_steer_deg": 2.864788976,
     "peak_steer_rate_degps": 59.78269407,
     "rms_steer_deg": 0.5477188237,
@@ -248,7 +288,11 @@
     "envelope_exceeded": false,
     "envelope_exceeded_s": 0.0,
     "saturated_fraction": 0.0,
-    "not_settled": false
+    "not_settled": false,
+    "iae_tracking": 0.002003102287,
+    "iae_disturbance": 0.0009100403999,
+    "steer_total_variation_deg": 6.157794905,
+    "reference_inside_envelope": true
    },
    "0.3": {
     "settling_s": 0.884,
@@ -266,9 +310,13 @@
     "peak_slip_deg": 2.864788976,
     "peak_sideslip_deg": 1.521350456,
     "envelope_exceeded": true,
-    "envelope_exceeded_s": 0.0,
+    "envelope_exceeded_s": 4.228,
     "saturated_fraction": 0.0,
-    "not_settled": false
+    "not_settled": false,
+    "iae_tracking": 0.004941523447,
+    "iae_disturbance": 0.002712300692,
+    "steer_total_variation_deg": 7.636018029,
+    "reference_inside_envelope": false
    }
   },
   "integral_state_feedback": {
@@ -276,10 +324,10 @@
     "settling_s": 0.772,
     "tracking_overshoot_pct": 0.0,
     "yaw_opposite_sign_pct": 0.0,
-    "error_before_torque_pct": 0.002333194011,
+    "error_before_torque_pct": 0.00233319401,
     "torque_peak_pct": 13.46349599,
     "recovery_s": 0.482,
-    "final_error_pct": 1.989501425e-06,
+    "final_error_pct": 1.989502257e-06,
     "peak_steer_deg": 0.6058659144,
     "peak_steer_rate_degps": 10.06905216,
     "rms_steer_deg": 0.4294559778,
@@ -290,7 +338,11 @@
     "envelope_exceeded": false,
     "envelope_exceeded_s": 0.0,
     "saturated_fraction": 0.0,
-    "not_settled": false
+    "not_settled": false,
+    "iae_tracking": 0.01128017115,
+    "iae_disturbance": 0.0019100371,
+    "steer_total_variation_deg": 0.9382704156,
+    "reference_inside_envelope": true
    },
    "0.7": {
     "settling_s": 0.707,
@@ -299,7 +351,7 @@
     "error_before_torque_pct": 0.001391250308,
     "torque_peak_pct": 18.3117525,
     "recovery_s": 0.544,
-    "final_error_pct": 3.768720627e-06,
+    "final_error_pct": 3.768719573e-06,
     "peak_steer_deg": 0.7496311463,
     "peak_steer_rate_degps": 10.12051913,
     "rms_steer_deg": 0.5026428685,
@@ -310,7 +362,11 @@
     "envelope_exceeded": false,
     "envelope_exceeded_s": 0.0,
     "saturated_fraction": 0.0,
-    "not_settled": false
+    "not_settled": false,
+    "iae_tracking": 0.01123666422,
+    "iae_disturbance": 0.002729191513,
+    "steer_total_variation_deg": 1.241532099,
+    "reference_inside_envelope": true
    },
    "0.3": {
     "settling_s": 0.948,
@@ -319,7 +375,7 @@
     "error_before_torque_pct": 0.049842264,
     "torque_peak_pct": 36.80530137,
     "recovery_s": 0.642,
-    "final_error_pct": 0.0006628296163,
+    "final_error_pct": 0.0006628296159,
     "peak_steer_deg": 1.366494188,
     "peak_steer_rate_degps": 10.14166607,
     "rms_steer_deg": 0.7888535517,
@@ -328,9 +384,13 @@
     "peak_slip_deg": 2.401908358,
     "peak_sideslip_deg": 1.603793249,
     "envelope_exceeded": true,
-    "envelope_exceeded_s": 0.0,
+    "envelope_exceeded_s": 4.06,
     "saturated_fraction": 0.0,
-    "not_settled": false
+    "not_settled": false,
+    "iae_tracking": 0.01256540344,
+    "iae_disturbance": 0.006777576125,
+    "steer_total_variation_deg": 2.696762705,
+    "reference_inside_envelope": false
    }
   },
   "observer_integral": {
@@ -338,7 +398,7 @@
     "settling_s": 0.772,
     "tracking_overshoot_pct": 0.0,
     "yaw_opposite_sign_pct": 0.0,
-    "error_before_torque_pct": 0.002333194011,
+    "error_before_torque_pct": 0.00233319401,
     "torque_peak_pct": 9.943668039,
     "recovery_s": 0.123,
     "final_error_pct": 0.0,
@@ -352,16 +412,20 @@
     "envelope_exceeded": false,
     "envelope_exceeded_s": 0.0,
     "saturated_fraction": 0.0,
-    "not_settled": false
+    "not_settled": false,
+    "iae_tracking": 0.01128017115,
+    "iae_disturbance": 0.0004187315916,
+    "steer_total_variation_deg": 1.10894756,
+    "reference_inside_envelope": true
    },
    "0.7": {
     "settling_s": 0.799,
     "tracking_overshoot_pct": 0.0,
     "yaw_opposite_sign_pct": 0.0,
-    "error_before_torque_pct": 0.00641783946,
+    "error_before_torque_pct": 0.006417839459,
     "torque_peak_pct": 12.84784917,
     "recovery_s": 0.151,
-    "final_error_pct": 1.414761933e-06,
+    "final_error_pct": 1.414761433e-06,
     "peak_steer_deg": 0.7494866128,
     "peak_steer_rate_degps": 12.63688888,
     "rms_steer_deg": 0.4975523241,
@@ -372,7 +436,11 @@
     "envelope_exceeded": false,
     "envelope_exceeded_s": 0.0,
     "saturated_fraction": 0.0,
-    "not_settled": false
+    "not_settled": false,
+    "iae_tracking": 0.01147428252,
+    "iae_disturbance": 0.0006738182228,
+    "steer_total_variation_deg": 1.499338284,
+    "reference_inside_envelope": true
    },
    "0.3": {
     "settling_s": 0.959,
@@ -381,7 +449,7 @@
     "error_before_torque_pct": 0.2114834449,
     "torque_peak_pct": 23.40908058,
     "recovery_s": 0.45,
-    "final_error_pct": 0.003280576336,
+    "final_error_pct": 0.003280576335,
     "peak_steer_deg": 1.356133175,
     "peak_steer_rate_degps": 15.36718508,
     "rms_steer_deg": 0.767949893,
@@ -390,9 +458,13 @@
     "peak_slip_deg": 2.379409431,
     "peak_sideslip_deg": 1.521293161,
     "envelope_exceeded": true,
-    "envelope_exceeded_s": 0.0,
+    "envelope_exceeded_s": 3.95,
     "saturated_fraction": 0.0,
-    "not_settled": false
+    "not_settled": false,
+    "iae_tracking": 0.01228710476,
+    "iae_disturbance": 0.002227557046,
+    "steer_total_variation_deg": 4.122027922,
+    "reference_inside_envelope": false
    }
   },
   "observer_estimated_integral": {
@@ -400,7 +472,7 @@
     "settling_s": 0.772,
     "tracking_overshoot_pct": 0.0,
     "yaw_opposite_sign_pct": 0.0,
-    "error_before_torque_pct": 0.002333194011,
+    "error_before_torque_pct": 0.00233319401,
     "torque_peak_pct": 10.14606293,
     "recovery_s": 0.143,
     "final_error_pct": 1.029045845,
@@ -414,7 +486,11 @@
     "envelope_exceeded": false,
     "envelope_exceeded_s": 0.0,
     "saturated_fraction": 0.0,
-    "not_settled": false
+    "not_settled": false,
+    "iae_tracking": 0.01128017115,
+    "iae_disturbance": 0.001897793737,
+    "steer_total_variation_deg": 1.099070548,
+    "reference_inside_envelope": true
    },
    "0.7": {
     "settling_s": 0.842,
@@ -434,7 +510,11 @@
     "envelope_exceeded": false,
     "envelope_exceeded_s": 0.0,
     "saturated_fraction": 0.0,
-    "not_settled": false
+    "not_settled": false,
+    "iae_tracking": 0.01185297369,
+    "iae_disturbance": 0.001956018432,
+    "steer_total_variation_deg": 1.476162609,
+    "reference_inside_envelope": true
    },
    "0.3": {
     "settling_s": null,
@@ -452,9 +532,13 @@
     "peak_slip_deg": 2.324698528,
     "peak_sideslip_deg": 1.529435699,
     "envelope_exceeded": true,
-    "envelope_exceeded_s": 0.0,
+    "envelope_exceeded_s": 3.885,
     "saturated_fraction": 0.0,
-    "not_settled": true
+    "not_settled": true,
+    "iae_tracking": 0.0139573198,
+    "iae_disturbance": 0.002668659592,
+    "steer_total_variation_deg": 3.870427166,
+    "reference_inside_envelope": false
    }
   },
   "observer_known_torque": {
@@ -462,10 +546,10 @@
     "settling_s": 0.772,
     "tracking_overshoot_pct": 0.0,
     "yaw_opposite_sign_pct": 0.0,
-    "error_before_torque_pct": 0.002333194011,
+    "error_before_torque_pct": 0.00233319401,
     "torque_peak_pct": 13.46349599,
     "recovery_s": 0.482,
-    "final_error_pct": 1.989501328e-06,
+    "final_error_pct": 1.989502257e-06,
     "peak_steer_deg": 0.6058659144,
     "peak_steer_rate_degps": 10.06905216,
     "rms_steer_deg": 0.4294559778,
@@ -476,7 +560,11 @@
     "envelope_exceeded": false,
     "envelope_exceeded_s": 0.0,
     "saturated_fraction": 0.0,
-    "not_settled": false
+    "not_settled": false,
+    "iae_tracking": 0.01128017115,
+    "iae_disturbance": 0.0019100371,
+    "steer_total_variation_deg": 0.9382704156,
+    "reference_inside_envelope": true
    },
    "0.7": {
     "settling_s": 0.842,
@@ -485,7 +573,7 @@
     "error_before_torque_pct": 0.5056953535,
     "torque_peak_pct": 16.56495648,
     "recovery_s": 0.465,
-    "final_error_pct": 0.06221859387,
+    "final_error_pct": 0.06221859388,
     "peak_steer_deg": 0.7457572921,
     "peak_steer_rate_degps": 10.0712571,
     "rms_steer_deg": 0.4984267706,
@@ -496,7 +584,11 @@
     "envelope_exceeded": false,
     "envelope_exceeded_s": 0.0,
     "saturated_fraction": 0.0,
-    "not_settled": false
+    "not_settled": false,
+    "iae_tracking": 0.01185297369,
+    "iae_disturbance": 0.002073346337,
+    "steer_total_variation_deg": 1.306415093,
+    "reference_inside_envelope": true
    },
    "0.3": {
     "settling_s": null,
@@ -514,9 +606,13 @@
     "peak_slip_deg": 2.324698528,
     "peak_sideslip_deg": 1.517676388,
     "envelope_exceeded": true,
-    "envelope_exceeded_s": 0.0,
+    "envelope_exceeded_s": 3.969,
     "saturated_fraction": 0.0,
-    "not_settled": true
+    "not_settled": true,
+    "iae_tracking": 0.0139573198,
+    "iae_disturbance": 0.003039018665,
+    "steer_total_variation_deg": 3.713591521,
+    "reference_inside_envelope": false
    }
   }
  },
@@ -540,7 +636,11 @@
     "envelope_exceeded": false,
     "envelope_exceeded_s": 0.0,
     "saturated_fraction": 0.00799840032,
-    "not_settled": true
+    "not_settled": true,
+    "iae_tracking": 0.006686885809,
+    "iae_disturbance": 0.07283764343,
+    "steer_total_variation_deg": 0.605895995,
+    "reference_inside_envelope": true
    },
    "limits_stress": {
     "settling_s": null,
@@ -560,7 +660,11 @@
     "envelope_exceeded": false,
     "envelope_exceeded_s": 0.0,
     "saturated_fraction": 1.0,
-    "not_settled": true
+    "not_settled": true,
+    "iae_tracking": 0.02101382226,
+    "iae_disturbance": 0.04691941059,
+    "steer_total_variation_deg": 0.5,
+    "reference_inside_envelope": true
    },
    "limits_stress_no_anti_windup": {
     "settling_s": null,
@@ -580,7 +684,11 @@
     "envelope_exceeded": false,
     "envelope_exceeded_s": 0.0,
     "saturated_fraction": 1.0,
-    "not_settled": true
+    "not_settled": true,
+    "iae_tracking": 0.02101382226,
+    "iae_disturbance": 0.04691941059,
+    "steer_total_variation_deg": 0.5,
+    "reference_inside_envelope": true
    }
   },
   "yaw_damping": {
@@ -602,7 +710,11 @@
     "envelope_exceeded": false,
     "envelope_exceeded_s": 0.0,
     "saturated_fraction": 0.02099580084,
-    "not_settled": true
+    "not_settled": true,
+    "iae_tracking": 0.004255575419,
+    "iae_disturbance": 0.02183500634,
+    "steer_total_variation_deg": 2.269601904,
+    "reference_inside_envelope": true
    },
    "limits_stress": {
     "settling_s": null,
@@ -622,7 +734,11 @@
     "envelope_exceeded": false,
     "envelope_exceeded_s": 0.0,
     "saturated_fraction": 0.4121175765,
-    "not_settled": true
+    "not_settled": true,
+    "iae_tracking": 0.02101382226,
+    "iae_disturbance": 0.02182424501,
+    "steer_total_variation_deg": 0.7233867408,
+    "reference_inside_envelope": true
    },
    "limits_stress_no_anti_windup": {
     "settling_s": null,
@@ -642,7 +758,11 @@
     "envelope_exceeded": false,
     "envelope_exceeded_s": 0.0,
     "saturated_fraction": 0.4121175765,
-    "not_settled": true
+    "not_settled": true,
+    "iae_tracking": 0.02101382226,
+    "iae_disturbance": 0.02182424501,
+    "steer_total_variation_deg": 0.7233867408,
+    "reference_inside_envelope": true
    }
   },
   "state_feedback": {
@@ -664,7 +784,11 @@
     "envelope_exceeded": false,
     "envelope_exceeded_s": 0.0,
     "saturated_fraction": 0.004599080184,
-    "not_settled": true
+    "not_settled": true,
+    "iae_tracking": 0.01006790476,
+    "iae_disturbance": 0.1470973826,
+    "steer_total_variation_deg": 0.9511132859,
+    "reference_inside_envelope": true
    },
    "limits_stress": {
     "settling_s": null,
@@ -684,7 +808,11 @@
     "envelope_exceeded": false,
     "envelope_exceeded_s": 0.0,
     "saturated_fraction": 0.9352129574,
-    "not_settled": true
+    "not_settled": true,
+    "iae_tracking": 0.02301692382,
+    "iae_disturbance": 0.04691939779,
+    "steer_total_variation_deg": 0.5000044857,
+    "reference_inside_envelope": true
    },
    "limits_stress_no_anti_windup": {
     "settling_s": null,
@@ -704,7 +832,11 @@
     "envelope_exceeded": false,
     "envelope_exceeded_s": 0.0,
     "saturated_fraction": 0.9352129574,
-    "not_settled": true
+    "not_settled": true,
+    "iae_tracking": 0.02301692382,
+    "iae_disturbance": 0.04691939779,
+    "steer_total_variation_deg": 0.5000044857,
+    "reference_inside_envelope": true
    }
   },
   "yaw_pi": {
@@ -726,7 +858,11 @@
     "envelope_exceeded": false,
     "envelope_exceeded_s": 0.0,
     "saturated_fraction": 0.02719456109,
-    "not_settled": false
+    "not_settled": false,
+    "iae_tracking": 0.004376877817,
+    "iae_disturbance": 0.0006193509879,
+    "steer_total_variation_deg": 2.719889226,
+    "reference_inside_envelope": true
    },
    "limits_stress": {
     "settling_s": null,
@@ -746,7 +882,11 @@
     "envelope_exceeded": false,
     "envelope_exceeded_s": 0.0,
     "saturated_fraction": 0.3949210158,
-    "not_settled": true
+    "not_settled": true,
+    "iae_tracking": 0.02109026713,
+    "iae_disturbance": 0.0004107823084,
+    "steer_total_variation_deg": 1.003282653,
+    "reference_inside_envelope": true
    },
    "limits_stress_no_anti_windup": {
     "settling_s": null,
@@ -766,7 +906,11 @@
     "envelope_exceeded": false,
     "envelope_exceeded_s": 0.0,
     "saturated_fraction": 0.6368726255,
-    "not_settled": true
+    "not_settled": true,
+    "iae_tracking": 0.02101382226,
+    "iae_disturbance": 0.02066427938,
+    "steer_total_variation_deg": 0.7056862002,
+    "reference_inside_envelope": true
    }
   },
   "integral_state_feedback": {
@@ -788,7 +932,11 @@
     "envelope_exceeded": false,
     "envelope_exceeded_s": 0.0,
     "saturated_fraction": 0.0,
-    "not_settled": false
+    "not_settled": false,
+    "iae_tracking": 0.01125518412,
+    "iae_disturbance": 0.00191007276,
+    "steer_total_variation_deg": 0.9388612464,
+    "reference_inside_envelope": true
    },
    "limits_stress": {
     "settling_s": null,
@@ -808,7 +956,11 @@
     "envelope_exceeded": false,
     "envelope_exceeded_s": 0.0,
     "saturated_fraction": 0.325934813,
-    "not_settled": true
+    "not_settled": true,
+    "iae_tracking": 0.02492830197,
+    "iae_disturbance": 0.0009045861474,
+    "steer_total_variation_deg": 0.9877125817,
+    "reference_inside_envelope": true
    },
    "limits_stress_no_anti_windup": {
     "settling_s": null,
@@ -828,7 +980,11 @@
     "envelope_exceeded": false,
     "envelope_exceeded_s": 0.0,
     "saturated_fraction": 0.4653069386,
-    "not_settled": true
+    "not_settled": true,
+    "iae_tracking": 0.02304837267,
+    "iae_disturbance": 0.01401009256,
+    "steer_total_variation_deg": 0.6880682751,
+    "reference_inside_envelope": true
    }
   },
   "observer_integral": {
@@ -850,7 +1006,11 @@
     "envelope_exceeded": false,
     "envelope_exceeded_s": 0.0,
     "saturated_fraction": 0.0,
-    "not_settled": false
+    "not_settled": false,
+    "iae_tracking": 0.01125517586,
+    "iae_disturbance": 0.0004217475863,
+    "steer_total_variation_deg": 1.118226366,
+    "reference_inside_envelope": true
    },
    "limits_stress": {
     "settling_s": null,
@@ -870,7 +1030,11 @@
     "envelope_exceeded": false,
     "envelope_exceeded_s": 0.0,
     "saturated_fraction": 0.3349330134,
-    "not_settled": true
+    "not_settled": true,
+    "iae_tracking": 0.02488755114,
+    "iae_disturbance": 0.001025978519,
+    "steer_total_variation_deg": 1.343196484,
+    "reference_inside_envelope": true
    },
    "limits_stress_no_anti_windup": {
     "settling_s": null,
@@ -890,7 +1054,11 @@
     "envelope_exceeded": false,
     "envelope_exceeded_s": 0.0,
     "saturated_fraction": 0.4445110978,
-    "not_settled": true
+    "not_settled": true,
+    "iae_tracking": 0.02304296659,
+    "iae_disturbance": 0.01249208475,
+    "steer_total_variation_deg": 0.6888221117,
+    "reference_inside_envelope": true
    }
   },
   "observer_estimated_integral": {
@@ -912,7 +1080,11 @@
     "envelope_exceeded": false,
     "envelope_exceeded_s": 0.0,
     "saturated_fraction": 0.0,
-    "not_settled": false
+    "not_settled": false,
+    "iae_tracking": 0.01125570678,
+    "iae_disturbance": 0.001898072797,
+    "steer_total_variation_deg": 1.107967473,
+    "reference_inside_envelope": true
    },
    "limits_stress": {
     "settling_s": null,
@@ -932,7 +1104,11 @@
     "envelope_exceeded": false,
     "envelope_exceeded_s": 0.0,
     "saturated_fraction": 0.3345330934,
-    "not_settled": true
+    "not_settled": true,
+    "iae_tracking": 0.02488781268,
+    "iae_disturbance": 0.001934104044,
+    "steer_total_variation_deg": 1.33814069,
+    "reference_inside_envelope": true
    },
    "limits_stress_no_anti_windup": {
     "settling_s": null,
@@ -952,7 +1128,11 @@
     "envelope_exceeded": false,
     "envelope_exceeded_s": 0.0,
     "saturated_fraction": 0.449710058,
-    "not_settled": true
+    "not_settled": true,
+    "iae_tracking": 0.02304332911,
+    "iae_disturbance": 0.0139925288,
+    "steer_total_variation_deg": 0.6824977967,
+    "reference_inside_envelope": true
    }
   },
   "observer_known_torque": {
@@ -974,7 +1154,11 @@
     "envelope_exceeded": false,
     "envelope_exceeded_s": 0.0,
     "saturated_fraction": 0.0,
-    "not_settled": false
+    "not_settled": false,
+    "iae_tracking": 0.01125570678,
+    "iae_disturbance": 0.001910064366,
+    "steer_total_variation_deg": 0.9400825175,
+    "reference_inside_envelope": true
    },
    "limits_stress": {
     "settling_s": null,
@@ -994,7 +1178,11 @@
     "envelope_exceeded": false,
     "envelope_exceeded_s": 0.0,
     "saturated_fraction": 0.326134773,
-    "not_settled": true
+    "not_settled": true,
+    "iae_tracking": 0.02488781268,
+    "iae_disturbance": 0.0009021298218,
+    "steer_total_variation_deg": 0.9858590946,
+    "reference_inside_envelope": true
    },
    "limits_stress_no_anti_windup": {
     "settling_s": null,
@@ -1014,7 +1202,11 @@
     "envelope_exceeded": false,
     "envelope_exceeded_s": 0.0,
     "saturated_fraction": 0.4655068986,
-    "not_settled": true
+    "not_settled": true,
+    "iae_tracking": 0.02304332911,
+    "iae_disturbance": 0.01400451733,
+    "steer_total_variation_deg": 0.688732268,
+    "reference_inside_envelope": true
    }
   }
  }
