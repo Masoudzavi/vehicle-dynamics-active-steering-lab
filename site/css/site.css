@@ -91,3 +91,23 @@ table.heat td[data-state="bad"] { background: var(--chip); color: var(--bad); fo
 table.heat td[data-state="warn"] { background: var(--chip); color: var(--warn); font-style: italic; }
 table.heat td.marked { outline: 2px solid var(--ink); outline-offset: -2px; }
 .views .wide { overflow-x: auto; }
+
+.lesson > p, .lesson > ul, .lesson > ol { max-width: 72ch; }
+.lesson h2 { margin-top: 32px; font-size: 1.3rem; }
+.lesson .equation { overflow-x: auto; max-width: 100%; }
+.lesson .equation p { max-width: 72ch; }
+.lesson pre { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+  padding: 14px; font: .82rem/1.5 var(--font-num); }
+.lesson code { font-family: var(--font-num); overflow-wrap: anywhere; }
+mtd { padding: 0 .4em; }
+.lessons { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; padding: 0;
+  list-style-position: inside; }
+.lessons a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+.lessons p { margin: 0; color: var(--ink-2); }
+.lessons .planned { color: var(--ink-2); }
+.lessons small { display: block; }
+.pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 32px; }
+.pager a, .lesson > p > a { display: inline-flex; align-items: center; min-height: 44px; }
+.lesson math[display="block"] { margin: 16px 0; }
+.lesson .views .chart svg { max-width: 640px; }
+.lesson .views canvas { height: 240px; }

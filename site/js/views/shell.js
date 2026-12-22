@@ -1,6 +1,7 @@
 // Header, navigation, theme toggle and data loading shared by every lab.
 const PAGES = [["drive.html", "Drive Lab"], ["control.html", "Control Studio"], ["actuator.html", "Actuator"],
-  ["estimation.html", "Estimation"], ["robustness.html", "Robustness"], [null, "Academy"]];
+  ["estimation.html", "Estimation"], ["robustness.html", "Robustness"],
+  ["academy.html", "Academy"]];
 
 export function shell(onTheme = () => {}) {
   const current = location.pathname.split("/").pop();

@@ -71,3 +71,11 @@ def test_every_navigation_target_and_script_exists():
     for module in (site / "js").rglob("*.js"):
         for source in re.findall(r'from "(\.[^"]+)"', module.read_text(encoding="utf-8")):
             assert (module.parent / source).is_file(), f"{module.name}: {source}"
+
+
+def test_lesson_examples_run():
+    examples = sorted((ROOT / "site" / "examples").glob("*.py"))
+    assert len(examples) == 4
+    for example in examples:
+        result = subprocess.run([sys.executable, str(example)], cwd=ROOT, capture_output=True, text=True)
+        assert result.returncode == 0 and result.stdout.strip(), f"{example.name}: {result.stderr}"

@@ -11,6 +11,13 @@ import { metrics } from "../../site/js/core/metrics.js";
 import { envelope, matrices } from "../../site/js/core/model.js";
 import { pose, simulate, timeGrid } from "../../site/js/core/sim.js";
 
+import { facts, reachability, singularSpeed } from "../../site/js/lessons/facts.js";
+import l1 from "../../site/js/lessons/l1.js";
+import l2 from "../../site/js/lessons/l2.js";
+import l3 from "../../site/js/lessons/l3.js";
+import l4 from "../../site/js/lessons/l4.js";
+import { tex } from "../../site/js/lessons/tex.js";
+
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
 const data = read("../../site/data/model.json");
 const fixtures = read("../fixtures/parity.json");
@@ -123,6 +130,36 @@ test("seeded records repeat, and the noise has the requested size", () => {
   const noise = a.y.map((v, k) => v - a.r[k]);
   const rms = Math.sqrt(noise.reduce((s, v) => s + v * v, 0) / noise.length);
   assert.ok(Math.abs(rms / data.estimation.yaw_noise_std - 1) < 0.08, `${rms}`);
+});
+
+test("every number the lessons quote matches Python", () => {
+  const got = facts(data);
+  assert.deepEqual(Object.keys(got).sort(), Object.keys(fixtures.lessons).sort());
+  for (const [name, expected] of Object.entries(fixtures.lessons)) near(got[name], expected, 1e-6, name);
+});
+
+test("the unreachable speed really is unreachable, and only there", () => {
+  const speed = singularSpeed(data.vehicle);
+  const at = (v) => Math.abs(reachability(matrices(data.vehicle, v)));
+  assert.ok(at(speed) < 1e-9 * at(2 * speed));
+  assert.equal(singularSpeed({ ...data.vehicle, J: 1.01 * data.vehicle.m * data.vehicle.lf * data.vehicle.lr }), null);
+});
+
+test("equations become MathML and unknown commands are refused", () => {
+  const out = tex("\\frac{v_y}{v} = \\matrix{{1 & 0;;0 & 1}}");
+  assert.match(out, /^<math display="block">.*<mfrac><mrow><msub><mi>v<\/mi><mi>y<\/mi><\/msub><\/mrow>/);
+  assert.equal(out.split("<mtr>").length, 3);
+  assert.throws(() => tex("\\nonsense"), SyntaxError);
+});
+
+test("every lesson has the required parts and its equations parse", () => {
+  const known = facts(data);
+  for (const lesson of [l1, l2, l3, l4]) {
+    for (const html of [lesson.derivation(), lesson.notice(known)]) assert.doesNotMatch(html, /\\[a-z]|undefined|NaN/);
+    const exercises = lesson.exercises(known);
+    assert.ok(exercises.length >= 3 && exercises.length <= 4 && lesson.mistakes.length >= 3);
+    for (const [, answer] of exercises) assert.doesNotMatch(answer, /undefined|NaN/);
+  }
 });
 
 test("the comparison can fail", () => {

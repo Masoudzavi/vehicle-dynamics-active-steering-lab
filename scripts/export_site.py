@@ -9,11 +9,12 @@ import sys
 from pathlib import Path
 
 import numpy as np
+from scipy.optimize import brentq
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from vdlab import actuator, closed_loop, control_config, controllers, estimation, params, robustness  # noqa: E402
+from vdlab import actuator, closed_loop, control_config, controllers, estimation, params, properties, robustness  # noqa: E402
 from vdlab.model import matrices  # noqa: E402
 from vdlab.simulate import simulate, time_grid, zoh  # noqa: E402
 
@@ -47,6 +48,46 @@ def site_data(cfg, settings, design, est):
             "estimation": {k: est[k] for k in ("sample_time", "yaw_noise_std", "torque_noise_std", "steer_amplitude",
                                                 "steer_frequency", "horizon", "statistics_from", "initial_r",
                                                 "torque_step", "torque_step_time", "mismatch_mu")}}
+
+
+def lesson_facts(cfg, settings):
+    """The numbers the lessons quote, computed independently of the browser code."""
+    p, v = cfg.vehicle, cfg.v
+    r = float(settings["reference"])
+    A, B = matrices(p, v)
+    det, trace = float(np.linalg.det(A)), float(np.trace(A))
+    wn = float(np.sqrt(det))
+    zeta = -trace / (2 * wn)
+    sigma = float(-max(np.linalg.eigvals(A).real))
+    h = 0.001
+    t = time_grid(5.0, h)
+    x = simulate(A, B, np.ones((len(t), 1)), h)
+    y = x[:, 1] / properties.steady_state_gains(A, B)[1]
+    outside = np.nonzero(np.abs(y - 1) > 0.02)[0]
+
+    def discriminant(speed):
+        roots = matrices(p, speed)[0]
+        return np.trace(roots) ** 2 / 4 - np.linalg.det(roots)
+
+    front, rear = p.m * v * r * p.lr / p.L, p.m * v * r * p.lf / p.L
+    g = 9.80665
+    r_limit = cfg.envelope["ay_max_g"] * g / v
+    return {
+        "exSideslipDeg": float(np.degrees(np.arctan(-0.5 / 20))), "exRadius": float(np.hypot(20, 0.5) / 0.2),
+        "exAy": v * r, "exAyG": v * r / g,
+        "vyZeroSpeed": properties.lateral_zero_crossing_speed(p),
+        "unitSlipForce": p.cf * np.pi / 180, "unitSlipAccel": p.cf * np.pi / 180 / p.m,
+        "frontForce": front, "rearForce": rear,
+        "frontSlipDeg": float(np.degrees(front / p.cf)), "rearSlipDeg": float(np.degrees(rear / p.cr)),
+        "limitYawDeg": float(np.degrees(r_limit)),
+        "limitFrontSlipDeg": float(np.degrees(p.m * v * r_limit * p.lr / p.L / p.cf)),
+        "singularSpeed": properties.singular_speed(p), "criticalInertia": p.m * p.lf * p.lr,
+        "neutralFrontStiffness": p.cr * p.lr / p.lf, "observability": -float(A[1, 0]),
+        "wn": wn, "zeta": zeta, "sigma": sigma, "fourOverSigma": 4 / sigma,
+        "settling": float(t[outside[-1] + 1]), "overshootPct": float(100 * (y.max() - 1)),
+        "formulaOvershootPct": float(100 * np.exp(-np.pi * zeta / np.sqrt(1 - zeta**2))),
+        "complexOnset": float(brentq(discriminant, 1.0, 29.0)),
+    }
 
 
 def studies(results: Path):
@@ -131,6 +172,7 @@ def fixtures(cfg, settings, design, est):
             "sensor": sensor, "process": process, "pole_scale": pole_scale, "Qd": estimation.discretise(cfg, Ts, W)[3],
             "kalman": estimation.kalman_gain(cfg, Ts, W, V),
             "luenberger": estimation.luenberger_gain(cfg, Ts, [s * pole_scale for s in settings["observer_poles"]])})
+    out["lessons"] = lesson_facts(cfg, settings)
     record = estimation.truth(cfg, est, 0, torque_step=True)
     L = estimation.gains(cfg, est, settings["observer_poles"])["kalman"]
     out["estimator"] = {"Ts": est["sample_time"], "L": L, "delta_rad": record["delta_rad"], "y": record["y"],
