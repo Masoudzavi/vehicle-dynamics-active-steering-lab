@@ -2,6 +2,7 @@ import { envelope, G, matrices, poles, signals } from "../core/model.js";
 import { pose, simulate, timeGrid } from "../core/sim.js";
 import { chart } from "../views/plot.js";
 import { road } from "../views/road.js";
+import { shell } from "../views/shell.js";
 
 const $ = (id) => document.getElementById(id);
 const DEG = Math.PI / 180;
@@ -125,12 +126,7 @@ function defaults() {
   update();
 }
 
-$("theme").addEventListener("click", () => {
-  const root = document.documentElement;
-  const dark = root.dataset.theme ? root.dataset.theme === "dark" : !matchMedia("(prefers-color-scheme: light)").matches;
-  root.dataset.theme = dark ? "light" : "dark";
-  if (scene) draw(scene.delta.length - 1);
-});
+shell(() => { if (scene) draw(scene.delta.length - 1); });
 
 try {
   const response = await fetch("data/model.json");

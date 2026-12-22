@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Robustness Lab · Vehicle Dynamics &amp; Active Steering Lab</title>
+  <meta name="description" content="Find where a fixed steering design loses performance or stability.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top"></header>
+
+  <main id="main">
+    <h1>How far can the vehicle change before a fixed design fails?</h1>
+    <p class="lede">The controller is designed once. The road, the load and the speed are not fixed. Move them and see where the design stops being good, and where it stops being stable.</p>
+    <p id="error" class="panel status" data-state="bad" hidden></p>
+    <div class="panel status" id="status" role="status" data-state="ok"><strong>Loading</strong><span></span></div>
+
+    <div class="lab">
+      <form class="panel controls" id="controls" aria-label="Settings"></form>
+
+      <div class="views">
+        <dl class="readouts" id="readouts"></dl>
+        <section class="panel" aria-labelledby="grid-title"><h2 id="grid-title">Stability and disturbance peak over tire stiffness</h2><div id="grid"></div></section>
+        <div class="plots">
+          <section class="panel chart" id="chart-speed"></section>
+          <section class="panel chart" id="chart-r"></section>
+        </div>
+        <section class="panel" aria-labelledby="monte-title"><h2 id="monte-title">Random vehicles</h2><div class="wide"><table id="monte"></table></div></section>
+      </div>
+    </div>
+
+    <div class="explain">
+      <section class="panel"><h2>Reading the grid</h2>
+        <p>Each cell is one vehicle: the front and rear stiffness as a share of nominal. The number is how far the yaw rate is pushed from its reference, as a percentage of it. Softening the rear relative to the front moves the car toward oversteer.</p>
+      </section>
+      <section class="panel"><h2>Stable is not the same as acceptable</h2>
+        <p>A loop can be stable and still ask for more grip than the tires have. Cells outside the model&#39;s range are marked separately from unstable ones.</p>
+      </section>
+    </div>
+  </main>
+  <footer>Linear single-track model with assumed validity limits on slip angle and lateral acceleration, without tire saturation and without validation on a vehicle. The random study samples assumed parameter ranges; it is not a probability of failure on the road.</footer>
+  <script type="module" src="js/pages/robustness.js"></script>
+</body>
+</html>

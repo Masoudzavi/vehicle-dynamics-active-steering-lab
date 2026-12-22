@@ -35,7 +35,7 @@ main { max-width: 1320px; margin: 0 auto; padding: 24px; }
 .field input[type="range"] { width: 100%; height: 44px; accent-color: var(--accent); margin: 0; }
 .field select { width: 100%; }
 .actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.views { display: grid; gap: 16px; min-width: 0; }
+.views { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
 
 .status { display: flex; gap: 10px; align-items: baseline; border-left: 4px solid var(--good); }
 .status[data-state="warn"] { border-left-color: var(--warn); }
@@ -80,3 +80,14 @@ footer { color: var(--ink-2); font-size: .85rem; padding: 0 24px 32px; max-width
   .status strong { white-space: normal; }
   .chart text { font-size: 13px; }
 }
+
+.chart .reference { stroke: var(--ink-2); stroke-dasharray: 3 3; }
+.field label.check { justify-content: flex-start; align-items: center; min-height: 44px; }
+.field input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--accent); }
+.scroll.tall { max-height: none; }
+caption { text-align: left; color: var(--ink-2); padding-bottom: 8px; font: .85rem var(--font); }
+table.heat th, table.heat td { border: 2px solid var(--surface); text-align: center; white-space: nowrap; }
+table.heat td[data-state="bad"] { background: var(--chip); color: var(--bad); font-weight: 700; }
+table.heat td[data-state="warn"] { background: var(--chip); color: var(--warn); font-style: italic; }
+table.heat td.marked { outline: 2px solid var(--ink); outline-offset: -2px; }
+.views .wide { overflow-x: auto; }

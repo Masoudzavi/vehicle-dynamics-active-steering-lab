@@ -1,0 +1,75 @@
+import { abscissa, redesign, runLinear, suite } from "../core/control.js";
+import { metrics } from "../core/metrics.js";
+import { envelope } from "../core/model.js";
+import { chart } from "../views/plot.js";
+import { fail, load, shell } from "../views/shell.js";
+import { $, DEG, form, NAMES, status, table } from "../views/ui.js";
+
+shell();
+
+try {
+  const data = await load("model");
+  const options = Object.entries(NAMES);
+  const times = (v) => `× ${v.toFixed(2)}`;
+  form($("controls"), [
+    { id: "a", label: "Controller A", options, value: "state_feedback" },
+    { id: "b", label: "Controller B", options, value: "yaw_pi" },
+    { id: "c", label: "Controller C", options: [["", "None"], ...options], value: "integral_state_feedback" },
+    { id: "torque", label: "Outside yaw moment", min: 0, max: 3000, step: 100, value: data.experiment.torque,
+      format: (v) => `${v} N·m` },
+    { id: "v", label: "Speed", min: 5, max: 60, step: 1, value: data.nominal.v, format: (v) => `${v} m/s` },
+    { id: "cf", label: "Front tire stiffness", min: 0.3, max: 1.3, step: 0.05, value: 1, format: times },
+    { id: "cr", label: "Rear tire stiffness", min: 0.3, max: 1.3, step: 0.05, value: 1, format: times },
+    { id: "kp", label: "PI proportional gain", min: 0.2, max: 3, step: 0.1, value: data.design.kp,
+      format: (v) => v.toFixed(1) },
+    { id: "speedUp", label: "State-feedback pole speed", min: 0.5, max: 3, step: 0.1, value: 1, format: times },
+  ], (u) => {
+    const controllers = suite(redesign(data, { kp: u.kp, speedUp: u.speedUp }));
+    const p = { ...data.vehicle, cf: data.vehicle.cf * u.cf, cr: data.vehicle.cr * u.cr };
+    const experiment = { ...data.experiment, torque: u.torque, dt: 0.005 };
+    const runs = [u.a, u.b, u.c].filter(Boolean).map((key, i) => {
+      const c = controllers[key];
+      const unstable = abscissa(p, u.v, 1, c) >= 0;
+      const run = unstable ? null : runLinear(p, u.v, 1, c, experiment);
+      const flags = run && envelope(p, data.envelope, u.v, 1, run.vy, run.r, run.delta);
+      const outside = Boolean(flags && (flags.slipExceeded || flags.ayExceeded));
+      return { key, name: `${"ABC"[i]}: ${NAMES[key]}`, unstable, outside, run, m: run && metrics(run, experiment) };
+    });
+
+    const unstable = runs.filter((r) => r.unstable);
+    const outside = runs.filter((r) => r.outside);
+    if (unstable.length) {
+      status("bad", "Unstable", `${unstable.map((r) => r.name).join(", ")} diverges on this car; no curve is drawn.`);
+    } else if (outside.length) {
+      status("warn", "Outside the model's range", `${outside.map((r) => r.name).join(", ")} needs more slip or `
+        + "lateral acceleration than the linear tire assumption allows.");
+    } else {
+      status("ok", "Within the model's range", "All selected loops are stable and stay inside the assumed limits.");
+    }
+
+    const cell = (r, value) => (r.unstable ? "unstable" : value(r.m));
+    const fixed = (v, digits, none) => (v === null ? none : v.toFixed(digits));
+    table($("metrics"), [
+      ["Measure", ...runs.map((r) => r.name)],
+      ["Settles to the reference [s]", ...runs.map((r) => cell(r, (m) => fixed(m.settling_s, 2, "not before the push")))],
+      ["Overshoot [%]", ...runs.map((r) => cell(r, (m) => m.tracking_overshoot_pct.toFixed(1)))],
+      ["Push peak [% of reference]", ...runs.map((r) => cell(r, (m) => m.torque_peak_pct.toFixed(1)))],
+      ["Recovery [s]", ...runs.map((r) => cell(r, (m) => fixed(m.recovery_s, 2, "never")))],
+      ["Error at the end [%]", ...runs.map((r) => cell(r, (m) => m.final_error_pct.toFixed(1)))],
+      ["Largest steering [°]", ...runs.map((r) => cell(r, (m) => m.peak_steer_deg.toFixed(2)))],
+    ]);
+
+    const drawn = runs.filter((r) => r.run);
+    const series = (pick) => drawn.map((r) => ({ name: r.name, values: Array.from(pick(r.run), (v) => v / DEG) }));
+    if (drawn.length) {
+      const t = drawn[0].run.t;
+      chart($("chart-r"), { title: "Yaw rate", unit: "°/s", t, series: series((r) => r.r),
+        reference: experiment.reference / DEG });
+      chart($("chart-delta"), { title: "Steering angle", unit: "°", t, series: series((r) => r.delta) });
+    } else {
+      for (const id of ["chart-r", "chart-delta"]) $(id).textContent = "Every selected loop is unstable.";
+    }
+  });
+} catch (error) {
+  fail(error);
+}

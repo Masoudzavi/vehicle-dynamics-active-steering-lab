@@ -1,7 +1,7 @@
 // The controllers of src/vdlab/controllers.py in the same common form:
 //   command = Cc xc + Dx x + Dr ref,   xc' = Ac xc + Ax x + Br ref + Bd applied
-import { add, dot, zeros, zoh } from "./linalg.js";
-import { matrices } from "./model.js";
+import { add, dot, growthRate, placeReal, zeros, zoh } from "./linalg.js";
+import { matrices, poles } from "./model.js";
 import { simulate, timeGrid } from "./sim.js";
 
 const fixed = (Dx, Dr) => ({ Ac: [], Ax: [], Br: [], Bd: [], Cc: [], Dx, Dr, integrator: null });
@@ -50,8 +50,23 @@ export function suite(data) {
 
 const torqueAt = (experiment, k) => (k * experiment.dt >= experiment.torque_time - 1e-9 ? experiment.torque : 0);
 
-/** Continuous closed loop [x, xc], exact for held reference and torque. */
-export function runLinear(p, v, mu, c, experiment) {
+/** Gains for another design choice, at the nominal plant of the data file. */
+export function redesign(data, { kp = data.design.kp, speedUp = 1 } = {}) {
+  const d = data.design;
+  const A = d.A;
+  const b = [d.B[0][0], d.B[1][0]];
+  const real = poles(A)[0].re;
+  const K = placeReal([[A[0][0], A[0][1], 0], [A[1][0], A[1][1], 0], [0, 1, 0]], [b[0], b[1], 0],
+    data.pole_factors.map((f) => f * real * speedUp));
+  const [a1, a0] = [-(A[0][0] + A[1][1]), A[0][0] * A[1][1] - A[0][1] * A[1][0]];
+  const [b1, b0] = [b[1], A[1][0] * b[0] - A[0][0] * b[1]];
+  const s = real;
+  const ki = -(s ** 3 + (a1 + b1 * kp) * s ** 2 + (a0 + b0 * kp) * s) / (b1 * s + b0);
+  return { ...data, design: { ...d, K, kp, ki } };
+}
+
+/** State matrix and inputs [reference, torque] of the continuous closed loop [x, xc]. */
+export function assemble(p, v, mu, c) {
   const { A, B } = matrices(p, v, mu);
   const n = c.Cc.length;
   const M = zeros(2 + n, 2 + n);
@@ -69,6 +84,19 @@ export function runLinear(p, v, mu, c, experiment) {
     N[2 + i][0] = c.Br[i] + c.Bd[i] * c.Dr;
     if (c.knowsTorque) N[2 + i][1] = c.knowsTorque[i];
   }
+  return { M, N };
+}
+
+/** Fastest growth rate [1/s] of the closed loop; negative means stable. */
+export function abscissa(p, v, mu, c) {
+  const { M } = assemble(p, v, mu, c);
+  const h = 0.01;
+  return growthRate(zoh(M, M.map(() => [0]), h).Ad, h);
+}
+
+/** Continuous closed loop, exact for held reference and torque. */
+export function runLinear(p, v, mu, c, experiment) {
+  const { M, N } = assemble(p, v, mu, c);
   const t = timeGrid(experiment.horizon, experiment.dt);
   const z = simulate(M, N, experiment.dt, t.length, (k) => [experiment.reference, torqueAt(experiment, k)]);
   const delta = t.map((_, k) => c.Dr * experiment.reference + c.Dx[0] * z[0][k] + c.Dx[1] * z[1][k]

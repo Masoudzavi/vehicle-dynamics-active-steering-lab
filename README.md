@@ -14,8 +14,8 @@ It starts from the author's coursework and keeps the original results, including
 from the new analyses.
 
 **Status:** scientific core, historical replay, controllers, estimators and validation studies are in
-place. The website has its design and a first laboratory page (Drive Lab), awaiting review; the other
-laboratories and the lessons are not built yet.
+place. The website has five laboratories (driving, controllers, actuator limits, estimation and
+robustness). The lessons and the research gallery are not built yet.
 
 - [Controller benchmark](results/reports/CONTROLLER_BENCHMARK.md)
 - [Robustness and sensitivity](results/reports/ROBUSTNESS_ANALYSIS.md)
@@ -39,7 +39,8 @@ On Linux or macOS use `.venv/bin/python`. Verified so far: Python 3.12 on Window
 python -m http.server 8000 --directory site
 ```
 
-Then open `http://localhost:8000/drive.html`. Its JavaScript core is checked against the Python model with
+Then open `http://localhost:8000/drive.html`; the other laboratories are linked from its header. The
+precomputed studies the pages show are copied from `results/` by `python scripts/export_site.py`. Its JavaScript core is checked against the Python model with
 `node --test tests/js/`. Design decisions are in [DESIGN.md](DESIGN.md).
 
 ## Two levels, never mixed

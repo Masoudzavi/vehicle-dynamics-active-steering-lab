@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Estimation Lab · Vehicle Dynamics &amp; Active Steering Lab</title>
+  <meta name="description" content="Estimate lateral velocity from a noisy yaw-rate sensor.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top"></header>
+
+  <main id="main">
+    <h1>How much can a yaw-rate sensor tell you about side slip?</h1>
+    <p class="lede">Only yaw rate is measured, with noise. Two estimators run the same vehicle model beside the car and correct themselves from that signal to reconstruct the lateral velocity.</p>
+    <p id="error" class="panel status" data-state="bad" hidden></p>
+    <div class="panel status" id="status" role="status" data-state="ok"><strong>Loading</strong><span></span></div>
+
+    <div class="lab">
+      <form class="panel controls" id="controls" aria-label="Settings"></form>
+
+      <div class="views">
+        <dl class="readouts" id="readouts"></dl>
+        <div class="plots">
+          <section class="panel chart" id="chart-vy"></section>
+          <section class="panel chart" id="chart-error"></section>
+          <section class="panel chart" id="chart-y"></section>
+          <section class="panel chart" id="chart-delta"></section>
+        </div>
+      </div>
+    </div>
+
+    <div class="explain">
+      <section class="panel"><h2>The trade</h2>
+        <p>A fast observer follows the sensor closely: it forgets a wrong start quickly and passes the noise through. A Kalman filter weighs the sensor against the model according to how noisy each is assumed to be.</p>
+      </section>
+      <section class="panel"><h2>When the model is wrong</h2>
+        <p>Neither estimator knows about an outside yaw moment or about reduced tire grip. Change either and compare: the better choice on paper is not the better choice everywhere.</p>
+      </section>
+    </div>
+  </main>
+  <footer>Linear single-track model with assumed validity limits on slip angle and lateral acceleration, without tire saturation and without validation on a vehicle. The noise here comes from a browser generator, so single runs differ from the Python study.</footer>
+  <script type="module" src="js/pages/estimation.js"></script>
+</body>
+</html>

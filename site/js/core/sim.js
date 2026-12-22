@@ -1,4 +1,4 @@
-import { dot, zoh } from "./linalg.js";
+import { zoh } from "./linalg.js";
 
 /** Integer-indexed samples, so event times are exact. */
 export const timeGrid = (end, h) => Array.from({ length: Math.round(end / h) + 1 }, (_, k) => k * h);
@@ -6,12 +6,20 @@ export const timeGrid = (end, h) => Array.from({ length: Math.round(end / h) + 1
 /** u(k) is held over [t_k, t_k + h); returns one array per state, value AT t_k. */
 export function simulate(A, B, h, steps, u, x0 = new Array(A.length).fill(0)) {
   const { Ad, Bd } = zoh(A, B, h);
+  const n = x0.length;
   const out = A.map(() => new Float64Array(steps));
-  let x = x0.slice();
+  let x = Float64Array.from(x0);
+  let next = new Float64Array(n);
   for (let k = 0; k < steps; k += 1) {
-    for (let i = 0; i < x.length; i += 1) out[i][k] = x[i];
     const input = u(k);
-    x = Ad.map((row, i) => dot(row, x) + dot(Bd[i], input));
+    for (let i = 0; i < n; i += 1) {
+      out[i][k] = x[i];
+      let sum = 0;
+      for (let j = 0; j < n; j += 1) sum += Ad[i][j] * x[j];
+      for (let j = 0; j < input.length; j += 1) sum += Bd[i][j] * input[j];
+      next[i] = sum;
+    }
+    [x, next] = [next, x];
   }
   return out;
 }

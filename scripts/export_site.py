@@ -3,6 +3,7 @@
 Python is the reference implementation. Everything here comes from configs/ and vdlab.
 """
 import argparse
+import csv
 import json
 import sys
 from pathlib import Path
@@ -41,7 +42,46 @@ def site_data(cfg, settings, design, est):
     return {"vehicle": vehicle, "nominal": {"v": cfg.v, "mu": cfg.mu}, "envelope": cfg.envelope,
             "experiment": {k: settings[k] for k in keys},
             "design": {k: design[k] for k in ("K", "K2", "Kr", "L", "kp", "ki", "dc_yaw", "k_yaw", "A", "B")},
-            "estimator_gains": estimation.gains(cfg, est, settings["observer_poles"])}
+            "estimator_gains": estimation.gains(cfg, est, settings["observer_poles"]),
+            "pole_factors": settings["pole_factors"], "observer_poles": settings["observer_poles"],
+            "estimation": {k: est[k] for k in ("sample_time", "yaw_noise_std", "torque_noise_std", "steer_amplitude",
+                                                "steer_frequency", "horizon", "statistics_from", "initial_r",
+                                                "torque_step", "torque_step_time", "mismatch_mu")}}
+
+
+def studies(results: Path):
+    """Precomputed studies the site shows; copied from results/, never retyped."""
+    def read(name):
+        return json.loads((results / "p2_1" / name).read_text(encoding="utf-8"))
+
+    def rows(name, keys):
+        with (results / "p2_1" / name).open(encoding="utf-8", newline="") as handle:
+            out = []
+            for row in csv.DictReader(handle):
+                cell = {}
+                for key in keys:
+                    text = row[key]
+                    try:
+                        cell[key] = None if text == "" else float(text)
+                    except ValueError:
+                        cell[key] = text
+                out.append(cell)
+        return out
+
+    benchmark, actuator_study, estimation_study = (read(n) for n in ("benchmark.json", "actuator.json",
+                                                                     "estimation.json"))
+    return {
+        "tradeoff": [{k: r[k] for k in ("controller", "parameter", "peak_steer_deg", "torque_peak_pct")}
+                     for r in benchmark["tradeoff"]],
+        "actuator_map": actuator_study["map"],
+        "speed": rows("speed_sweep.csv", ["v_mps", "design", "controller", "status", "torque_peak_pct"]),
+        "stiffness": rows("stiffness_maps.csv", ["v_mps", "controller", "cf", "cr", "status", "torque_peak_pct",
+                                                 "open_loop_unstable"]),
+        "uncertainty": read("uncertainty.json"),
+        "disturbance_map": estimation_study["disturbance_map"],
+        "mismatch_map": estimation_study["mismatch_map"],
+        "initial_error": estimation_study["initial_error"],
+    }
 
 
 def thin(run, keys=("vy_mps", "r_radps", "delta_rad")):
@@ -72,6 +112,25 @@ def fixtures(cfg, settings, design, est):
         run = actuator.run_sampled(cfg, suite[name], settings, anti_windup=anti_windup, observer_input=feed, **stress)
         out["limited"].append({"controller": name, "anti_windup": anti_windup, "observer_input": feed,
                                "signals": thin(run, ("vy_mps", "r_radps", "delta_rad", "delta_cmd_rad"))})
+    out["design"] = []
+    for kp, speed_up in ((0.3, 0.6), (1.0, 1.0), (2.0, 3.0)):
+        d = controllers.design(cfg, {**settings, "pi_kp": kp,
+                                     "pole_factors": [f * speed_up for f in settings["pole_factors"]]})
+        out["design"].append({"kp": kp, "speed_up": speed_up, "ki": d["ki"], "K": d["K"]})
+    out["abscissa"] = []
+    for case in ({}, {"v": 55.0, "cr": 0.4}, {"v": 50.0, "cf": 1.3}):
+        changed = robustness.variant(cfg, **case)
+        for name, c in suite.items():
+            M, _ = closed_loop.assemble(changed, c)
+            out["abscissa"].append({"case": case, "controller": name, "value": np.linalg.eigvals(M).real.max()})
+    out["gains"] = []
+    for sensor, process, pole_scale in ((1.0, 1.0, 1.0), (4.0, 0.25, 0.1), (0.25, 4.0, 0.5)):
+        W, V = estimation.intensities(est, sensor, process)
+        Ts = est["sample_time"]
+        out["gains"].append({
+            "sensor": sensor, "process": process, "pole_scale": pole_scale, "Qd": estimation.discretise(cfg, Ts, W)[3],
+            "kalman": estimation.kalman_gain(cfg, Ts, W, V),
+            "luenberger": estimation.luenberger_gain(cfg, Ts, [s * pole_scale for s in settings["observer_poles"]])})
     record = estimation.truth(cfg, est, 0, torque_step=True)
     L = estimation.gains(cfg, est, settings["observer_poles"])["kalman"]
     out["estimator"] = {"Ts": est["sample_time"], "L": L, "delta_rad": record["delta_rad"], "y": record["y"],
@@ -85,6 +144,7 @@ def export(root: Path):
     est = control_config.load(params.CONFIG / "estimation.yaml")
     design = controllers.design(cfg, settings)
     for path, data in ((root / "site" / "data" / "model.json", site_data(cfg, settings, design, est)),
+                       (root / "site" / "data" / "studies.json", studies(ROOT / "results")),
                        (root / "tests" / "fixtures" / "parity.json", fixtures(cfg, settings, design, est))):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes((json.dumps(plain(data), indent=None, separators=(",", ":")) + "\n").encode("utf-8"))

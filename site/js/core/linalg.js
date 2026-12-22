@@ -7,6 +7,54 @@ export const mul = (A, B) => A.map((row) => B[0].map((_, j) => row.reduce((s, v,
 export const add = (A, B) => A.map((row, i) => row.map((v, j) => v + B[i][j]));
 export const scale = (A, s) => A.map((row) => row.map((v) => v * s));
 
+export const transpose = (A) => A[0].map((_, j) => A.map((row) => row[j]));
+
+/** Solve M x = b by elimination with partial pivoting. */
+export function solve(M, b) {
+  const n = b.length;
+  const a = M.map((row, i) => [...row, b[i]]);
+  for (let c = 0; c < n; c += 1) {
+    let pivot = c;
+    for (let r = c + 1; r < n; r += 1) if (Math.abs(a[r][c]) > Math.abs(a[pivot][c])) pivot = r;
+    [a[c], a[pivot]] = [a[pivot], a[c]];
+    if (a[c][c] === 0) throw new RangeError("singular system");
+    for (let r = c + 1; r < n; r += 1) {
+      const f = a[r][c] / a[c][c];
+      for (let k = c; k <= n; k += 1) a[r][k] -= f * a[c][k];
+    }
+  }
+  const x = new Array(n).fill(0);
+  for (let r = n - 1; r >= 0; r -= 1) {
+    x[r] = (a[r][n] - a[r].slice(r + 1, n).reduce((s, v, k) => s + v * x[r + 1 + k], 0)) / a[r][r];
+  }
+  return x;
+}
+
+/** Single-input pole placement (Ackermann) for real poles. */
+export function placeReal(A, b, poles) {
+  const n = b.length;
+  const columns = [b];
+  for (let k = 1; k < n; k += 1) columns.push(mulVec(A, columns[k - 1]));
+  let phi = identity(n);
+  for (const p of poles) phi = mul(phi, add(A, scale(identity(n), -p)));
+  // columns are the rows of the transposed reachability matrix
+  const last = solve(columns, new Array(n).fill(0).map((_, i) => (i === n - 1 ? 1 : 0)));
+  return transpose(phi).map((column) => dot(last, column));
+}
+
+/** log(spectral radius) / h of a discrete matrix, by repeated squaring with rescaling. */
+export function growthRate(Ad, h, squarings = 32) {
+  let M = Ad;
+  let logScale = 0;
+  for (let k = 0; k < squarings; k += 1) {
+    const size = Math.max(...M.flat().map(Math.abs));
+    M = scale(M, 1 / size);
+    M = mul(M, M);
+    logScale = 2 * (logScale + Math.log(size));
+  }
+  return (logScale + Math.log(Math.max(...M.flat().map(Math.abs)))) / 2 ** squarings / h;
+}
+
 /** Matrix exponential by scaling and squaring with a Taylor series. */
 export function expm(M) {
   const norm = Math.max(0, ...M.map((row) => row.reduce((s, v) => s + Math.abs(v), 0)));

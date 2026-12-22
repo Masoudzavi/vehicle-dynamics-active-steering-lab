@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Actuator Lab · Vehicle Dynamics &amp; Active Steering Lab</title>
+  <meta name="description" content="See how steering angle and rate limits change disturbance rejection.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top"></header>
+
+  <main id="main">
+    <h1>What can a steering actuator with limits still do?</h1>
+    <p class="lede">A real steering actuator has a largest angle and a largest speed. Tighten them and watch the correction arrive late, or not at all.</p>
+    <p id="error" class="panel status" data-state="bad" hidden></p>
+    <div class="panel status" id="status" role="status" data-state="ok"><strong>Loading</strong><span></span></div>
+
+    <div class="lab">
+      <form class="panel controls" id="controls" aria-label="Settings"></form>
+
+      <div class="views">
+        <dl class="readouts" id="readouts"></dl>
+        <div class="plots">
+          <section class="panel chart" id="chart-r"></section>
+          <section class="panel chart" id="chart-delta"></section>
+        </div>
+        <section class="panel" aria-labelledby="map-title"><h2 id="map-title">Precomputed limit study</h2><div id="map"></div></section>
+      </div>
+    </div>
+
+    <div class="explain">
+      <section class="panel"><h2>Windup</h2>
+        <p>While the actuator is at its limit, an integrator that keeps counting stores a correction that can never be delivered. It has to unwind later, which causes a swing the other way. Anti-windup stops the count while the limit is active.</p>
+      </section>
+      <section class="panel"><h2>What the observer is told</h2>
+        <p>An observer predicts the motion from the steering. Told the command instead of the angle that was really applied, its prediction drifts whenever a limit is active.</p>
+      </section>
+    </div>
+  </main>
+  <footer>Linear single-track model with assumed validity limits on slip angle and lateral acceleration, without tire saturation and without validation on a vehicle. The actuator model has limits only: no lag, delay or friction.</footer>
+  <script type="module" src="js/pages/actuator.js"></script>
+</body>
+</html>

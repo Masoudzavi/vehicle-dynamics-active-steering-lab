@@ -4,8 +4,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-import { runLinear, runSampled, suite } from "../../site/js/core/control.js";
-import { estimate } from "../../site/js/core/estimate.js";
+import { abscissa, redesign, runLinear, runSampled, suite } from "../../site/js/core/control.js";
+import { discretise, estimate, kalmanGain, luenbergerGain, record } from "../../site/js/core/estimate.js";
 import { zoh } from "../../site/js/core/linalg.js";
 import { metrics } from "../../site/js/core/metrics.js";
 import { envelope, matrices } from "../../site/js/core/model.js";
@@ -81,6 +81,48 @@ test("estimator on the recorded measurements", () => {
   const f = fixtures.estimator;
   const out = estimate(data.vehicle, data.nominal.v, f.Ts, f.L, f.delta_rad, f.y);
   for (const i of [0, 1]) close(out.map((x) => x[i]), f.estimate.map((x) => x[i]), `state ${i}`, 10);
+});
+
+const near = (a, b, tol, label) => assert.ok(Math.abs(a - b) <= tol * Math.abs(b) + 1e-12, `${label}: ${a} vs ${b}`);
+
+test("redesigned gains match pole placement in Python", () => {
+  for (const f of fixtures.design) {
+    const d = redesign(data, { kp: f.kp, speedUp: f.speed_up }).design;
+    near(d.ki, f.ki, 1e-9, "ki");
+    f.K.forEach((v, i) => near(d.K[i], v, 1e-8, `K${i}`));
+  }
+});
+
+test("closed-loop growth rate matches the eigenvalues", () => {
+  for (const f of fixtures.abscissa) {
+    const { vehicle, v } = scaled(f.case);
+    const got = abscissa(vehicle, v, 1, controllers[f.controller]);
+    assert.ok(Math.abs(got - f.value) <= 1e-5 * Math.abs(f.value) + 1e-5, `${f.controller}: ${got} vs ${f.value}`);
+    assert.equal(got < 0, f.value < 0);
+  }
+});
+
+test("estimator gains and process covariance", () => {
+  const e = data.estimation;
+  for (const f of fixtures.gains) {
+    const Ts = e.sample_time;
+    const W = (f.process * e.torque_noise_std) ** 2 * Ts;
+    const { Ad, Qd } = discretise(data.vehicle, data.nominal.v, 1, Ts, W);
+    Qd.flat().forEach((v, i) => near(v, f.Qd.flat()[i], 1e-9, "Qd"));
+    kalmanGain(Ad, Qd, (f.sensor * e.yaw_noise_std) ** 2).forEach((v, i) => near(v, f.kalman[i], 1e-7, "kalman"));
+    luenbergerGain(Ad, Ts, data.observer_poles.map((s) => s * f.pole_scale))
+      .forEach((v, i) => near(v, f.luenberger[i], 1e-7, "luenberger"));
+  }
+});
+
+test("seeded records repeat, and the noise has the requested size", () => {
+  const options = { seed: 5, sensor: 1, process: 0 };
+  const [a, b] = [0, 1].map(() => record(data.vehicle, 30, data.estimation, options));
+  assert.deepEqual(a.y, b.y);
+  assert.notDeepEqual(a.y, record(data.vehicle, 30, data.estimation, { ...options, seed: 6 }).y);
+  const noise = a.y.map((v, k) => v - a.r[k]);
+  const rms = Math.sqrt(noise.reduce((s, v) => s + v * v, 0) / noise.length);
+  assert.ok(Math.abs(rms / data.estimation.yaw_noise_std - 1) < 0.08, `${rms}`);
 });
 
 test("the comparison can fail", () => {

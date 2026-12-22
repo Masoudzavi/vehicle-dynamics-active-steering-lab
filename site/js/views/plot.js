@@ -18,8 +18,10 @@ function ticks(lo, hi, count = 4) {
   return out;
 }
 
-export function chart(container, { title, unit, t, series, limit }) {
-  const values = series.flatMap((s) => Array.from(s.values));
+export function chart(container, options) {
+  const { title, unit, t, series, limit, limitName = "model limit", reference, xName = "t", xUnit = "s", xLo = 0 } = options;
+  const values = series.flatMap((s) => Array.from(s.values)).filter((v) => v !== null);
+  if (reference !== undefined) values.push(reference);
   let lo = Math.min(0, ...values);
   let hi = Math.max(0, ...values);
   // show the limit when the signal comes near it; otherwise it would flatten the curve
@@ -30,28 +32,38 @@ export function chart(container, { title, unit, t, series, limit }) {
   hi += pad;
   if (lo < 0) lo -= pad;
   const end = t[t.length - 1];
-  const px = (v) => LEFT + (v / end) * (W - LEFT - RIGHT);
+  const px = (v) => LEFT + ((v - xLo) / (end - xLo)) * (W - LEFT - RIGHT);
   const py = (v) => TOP + ((hi - v) / (hi - lo)) * (H - TOP - BOTTOM);
 
   const svg = node("svg", { viewBox: `0 0 ${W} ${H}`, tabindex: "0", role: "img",
-    "aria-label": `${title} in ${unit} against time. Use left and right arrows to read values.` });
+    "aria-label": `${title} in ${unit} against ${xName === "t" ? "time" : xName}. Use left and right arrows to read values.` });
   for (const v of ticks(lo, hi)) {
     svg.append(node("line", { x1: LEFT, x2: W - RIGHT, y1: py(v), y2: py(v), class: v === 0 ? "zero" : "grid" }));
     svg.append(node("text", { x: LEFT - 6, y: py(v) + 4, "text-anchor": "end" }, Number(v.toPrecision(3))));
   }
-  for (const v of ticks(0, end)) {
-    svg.append(node("text", { x: px(v), y: H - 8, "text-anchor": "middle" }, `${Number(v.toPrecision(3))} s`));
+  for (const v of ticks(xLo, end)) {
+    svg.append(node("text", { x: px(v), y: H - 8, "text-anchor": "middle" }, `${Number(v.toPrecision(3))} ${xUnit}`));
   }
   if (near) {
     for (const v of [limit, -limit].filter((x) => x <= hi && x >= lo)) {
       svg.append(node("line", { x1: LEFT, x2: W - RIGHT, y1: py(v), y2: py(v), class: "limit" }));
     }
-    svg.append(node("text", { x: W - RIGHT, y: py(limit) - 4, "text-anchor": "end" }, "model limit"));
+    svg.append(node("text", { x: W - RIGHT, y: py(limit) - 4, "text-anchor": "end" }, limitName));
+  }
+  if (reference !== undefined) {
+    svg.append(node("line", { x1: LEFT, x2: W - RIGHT, y1: py(reference), y2: py(reference), class: "reference" }));
+    svg.append(node("text", { x: W - RIGHT, y: py(reference) - 4, "text-anchor": "end" }, "reference"));
   }
   series.forEach((s, i) => {
-    const d = Array.from(s.values, (v, k) => `${k ? "L" : "M"}${px(t[k]).toFixed(1)},${py(v).toFixed(1)}`).join("");
+    let pen = false; // a null value breaks the line
+    const d = Array.from(s.values, (v, k) => {
+      if (v === null) { pen = false; return ""; }
+      const command = pen ? "L" : "M";
+      pen = true;
+      return `${command}${px(t[k]).toFixed(1)},${py(v).toFixed(1)}`;
+    }).join("");
     svg.append(node("path", { d, fill: "none", stroke: `var(--s${i + 1})`, "stroke-width": 2,
-      "stroke-dasharray": i ? "7 3" : "" }));
+      "stroke-dasharray": ["", "7 3", "2 3"][i] }));
   });
   const cursor = node("line", { y1: TOP, y2: H - BOTTOM, class: "cursor", visibility: "hidden" });
   svg.append(cursor);
@@ -64,13 +76,17 @@ export function chart(container, { title, unit, t, series, limit }) {
     cursor.setAttribute("x1", px(t[index]));
     cursor.setAttribute("x2", px(t[index]));
     cursor.setAttribute("visibility", "visible");
-    readline.textContent = `t = ${t[index].toFixed(2)} s · `
-      + series.map((s) => `${s.name} ${s.values[index].toFixed(3)} ${unit}`).join(" · ");
+    readline.textContent = `${xName} = ${Number(t[index].toFixed(2))} ${xUnit} · `
+      + series.map((s) => `${s.name} ${s.values[index] == null ? "none"
+        : `${Number(s.values[index].toPrecision(4))} ${unit}`}`).join(" · ");
   };
   svg.addEventListener("pointermove", (e) => {
     const box = svg.getBoundingClientRect();
     const x = ((e.clientX - box.left) / box.width) * W;
-    show(Math.round(((x - LEFT) / (W - LEFT - RIGHT)) * (t.length - 1)));
+    const at = xLo + ((x - LEFT) / (W - LEFT - RIGHT)) * (end - xLo);
+    let k = 0;
+    while (k < t.length - 1 && Math.abs(t[k + 1] - at) <= Math.abs(t[k] - at)) k += 1;
+    show(k);
   });
   svg.addEventListener("keydown", (e) => {
     const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
@@ -89,7 +105,7 @@ export function chart(container, { title, unit, t, series, limit }) {
       const item = document.createElement("span");
       const key = document.createElement("i");
       key.style.borderTopColor = `var(--s${i + 1})`;
-      if (i) key.style.borderTopStyle = "dashed";
+      if (i) key.style.borderTopStyle = i === 1 ? "dashed" : "dotted";
       item.append(key, s.name);
       legend.append(item);
     });

@@ -17,6 +17,8 @@ def close(a, b):
         return a.keys() == b.keys() and all(close(a[k], b[k]) for k in a)
     if isinstance(a, list):
         return len(a) == len(b) and all(close(x, y) for x, y in zip(a, b))
+    if a is None or b is None:
+        return a is b
     if isinstance(a, float) or isinstance(b, float):
         return abs(a - b) <= 1e-9 * max(abs(a), abs(b)) + 1e-10
     return a == b
@@ -26,7 +28,7 @@ def test_committed_site_data_is_what_python_produces(tmp_path):
     import export_site
 
     export_site.export(tmp_path)
-    for name in ("site/data/model.json", "tests/fixtures/parity.json"):
+    for name in ("site/data/model.json", "site/data/studies.json", "tests/fixtures/parity.json"):
         fresh, stored = (json.loads((root / name).read_text(encoding="utf-8")) for root in (tmp_path, ROOT))
         assert close(fresh, stored), name
     assert not close({"a": [1.0]}, {"a": [1.001]})
@@ -57,3 +59,15 @@ def test_pages_type_no_model_numbers():
     for page in (ROOT / "site").glob("*.html"):
         assert quantity.findall(page.read_text(encoding="utf-8")) == [], page.name
     assert quantity.search("limits of 4° slip")
+
+
+def test_every_navigation_target_and_script_exists():
+    site = ROOT / "site"
+    linked = re.findall(r'\["([a-z]+\.html)"', (site / "js" / "views" / "shell.js").read_text(encoding="utf-8"))
+    assert sorted(linked) == sorted(page.name for page in site.glob("*.html"))
+    for page in site.glob("*.html"):
+        for source in re.findall(r'(?:src|href)="((?:js|css)/[^"]+)"', page.read_text(encoding="utf-8")):
+            assert (site / source).is_file(), f"{page.name}: {source}"
+    for module in (site / "js").rglob("*.js"):
+        for source in re.findall(r'from "(\.[^"]+)"', module.read_text(encoding="utf-8")):
+            assert (module.parent / source).is_file(), f"{module.name}: {source}"

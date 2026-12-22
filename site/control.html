@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Control Studio · Vehicle Dynamics &amp; Active Steering Lab</title>
+  <meta name="description" content="Compare yaw-rate controllers on the same vehicle and the same disturbance.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top"></header>
+
+  <main id="main">
+    <h1>Which controller holds the turn when something pushes the car?</h1>
+    <p class="lede">Every controller is asked for the same constant yaw rate. Part way through, an outside yaw moment pushes on the car. Compare how far each one drifts and what it asks of the steering.</p>
+    <p id="error" class="panel status" data-state="bad" hidden></p>
+    <div class="panel status" id="status" role="status" data-state="ok"><strong>Loading</strong><span></span></div>
+
+    <div class="lab">
+      <form class="panel controls" id="controls" aria-label="Settings"></form>
+
+      <div class="views">
+        <section class="panel" aria-labelledby="metrics-title"><h2 id="metrics-title">Result</h2><div class="wide"><table id="metrics"></table></div></section>
+        <div class="plots">
+          <section class="panel chart" id="chart-r"></section>
+          <section class="panel chart" id="chart-delta"></section>
+        </div>
+      </div>
+    </div>
+
+    <div class="explain">
+      <section class="panel"><h2>Feedforward and feedback</h2>
+        <p>Feedforward turns the wheels by the amount the model says is needed. It cannot see a push it did not predict. Feedback measures the motion and corrects what remains.</p>
+      </section>
+      <section class="panel"><h2>Why integration matters</h2>
+        <p>A constant push needs a constant correction. An integrator keeps adding to the steering until the yaw-rate error is zero, so it removes the offset that proportional feedback leaves.</p>
+      </section>
+    </div>
+  </main>
+  <footer>Linear single-track model with assumed validity limits on slip angle and lateral acceleration, without tire saturation and without validation on a vehicle. Controllers are designed once for the nominal car; changing the car does not retune them.</footer>
+  <script type="module" src="js/pages/control.js"></script>
+</body>
+</html>
