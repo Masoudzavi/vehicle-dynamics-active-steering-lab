@@ -87,3 +87,18 @@ def test_damping_ratio_and_time_constant_for_real_poles(cfg):
 def test_stability_map_masks_invalid_cells(cfg):
     out = pr.stability_map(cfg.vehicle, [-5.0, 0.0, 5.0], [1.0, 0.2])
     assert np.all(np.isnan(out["zeta"][:, :2])) and np.all(np.isfinite(out["zeta"][:, 2]))
+
+
+def test_gramian_matches_an_independent_lyapunov_form_at_low_speed(cfg):
+    # for a stable plant W(T) = P - e^(AT) P e^(A'T) with A P + P A' + B B' = 0
+    from scipy.linalg import expm, solve_continuous_lyapunov
+
+    g = cfg.gramian
+    S = np.diag([g["vy"], g["r"]])
+    for v in (5.0, 15.0, 30.0):
+        A, B = matrices(cfg.vehicle, v)
+        a, b = np.linalg.solve(S, A @ S), np.linalg.solve(S, B) * g["delta"]
+        P = solve_continuous_lyapunov(a, -b @ b.T)
+        phi = expm(a * g["T"])
+        low, high = np.linalg.eigvalsh(P - phi @ P @ phi.T)
+        assert pr.scaled_gramian(cfg, v)["cond"] == pytest.approx(high / low, rel=1e-10)

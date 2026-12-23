@@ -51,8 +51,8 @@
   "pbh_margin_at_singular": 0.0,
   "gramian": {
    "5.0": {
-    "min_eig": 0.0001763281133,
-    "cond": 13621.73432
+    "min_eig": 0.0001763281122,
+    "cond": 13621.7344
    },
    "15.0": {
     "min_eig": 0.05900016928,
@@ -272,7 +272,7 @@
     "settling_time": 0.5216730376,
     "overshoot_pct": 0.0,
     "peak": 0.2014549365,
-    "peak_time": 3.6791,
+    "peak_time": null,
     "final": -0.2014549365,
     "inverse_response": 0.03669605328
    },
@@ -307,7 +307,7 @@
     "settling_time": 0.5216730376,
     "overshoot_pct": 0.0,
     "peak": 0.6777131442,
-    "peak_time": 3.5857,
+    "peak_time": null,
     "final": -0.6777131442,
     "inverse_response": 0.1234489364
    },

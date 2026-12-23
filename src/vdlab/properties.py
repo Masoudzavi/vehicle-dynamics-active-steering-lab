@@ -42,9 +42,15 @@ def scaled_gramian(cfg: Config, v: float, mu: float = 1.0) -> dict:
     g = cfg.gramian
     S = np.diag([g["vy"], g["r"]])
     a, b = np.linalg.solve(S, A @ S), np.linalg.solve(S, B) * g["delta"]
-    block = np.block([[a, b @ b.T], [np.zeros((2, 2)), -a.T]])
-    E = expm(block * g["T"])
-    W = E[:2, 2:] @ E[:2, :2].T
+    # Van Loan over a short step, then doubled: over the whole horizon the block mixes e^+40 with e^-40 at low
+    # speed, and the digits that survive depend on the processor.
+    doublings = max(0, int(np.ceil(np.log2(np.abs(a).sum(axis=1).max() * g["T"] / 0.5))))
+    E = expm(np.block([[a, b @ b.T], [np.zeros((2, 2)), -a.T]]) * (g["T"] / 2**doublings))
+    step = E[:2, :2]
+    W = E[:2, 2:] @ step.T
+    for _ in range(doublings):
+        W = W + step @ W @ step.T
+        step = step @ step
     low, high = np.linalg.eigvalsh((W + W.T) / 2.0)
     return {"min_eig": float(low), "cond": float(high / low) if low > 0 else float("inf")}
 

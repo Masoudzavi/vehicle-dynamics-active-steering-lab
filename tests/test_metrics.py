@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 
 from vdlab import corrected
 from vdlab.metrics import inverse_response, last_exit_time, step_metrics
@@ -45,3 +46,11 @@ def test_yaw_damping_reduces_but_does_not_remove_icy_overshoot(cfg):
     assert same["final"] < 0.6 * open_["final"]
     assert np.isclose(matched["final"], open_["final"])
     assert np.isclose(matched["overshoot_pct"], same["overshoot_pct"])
+
+
+def test_a_response_without_a_peak_has_no_peak_time():
+    t = np.linspace(0.0, 10.0, 1001)
+    flat = 1.0 - np.exp(-5.0 * t)
+    assert step_metrics(t, flat, 1.0)["peak_time"] is None
+    bumped = flat + 0.01 * np.exp(-((t - 4.0) ** 2))
+    assert step_metrics(t, bumped, 1.0)["peak_time"] == pytest.approx(4.0, abs=0.02)

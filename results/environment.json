@@ -1,10 +1,11 @@
 {
+ "processor": "Intel64 Family 6 Model 154 Stepping 4, GenuineIntel",
  "python": "3.12.10",
  "numpy": "2.5.5",
  "scipy": "1.18.1",
  "control": "0.10.2",
  "matplotlib": "3.11.2",
- "source_sha256": "9f70fbf540645eab837f0d2bd46a7aa69af8b42edef87638c2ff5a77439ab00f",
+ "source_sha256": "85b84dfb61b18fc4a7751c409aa6f350c8b3449500927a6b6979227a3ac07e11",
  "config_sha256": {
   "control.yaml": "3e1e46d32ec6376bc097a1717efced2054ca934d35235d24a1b9115d8c4510b1",
   "estimation.yaml": "ce6c636f082637c5ecbb7850a83f4ff1a9a1c90dfcaf77d024bbbba15b4083f5",

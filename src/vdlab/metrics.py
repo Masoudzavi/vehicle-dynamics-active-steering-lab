@@ -32,7 +32,8 @@ def step_metrics(t: np.ndarray, y: np.ndarray, final: float, band: float = 0.02)
         "settling_time": last_exit_time(t, y - final, band * size, interpolate=True),
         "overshoot_pct": float(max(0.0, 100.0 * (signed[k] - size) / size)),
         "peak": float(signed[k]),
-        "peak_time": float(t[k]),
+        # without a peak beyond the final value, the largest sample of a flat tail is decided by rounding
+        "peak_time": float(t[k]) if signed[k] > size * (1.0 + 1e-6) else None,
     }
 
 

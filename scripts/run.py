@@ -138,6 +138,7 @@ def main():
     write_json(out / "gates.json", {"counts": gates.counts(rows), "gates": rows})
     write_json(out / "replay_index.json", index)
     write_json(out / "environment.json", {
+        "processor": platform.processor() or platform.machine(),  # bytes are only promised on the same one
         "python": platform.python_version(), "numpy": np.__version__, "scipy": scipy.__version__,
         "control": control.__version__, "matplotlib": matplotlib.__version__,
         "source_sha256": source_sha256(),
