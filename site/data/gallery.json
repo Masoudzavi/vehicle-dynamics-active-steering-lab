@@ -1,0 +1,114 @@
+[
+ {
+  "key": "poles",
+  "group": "Vehicle",
+  "title": "Poles against speed",
+  "finding": "The poles become a complex pair near 8 m/s and move toward the imaginary axis as speed rises.",
+  "settings": "Nominal car, speed 5 to 60 m/s. Poles left of -30 1/s are outside the frame."
+ },
+ {
+  "key": "damping",
+  "group": "Vehicle",
+  "title": "Damping against speed",
+  "finding": "Damping falls from 1.03 at 5 m/s to 0.43 at 60 m/s; the car stays stable but answers with more overshoot.",
+  "settings": "Nominal car, speed 5 to 60 m/s."
+ },
+ {
+  "key": "zeros",
+  "group": "Vehicle",
+  "title": "Zeros against speed",
+  "finding": "Above 16.85 m/s the lateral-velocity zero is in the right half plane, so a steering step first moves the car sideways the other way.",
+  "settings": "Nominal car, speed 5 to 60 m/s. The frame is cut at -40 1/s."
+ },
+ {
+  "key": "yaw_gain",
+  "group": "Vehicle",
+  "title": "Steady yaw gain and rear stiffness",
+  "finding": "With the rear stiffness at 0.4 of nominal the car oversteers and its gain grows without bound toward a critical speed of 30.3 m/s.",
+  "settings": "Nominal car, speed 5 to 60 m/s. Curves stop short of the critical speed."
+ },
+ {
+  "key": "push_yaw",
+  "group": "Control",
+  "title": "Yaw rate under a push",
+  "finding": "Feedforward ends 49 % away from the reference; both integral designs return to it.",
+  "settings": "30 m/s, reference 0.05 rad/s, 1000 N m yaw moment from 2 s."
+ },
+ {
+  "key": "push_steer",
+  "group": "Control",
+  "title": "Steering used under a push",
+  "finding": "Yaw-rate PI asks for 2.9 deg of steering at the reference step, against 0.61 deg for integral state feedback.",
+  "settings": "30 m/s, reference 0.05 rad/s, 1000 N m yaw moment from 2 s."
+ },
+ {
+  "key": "tradeoff",
+  "group": "Control",
+  "title": "Rejection bought with steering",
+  "finding": "Yaw-rate PI keeps improving as it uses more steering, while the observer-based design turns back and reaches a 62 % push peak at 3 times its nominal pole speed.",
+  "settings": "30 m/s, reference 0.05 rad/s, 1000 N m yaw moment from 2 s. One design parameter swept per curve."
+ },
+ {
+  "key": "torque_frequency",
+  "group": "Control",
+  "title": "What a yaw moment does at each frequency",
+  "finding": "Integral action drives the response to a slow moment toward zero; feedforward leaves it in full.",
+  "settings": "30 m/s, linear closed loop."
+ },
+ {
+  "key": "windup",
+  "group": "Limits",
+  "title": "Windup at a steering limit",
+  "finding": "Both runs recover, but after the push the largest yaw-rate error is 17.5 % with anti-windup and 41.5 % without it.",
+  "settings": "Angle limit 0.5 deg, rate limit 5 deg/s, 30 m/s."
+ },
+ {
+  "key": "actuator_map",
+  "group": "Limits",
+  "title": "How much actuator the correction needs",
+  "finding": "With an angle limit of 0.5 deg or less no rate limit tested lets the loop settle.",
+  "settings": "Observer integral with anti-windup, 30 m/s."
+ },
+ {
+  "key": "speed_stability",
+  "group": "Robustness",
+  "title": "A fixed design against speed",
+  "finding": "The fixed state-feedback design is unstable in the sweep from 47.5 m/s; redesigned at each speed it stays stable.",
+  "settings": "Gains from 30 m/s. A rate below zero means unstable."
+ },
+ {
+  "key": "stiffness_map",
+  "group": "Robustness",
+  "title": "Tire stiffness at high speed",
+  "finding": "At 50 m/s, none of the 121 stiffness pairs are unstable, but 7 leave the range of the linear model, where this result says nothing.",
+  "settings": "Observer integral designed at 30 m/s, evaluated at 50 m/s."
+ },
+ {
+  "key": "random_cars",
+  "group": "Robustness",
+  "title": "Random vehicles",
+  "finding": "Across 300 sampled cars, the yaw-rate PI design has the lowest 95th-percentile push peak, 10.9 %.",
+  "settings": "Assumed parameter ranges, seed 2026, 30 m/s."
+ },
+ {
+  "key": "estimates",
+  "group": "Estimation",
+  "title": "Two estimates under an unknown push",
+  "finding": "After the push the observer's estimate is off by 0.178 m/s on average and the Kalman filter's by 0.020 m/s.",
+  "settings": "One noise record, 1000 N m from 5 s."
+ },
+ {
+  "key": "disturbance_error",
+  "group": "Estimation",
+  "title": "Error against an unknown moment",
+  "finding": "At 1000 N m the RMS errors are 0.020 m/s (Kalman) and 0.183 m/s (observer): neither is free of the bias.",
+  "settings": "Nominal noise, 10 records per point."
+ },
+ {
+  "key": "mismatch_error",
+  "group": "Estimation",
+  "title": "Error when the tires are not as modelled",
+  "finding": "The Kalman filter's error grows fastest as grip falls and exceeds the observer's at a grip of 0.7: best for the assumed noise is not best for a wrong model.",
+  "settings": "Nominal sensor noise, 10 records per point."
+ }
+]

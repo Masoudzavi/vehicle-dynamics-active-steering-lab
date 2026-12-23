@@ -1,0 +1,7 @@
+controller,median_pct,p95_pct
+feedforward,64.898256,144.03976
+yaw_damping,18.619675,30.16461
+state_feedback,99.856663,844.06757
+yaw_pi,8.4954998,10.899585
+integral_state_feedback,12.987281,16.197671
+observer_integral,9.7166678,11.900385

@@ -15,8 +15,9 @@ from the new analyses.
 
 **Status:** scientific core, historical replay, controllers, estimators and validation studies are in
 place. The website has five laboratories (driving, controllers, actuator limits, estimation and
-robustness). The Academy holds twelve lessons with exercises; the research gallery is not
-built yet.
+robustness). The Academy holds twelve lessons with exercises, and the Research page shows
+sixteen figures, each with its finding, settings and data. Rebuild them with
+`python scripts/gallery.py`.
 
 - [Controller benchmark](results/reports/CONTROLLER_BENCHMARK.md)
 - [Robustness and sensitivity](results/reports/ROBUSTNESS_ANALYSIS.md)

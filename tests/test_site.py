@@ -79,3 +79,25 @@ def test_lesson_examples_run():
     for example in examples:
         result = subprocess.run([sys.executable, str(example)], cwd=ROOT, capture_output=True, text=True)
         assert result.returncode == 0 and result.stdout.strip(), f"{example.name}: {result.stderr}"
+
+
+def test_gallery_is_current(tmp_path):
+    import gallery
+
+    entries = gallery.build(tmp_path)
+    stored = json.loads((ROOT / "site" / "data" / "gallery.json").read_text(encoding="utf-8"))
+    assert entries == stored
+    assert 12 <= len(entries) <= 16
+    for entry in entries:
+        for part in (f"site/gallery/{entry['key']}.svg", f"site/gallery/data/{entry['key']}.csv"):
+            assert (ROOT / part).is_file(), part
+        name = f"site/gallery/data/{entry['key']}.csv"
+        fresh, kept = ([line.split(",") for line in (root / name).read_text(encoding="utf-8").splitlines()]
+                       for root in (tmp_path, ROOT))
+        assert len(fresh) == len(kept) and fresh[0] == kept[0], name
+        for a, b in zip(fresh[1:], kept[1:]):
+            for x, y in zip(a, b):
+                try:
+                    assert float(x or 0) == pytest.approx(float(y or 0), rel=1e-6, abs=1e-9), name
+                except ValueError:
+                    assert x == y, name

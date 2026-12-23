@@ -110,3 +110,12 @@ mtd { padding: 0 .4em; }
 .lesson .views .chart svg { max-width: 640px; }
 .lesson .views canvas { height: 240px; }
 .chart svg path.cursor { fill: none; }
+
+/* research gallery */
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 16px; }
+.gallery figure { margin: 0; min-width: 0; }
+.gallery h3 { margin-top: 0; }
+.gallery img { display: block; width: 100%; height: auto; border-radius: 6px; }
+.gallery .note { color: var(--ink-2); font-size: .9rem; }
+.gallery .data { display: inline-flex; align-items: center; min-height: 44px; }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

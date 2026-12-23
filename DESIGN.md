@@ -46,6 +46,8 @@ system monospace with tabular figures for numbers. No web fonts are downloaded.
 SVG, 2 px lines, recessive grid, direct axis labels with units, crosshair with values on hover and
 keyboard, a table view. Zero is drawn. Envelope limits are drawn as labelled dashed lines.
 
+Research figures are static SVG on the dark surface in both themes, with the plotted numbers as CSV.
+
 ## Mathematics
 
 Native MathML, so no math library is vendored.
