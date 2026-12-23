@@ -46,6 +46,8 @@ try {
     <div class="cards">
       ${card("Tires and motion", "Change speed, stiffness, mass and steering, and watch forces and response.",
     "drive.html", "Drive Lab")}
+      ${card("Handling and stability", "Map damping, settling and overshoot across speed and tire stiffness, and follow "
+      + "the poles as speed rises.", "handling.html", "Handling & Stability")}
       ${card("Feedback", "Compare controllers under the same push, then limit the steering actuator.",
     "control.html", "Control Studio")}
       ${card("Estimation", "Reconstruct lateral velocity from the one measured signal.", "estimation.html",

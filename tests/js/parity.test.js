@@ -5,9 +5,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-import { abscissa, redesign, runLinear, runSampled, suite } from "../../site/js/core/control.js";
+import { abscissa, assemble, redesign, runLinear, runSampled, suite } from "../../site/js/core/control.js";
 import { discretise, estimate, kalmanGain, luenbergerGain, record } from "../../site/js/core/estimate.js";
-import { zoh } from "../../site/js/core/linalg.js";
+import { eigenvalues, zoh } from "../../site/js/core/linalg.js";
+import { handling, scaledGramian } from "../../site/js/core/handling.js";
 import { metrics } from "../../site/js/core/metrics.js";
 import { envelope, matrices, steadyGains } from "../../site/js/core/model.js";
 import { pose, simulate, timeGrid } from "../../site/js/core/sim.js";
@@ -194,6 +195,43 @@ test("every lesson has the required parts and its equations parse", () => {
     const exercises = lesson.exercises(known);
     assert.ok(exercises.length >= 3 && exercises.length <= 4 && lesson.mistakes.length >= 3);
     for (const [, answer] of exercises) assert.doesNotMatch(answer, /undefined|NaN/);
+  }
+});
+
+test("the car without feedback: modes, step response and scaled conditioning", () => {
+  const within = (got, expected, label) => assert.ok(Math.abs(got - expected) <= 1e-6 * Math.abs(expected) + 1e-9,
+    `${label}: ${got} is not ${expected}`);
+  for (const f of fixtures.handling) {
+    const p = { ...data.vehicle, cr: data.vehicle.cr * f.cr };
+    const got = handling(p, data.envelope, f.v, f.turn);
+    within(got.steer, f.steer, "steer");
+    within(got.zeta, f.zeta, "zeta");
+    within(got.zeros.lateral, f.zero_lateral, "lateral zero");
+    within(got.zeros.yaw, f.zero_yaw, "yaw zero");
+    within(got.overshootPct, f.overshoot_pct, "overshoot");
+    within(got.settling, f.settling_s, "settling");
+    const gramian = scaledGramian(p, f.v, data.gramian);
+    within(gramian.minEig, f.gramian.min_eig, "smallest eigenvalue");
+    within(gramian.cond, f.gramian.cond, "condition number");
+  }
+  const soft = { ...data.vehicle, cr: 0.3 * data.vehicle.cr };
+  assert.equal(handling(soft, data.envelope, 60, 0.05).state, "unstable");
+  assert.equal(handling(data.vehicle, data.envelope, 60, 0.05).state, "ok");
+  assert.equal(handling(data.vehicle, data.envelope, 60, 0.2).state, "range");
+  const singular = singularSpeed(data.vehicle);
+  assert.ok(scaledGramian(data.vehicle, singular, data.gramian).cond
+    > 1e6 * scaledGramian(data.vehicle, 30, data.gramian).cond);
+});
+
+test("closed-loop poles of every controller match Python", () => {
+  for (const f of fixtures.abscissa) {
+    const { vehicle, v } = scaled(f.case);
+    const got = eigenvalues(assemble(vehicle, v, 1, controllers[f.controller]).M);
+    assert.equal(got.length, f.poles.length);
+    for (const [re, im] of f.poles) {
+      const nearest = Math.min(...got.map((z) => Math.hypot(z.re - re, z.im - im)));
+      assert.ok(nearest <= 1e-5 * (1 + Math.hypot(re, im)), `${f.controller}: no pole near ${re} ${im}`);
+    }
   }
 });
 

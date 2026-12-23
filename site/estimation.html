@@ -29,13 +29,21 @@
           <section class="panel chart" id="chart-error"></section>
           <section class="panel chart" id="chart-y"></section>
           <section class="panel chart" id="chart-delta"></section>
+          <section class="panel chart" id="chart-r"></section>
+          <section class="panel chart" id="chart-innovation"></section>
         </div>
+        <section class="panel" aria-labelledby="stats-title"><h2 id="stats-title">Error statistics</h2><div class="wide"><table id="stats"></table></div></section>
       </div>
     </div>
 
     <div class="explain">
       <section class="panel"><h2>The trade</h2>
         <p>A fast observer follows the sensor closely: it forgets a wrong start quickly and passes the noise through. A Kalman filter weighs the sensor against the model according to how noisy each is assumed to be.</p>
+      </section>
+      <section class="panel"><h2>Innovation and bias</h2>
+        <p>The innovation is the measured yaw rate minus the one the estimator predicted. It is all the estimator
+          learns from. Noise around zero is expected; a lasting offset says the model is missing something. Bias is
+          the mean error, the part that averaging does not remove.</p>
       </section>
       <section class="panel"><h2>When the model is wrong</h2>
         <p>Neither estimator knows about an outside yaw moment or about reduced tire grip. Change either and compare: the better choice on paper is not the better choice everywhere.</p>

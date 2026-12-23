@@ -1,7 +1,7 @@
 import { discretise, estimate, kalmanGain, luenbergerGain, record } from "../core/estimate.js";
 import { chart } from "../views/plot.js";
 import { fail, load, shell } from "../views/shell.js";
-import { $, DEG, form, readouts, status } from "../views/ui.js";
+import { $, DEG, form, readouts, status, table } from "../views/ui.js";
 
 shell();
 
@@ -45,6 +45,24 @@ try {
       ["Sensor noise, one sigma [°/s]", ((u.sensor * e.yaw_noise_std) / DEG).toFixed(3)],
     ]);
     const column = (x) => x.map((s) => s[0]);
+    const settled = (values) => values.filter((_, i) => truth.t[i] >= e.statistics_from);
+    const mean = (values) => values.reduce((s, d) => s + d, 0) / values.length;
+    const rmsOf = (values) => Math.sqrt(mean(values.map((d) => d * d)));
+    const innovation = (x) => x.map((s, i) => (truth.y[i] - s[1]) / DEG);
+    table($("stats"), [
+      ["Estimator", "vy error, RMS [m/s]", "vy bias [m/s]", "r error, RMS [°/s]", "r bias [°/s]", "Innovation mean [°/s]"],
+      ...[["Kalman", kalman], ["Observer", luenberger]].map(([name, x]) => {
+        const vy = settled(error(x));
+        const r = settled(x.map((s, i) => (s[1] - truth.r[i]) / DEG));
+        return [name, rmsOf(vy).toFixed(4), mean(vy).toFixed(4), rmsOf(r).toFixed(3), mean(r).toFixed(3),
+          mean(settled(innovation(x))).toFixed(3)];
+      }),
+    ]);
+    chart($("chart-r"), { title: "Estimated yaw rate", unit: "°/s", t: truth.t, series: [
+      { name: "true", values: truth.r.map((x) => x / DEG) }, { name: "Kalman", values: kalman.map((s) => s[1] / DEG) },
+      { name: "observer", values: luenberger.map((s) => s[1] / DEG) }] });
+    chart($("chart-innovation"), { title: "Innovation", unit: "°/s", t: truth.t, series: [
+      { name: "Kalman", values: innovation(kalman) }, { name: "observer", values: innovation(luenberger) }] });
     chart($("chart-vy"), { title: "Lateral velocity", unit: "m/s", t: truth.t, series: [
       { name: "true", values: truth.vy }, { name: "Kalman", values: column(kalman) },
       { name: "observer", values: column(luenberger) }] });

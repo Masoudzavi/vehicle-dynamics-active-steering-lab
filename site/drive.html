@@ -47,6 +47,8 @@
           <div><dt>Peak lateral acceleration [g]</dt><dd id="ay-peak">–</dd></div>
           <div><dt>Largest slip angle [°]</dt><dd id="slip-peak">–</dd></div>
           <div><dt>Damping ratio</dt><dd id="zeta">–</dd></div>
+          <div><dt>Understeer gradient [°/g]</dt><dd id="understeer">–</dd></div>
+          <div><dt>Sideslip at the end [°]</dt><dd id="sideslip">–</dd></div>
         </dl>
         <section class="panel" aria-labelledby="forces-title">
           <h2 id="forces-title">Forces on the car</h2>
@@ -67,6 +69,12 @@
     </div>
 
     <div class="explain">
+      <section class="panel"><h2>Understeer is not sideslip</h2>
+        <p>Understeer describes the steering: a positive gradient means a tighter or faster turn needs more steering
+          angle than the geometry alone. Sideslip describes the body: the angle between where the car points and where
+          its centre of gravity is heading. An understeering car can point inside or outside its path, depending on
+          speed, so neither number tells you the other.</p>
+      </section>
       <section class="panel"><h2>Why the car turns</h2>
         <p>Each axle produces a side force in proportion to its slip angle, the angle between where the wheel
           points and where it actually moves.</p>

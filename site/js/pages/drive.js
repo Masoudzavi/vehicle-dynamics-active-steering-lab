@@ -1,6 +1,7 @@
 import { envelope, G, matrices, poles, signals } from "../core/model.js";
 import { pose, simulate, timeGrid } from "../core/sim.js";
 import { chart } from "../views/plot.js";
+import { understeer } from "../lessons/facts.js";
 import { road } from "../views/road.js";
 import { shell } from "../views/shell.js";
 import { magnification, tireState, vehicle } from "../views/vehicle.js";
@@ -84,6 +85,8 @@ function update() {
   $("ay-peak").textContent = unstable ? "diverges" : (flags.maxAy / G).toFixed(2);
   $("slip-peak").textContent = unstable ? "diverges" : flags.maxSlipDeg.toFixed(2);
   $("zeta").textContent = zeta === null ? "none" : zeta.toFixed(2);
+  $("understeer").textContent = ((understeer(p).K * G) / DEG).toFixed(2);
+  $("sideslip").textContent = unstable ? "diverges" : (Math.atan2(vy[vy.length - 1], u.v) / DEG).toFixed(2);
 
   const degrees = (values) => Array.from(values, (v) => v / DEG);
   chart($("chart-delta"), { title: "Steering angle", unit: "°", t, series: [{ name: "steering", values: degrees(delta) }] });

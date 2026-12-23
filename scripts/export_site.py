@@ -49,7 +49,27 @@ def site_data(cfg, settings, design, est):
             "pole_factors": settings["pole_factors"], "observer_poles": settings["observer_poles"],
             "estimation": {k: est[k] for k in ("sample_time", "yaw_noise_std", "torque_noise_std", "steer_amplitude",
                                                 "steer_frequency", "horizon", "statistics_from", "initial_r",
-                                                "torque_step", "torque_step_time", "mismatch_mu")}}
+                                                "torque_step", "torque_step_time", "mismatch_mu")},
+            "gramian": cfg.gramian}
+
+
+def handling(cfg):
+    """The car without feedback, for the handling lab: independent of the browser code."""
+    out, h, turn = [], 0.005, float(np.radians(3.0))
+    t = time_grid(10.0, h)
+    for v, cr in ((5.0, 1.0), (15.0, 1.0), (30.0, 1.0), (60.0, 1.0), (30.0, 0.5)):
+        changed = robustness.variant(cfg, v=v, cr=cr)
+        A, B = matrices(changed.vehicle, v)
+        steer = turn / properties.steady_state_gains(A, B)[1]
+        error = simulate(A, B, np.full((len(t), 1), steer), h)[:, 1] - turn
+        outside = np.nonzero(np.abs(error) > 0.02 * turn)[0]
+        lateral, yaw = properties.zeros(A, B)
+        out.append({"v": v, "cr": cr, "turn": turn, "steer": steer,
+                    "zeta": properties.damping_ratio(A), "zero_lateral": lateral, "zero_yaw": yaw,
+                    "overshoot_pct": 100 * max(0.0, float(error.max())) / turn,
+                    "settling_s": float(t[outside[-1] + 1]),
+                    "gramian": properties.scaled_gramian(changed, v)})
+    return out
 
 
 def lesson_facts(cfg, settings):
@@ -234,7 +254,9 @@ def fixtures(cfg, settings, design, est):
         changed = robustness.variant(cfg, **case)
         for name, c in suite.items():
             M, _ = closed_loop.assemble(changed, c)
-            out["abscissa"].append({"case": case, "controller": name, "value": np.linalg.eigvals(M).real.max()})
+            roots = sorted(np.linalg.eigvals(M), key=lambda z: (z.real, z.imag))
+            out["abscissa"].append({"case": case, "controller": name, "value": np.linalg.eigvals(M).real.max(),
+                                    "poles": [[z.real, z.imag] for z in roots]})
     out["gains"] = []
     for sensor, process, pole_scale in ((1.0, 1.0, 1.0), (4.0, 0.25, 0.1), (0.25, 4.0, 0.5)):
         W, V = estimation.intensities(est, sensor, process)
@@ -244,6 +266,7 @@ def fixtures(cfg, settings, design, est):
             "kalman": estimation.kalman_gain(cfg, Ts, W, V),
             "luenberger": estimation.luenberger_gain(cfg, Ts, [s * pole_scale for s in settings["observer_poles"]])})
     out["lessons"] = lesson_facts(cfg, settings)
+    out["handling"] = handling(cfg)
     record = estimation.truth(cfg, est, 0, torque_step=True)
     L = estimation.gains(cfg, est, settings["observer_poles"])["kalman"]
     out["estimator"] = {"Ts": est["sample_time"], "L": L, "delta_rad": record["delta_rad"], "y": record["y"],

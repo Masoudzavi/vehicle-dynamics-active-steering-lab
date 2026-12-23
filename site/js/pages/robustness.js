@@ -1,6 +1,8 @@
-import { abscissa, runLinear, suite } from "../core/control.js";
+import { abscissa, assemble, runLinear, suite } from "../core/control.js";
+import { eigenvalues } from "../core/linalg.js";
 import { metrics } from "../core/metrics.js";
 import { envelope } from "../core/model.js";
+import { locus } from "../views/locus.js";
 import { chart } from "../views/plot.js";
 import { fail, load, shell } from "../views/shell.js";
 import { $, DEG, form, heatmap, NAMES, readouts, status, table } from "../views/ui.js";
@@ -45,7 +47,8 @@ try {
       status("warn", "Stable, outside the model's range", "The loop converges, but it asks for more slip or lateral "
         + "acceleration than the linear tire assumption allows.");
     } else {
-      status("ok", "Stable and within range", "The design holds for this car.");
+      status("ok", "Stable and within range", "For this one case the loop converges inside the model's assumed "
+        + "limits. That says nothing about other cars or about a real one.");
     }
     readouts($("readouts"), [
       ["Slowest decay rate [1/s]", run ? (-growth).toFixed(2) : "grows"],
@@ -53,6 +56,11 @@ try {
       ["Error at the end [%]", m ? m.final_error_pct.toFixed(1) : "–"],
       ["Largest steering [°]", m ? m.peak_steer_deg.toFixed(2) : "–"],
     ]);
+
+    const roots = (car, speed) => eigenvalues(assemble(car, speed, 1, c).M).map((z) => [z.re, z.im]);
+    locus($("poles"), { title: "Closed-loop poles", series: [
+      { name: "this car", markers: true, points: roots(p, u.v) },
+      { name: "design car", markers: true, points: roots(data.vehicle, data.nominal.v) }] });
 
     const rows = studies.stiffness.filter((r) => r.controller === u.name && r.v_mps === Number(u.map));
     heatmap($("grid"), {

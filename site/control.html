@@ -27,6 +27,8 @@
         <div class="plots">
           <section class="panel chart" id="chart-r"></section>
           <section class="panel chart" id="chart-delta"></section>
+          <section class="panel chart" id="chart-vy"></section>
+          <section class="panel chart" id="chart-slip"></section>
         </div>
       </div>
     </div>
@@ -41,7 +43,7 @@
     </div>
   </main>
   <script src="js/file.js"></script>
-  <footer>Linear single-track model with assumed validity limits on slip angle and lateral acceleration, without tire saturation and without validation on a vehicle. Controllers are designed once for the nominal car; changing the car does not retune them.</footer>
+  <footer>Linear single-track model with assumed validity limits on slip angle and lateral acceleration, without tire saturation and without validation on a vehicle. Controllers are designed once for the nominal car; changing the car does not retune them. These loops control yaw rate only: nothing here follows a lane or a path.</footer>
   <script type="module" src="js/pages/control.js"></script>
 </body>
 </html>

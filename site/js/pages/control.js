@@ -57,6 +57,8 @@ try {
       ["Recovery [s]", ...runs.map((r) => cell(r, (m) => fixed(m.recovery_s, 2, "never")))],
       ["Error at the end [%]", ...runs.map((r) => cell(r, (m) => m.final_error_pct.toFixed(1)))],
       ["Largest steering [°]", ...runs.map((r) => cell(r, (m) => m.peak_steer_deg.toFixed(2)))],
+      ["Steering effort, RMS [°]", ...runs.map((r) => (r.unstable ? "unstable"
+        : (Math.sqrt(r.run.delta.reduce((s, d) => s + d * d, 0) / r.run.delta.length) / DEG).toFixed(2)))],
     ]);
 
     const drawn = runs.filter((r) => r.run);
@@ -66,8 +68,12 @@ try {
       chart($("chart-r"), { title: "Yaw rate", unit: "°/s", t, series: series((r) => r.r),
         reference: experiment.reference / DEG });
       chart($("chart-delta"), { title: "Steering angle", unit: "°", t, series: series((r) => r.delta) });
+      chart($("chart-vy"), { title: "Lateral velocity", unit: "m/s", t,
+        series: drawn.map((r) => ({ name: r.name, values: r.run.vy })) });
+      chart($("chart-slip"), { title: "Sideslip angle", unit: "°", t,
+        series: series((r) => Array.from(r.vy, (x) => Math.atan2(x, u.v))) });
     } else {
-      for (const id of ["chart-r", "chart-delta"]) $(id).textContent = "Every selected loop is unstable.";
+      for (const id of ["chart-r", "chart-delta", "chart-vy", "chart-slip"]) $(id).textContent = "Every selected loop is unstable.";
     }
   });
 } catch (error) {

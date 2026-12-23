@@ -28,6 +28,7 @@
         <div class="plots">
           <section class="panel chart" id="chart-speed"></section>
           <section class="panel chart" id="chart-r"></section>
+          <section class="panel chart" id="poles"></section>
         </div>
         <section class="panel" aria-labelledby="monte-title"><h2 id="monte-title">Random vehicles</h2><div class="wide"><table id="monte"></table></div></section>
       </div>
@@ -36,6 +37,11 @@
     <div class="explain">
       <section class="panel"><h2>Reading the grid</h2>
         <p>Each cell is one vehicle: the front and rear stiffness as a share of nominal. The number is how far the yaw rate is pushed from its reference, as a percentage of it. Softening the rear relative to the front moves the car toward oversteer.</p>
+      </section>
+      <section class="panel"><h2>Reading the poles</h2>
+        <p>On the nominal car the observer's poles and the controller's poles sit where each was designed, separately:
+          the separation principle. Change the car and the estimator's model is no longer the car, so the two sets
+          mix and move. Any pole to the right of the axis means the loop diverges.</p>
       </section>
       <section class="panel"><h2>Stable is not the same as acceptable</h2>
         <p>A loop can be stable and still ask for more grip than the tires have. Cells outside the model&#39;s range are marked separately from unstable ones.</p>

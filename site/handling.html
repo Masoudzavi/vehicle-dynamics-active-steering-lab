@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Handling &amp; Stability · Vehicle Dynamics &amp; Active Steering Lab</title>
+  <meta name="description" content="Map damping, settling and overshoot of the car without feedback across speed and tire stiffness.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top"></header>
+
+  <main id="main" tabindex="-1">
+    <h1>Where is the car quick, where is it slow to settle, and where does it diverge?</h1>
+    <p class="lede">No controller here: only the car and a step of steering, sized to end in the steady turn you ask for. Speed and tire stiffness decide how it gets there, and whether it does.</p>
+    <p id="error" class="panel status" data-state="bad" hidden></p>
+    <div class="panel status" id="status" role="status" data-state="ok"><strong>Loading</strong><span></span></div>
+
+    <div class="lab">
+      <form class="panel controls" id="controls" aria-label="Settings"></form>
+
+      <div class="views">
+        <dl class="readouts" id="readouts"></dl>
+        <section class="panel" aria-labelledby="map-title"><h2 id="map-title">Speed and rear stiffness</h2><div id="map"></div></section>
+        <div class="plots">
+          <section class="panel chart" id="chart-r"></section>
+          <section class="panel chart" id="chart-vy"></section>
+          <section class="panel chart" id="poles"></section>
+          <section class="panel chart" id="chart-cond"></section>
+        </div>
+      </div>
+    </div>
+
+    <div class="explain">
+      <section class="panel"><h2>Poles and zeros</h2>
+        <p>The poles are the car's own rhythms: their distance left of the axis is how fast a disturbance dies, their height how fast it swings. A zero belongs to one output. When the zero of lateral velocity is on the right, the car first slides one way and then settles the other way.</p>
+      </section>
+      <section class="panel"><h2>Why the conditioning is scaled</h2>
+        <p>A determinant says whether steering can reach every state, but its size depends on the units. The condition number here is computed after dividing each state and the steering by a declared typical size, so that speeds can be compared. The larger it is, the more lopsided the steering's authority.</p>
+      </section>
+    </div>
+  </main>
+  <script src="js/file.js"></script>
+  <footer>Linear single-track model with assumed validity limits on slip angle and lateral acceleration, without tire saturation and without validation on a vehicle. “Range” marks a stable case that needs more than those limits; it is not a safety boundary.</footer>
+  <script type="module" src="js/pages/handling.js"></script>
+</body>
+</html>

@@ -82,3 +82,33 @@ export function zoh(A, B, h) {
   const E = expm(block);
   return { Ad: E.slice(0, n).map((r) => r.slice(0, n)), Bd: E.slice(0, n).map((r) => r.slice(n)) };
 }
+
+/** Eigenvalues of a small real matrix as [{re, im}]: characteristic polynomial, then Durand–Kerner. */
+export function eigenvalues(M) {
+  const n = M.length;
+  const c = [1]; // Faddeev–LeVerrier, highest power first
+  let N = zeros(n, n);
+  for (let k = 1; k <= n; k += 1) {
+    N = add(mul(M, N), scale(identity(n), c[k - 1]));
+    c.push(-mul(M, N).reduce((s, row, i) => s + row[i], 0) / k);
+  }
+  const radius = 1 + Math.max(...c.slice(1).map(Math.abs).map((x, i) => x ** (1 / (i + 1))));
+  const z = Array.from({ length: n }, (_, k) => [radius * Math.cos((2 * Math.PI * k + 0.7) / n),
+    radius * Math.sin((2 * Math.PI * k + 0.7) / n)]);
+  const times = ([a, b], [x, y]) => [a * x - b * y, a * y + b * x];
+  for (let turn = 0; turn < 500; turn += 1) {
+    let moved = 0;
+    for (let i = 0; i < n; i += 1) {
+      const value = c.reduce((p, a) => { const q = times(p, z[i]); return [q[0] + a, q[1]]; }, [0, 0]);
+      let below = [1, 0];
+      for (let j = 0; j < n; j += 1) if (j !== i) below = times(below, [z[i][0] - z[j][0], z[i][1] - z[j][1]]);
+      const d = below[0] ** 2 + below[1] ** 2;
+      const step = times(value, [below[0] / d, -below[1] / d]);
+      z[i] = [z[i][0] - step[0], z[i][1] - step[1]];
+      moved = Math.max(moved, Math.hypot(...step) / (1 + Math.hypot(...z[i])));
+    }
+    if (moved < 1e-13) break;
+  }
+  return z.map(([re, im]) => ({ re, im: Math.abs(im) < 1e-7 * (1 + Math.abs(re)) ? 0 : im }))
+    .sort((a, b) => a.re - b.re || a.im - b.im);
+}

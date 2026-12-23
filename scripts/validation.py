@@ -140,7 +140,7 @@ def stiffness_maps(cfg, s, suite):
     """Front against rear stiffness at 30 and 50 m/s."""
     out = []
     for v in (30.0, 50.0):
-        for name in ("yaw_pi", "observer_integral"):
+        for name in ("yaw_pi", "observer_integral", "state_feedback"):
             for cf in s["sweep_stiffness"]:
                 for cr in s["sweep_stiffness"]:
                     changed = robustness.variant(cfg, v=v, cf=cf, cr=cr)

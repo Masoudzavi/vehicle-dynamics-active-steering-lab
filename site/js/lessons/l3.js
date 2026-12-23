@@ -1,3 +1,4 @@
+import { scaledGramian } from "../core/handling.js";
 import { matrices } from "../core/model.js";
 import { chart } from "../views/plot.js";
 import { form, readouts } from "../views/ui.js";
@@ -28,8 +29,8 @@ export default {
   demo(box, data) {
     const values = document.createElement("dl");
     values.className = "readouts";
-    const [reach, see] = [0, 1].map(() => Object.assign(document.createElement("section"), { className: "panel chart" }));
-    box.views.append(values, reach, see);
+    const [reach, see, lopsided] = [0, 1, 2].map(() => Object.assign(document.createElement("section"), { className: "panel chart" }));
+    box.views.append(values, reach, see, lopsided);
     form(box.controls, [
       { id: "inertia", label: "Yaw inertia", min: 0.7, max: 1.2, step: 0.01, value: 1, format: (x) => `× ${x.toFixed(2)}` },
       { id: "front", label: "Front tire stiffness", min: 0.5, max: 2.2, step: 0.05, value: 1, format: (x) => `× ${x.toFixed(2)}` },
@@ -41,6 +42,9 @@ export default {
         series: [{ name: "determinant", values: systems.map(reachability) }] });
       chart(see, { title: "det [C; CA]", unit: "1/s", t: speeds, xName: "speed", xUnit: "m/s", xLo: 1,
         series: [{ name: "determinant", values: systems.map((s) => -s.A[1][0]) }] });
+      chart(lopsided, { title: "Scaled Gramian, condition number", unit: "log₁₀", t: speeds, xName: "speed",
+        xUnit: "m/s", xLo: 1, series: [{ name: "condition number",
+          values: speeds.map((v) => Math.log10(scaledGramian(p, v, data.gramian).cond)) }] });
       const speed = singularSpeed(p);
       readouts(values, [
         ["Unreachable speed [m/s]", speed === null ? "none" : speed.toFixed(2)],
@@ -52,7 +56,9 @@ export default {
   notice: (f) => `<p>For this car the unreachable speed is ${f.singularSpeed.toFixed(2)} m/s. It depends on the
     rear stiffness and on how close the yaw inertia is to m l<sub>f</sub> l<sub>r</sub>, and not at all on the
     front stiffness. A yaw-rate sensor keeps some sight of the lateral velocity at every speed, but less and
-    less of it as speed rises.</p>`,
+    less of it as speed rises. The third chart is the comparison that does not depend on units: the condition
+    number of the reachability Gramian with each state and the steering divided by a declared typical size. It peaks
+    where the determinant crosses zero.</p>`,
   insight: (f) => `<p>A rank test answers yes or no, while engineering needs "how close". Near
     ${f.singularSpeed.toFixed(2)} m/s the model is still reachable on paper but steering some directions costs a
     great deal of input. A determinant or a condition number also changes when you change units, although the

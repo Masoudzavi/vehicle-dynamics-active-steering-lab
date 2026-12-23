@@ -35,7 +35,8 @@ export function locus(container, { title, series, marks = [] }) {
   for (const m of marks) {
     const [x, y] = [px(m.at[0]), py(m.at[1])];
     svg.append(node("path", { d: `M${x - 4},${y - 4}l8,8m0,-8l-8,8`, class: "cursor", "stroke-width": 2 }),
-      node("text", { x: x + 6, y: y - 6 }, m.label));
+      // at the right edge the axis name is already above the axis
+      node("text", x > W - 70 ? { x, y: y + 18, "text-anchor": "middle" } : { x: x + 6, y: y - 6 }, m.label));
   }
   const heading = document.createElement("h2");
   heading.textContent = title;

@@ -1,9 +1,12 @@
 // Header, navigation, theme toggle and data loading shared by every lab.
 const PAGES = [["index.html", "Overview"], ["drive.html", "Drive Lab"], ["control.html", "Control Studio"],
   ["academy.html", "Academy"], ["research.html", "Research"]];
-// further studies that belong to the Control Studio
-const STUDIO = [["actuator.html", "Actuator limits"], ["estimation.html", "Estimation"],
-  ["robustness.html", "Robustness"]];
+// further labs that belong to one of the five entries: [entry, its own name in the group, the others]
+const GROUPS = [
+  [PAGES[1], "Forces", [["handling.html", "Handling & Stability"]]],
+  [PAGES[2], "Controllers", [["actuator.html", "Actuator limits"], ["estimation.html", "Estimation"],
+    ["robustness.html", "Robustness"]]],
+];
 
 function navigation(label, pages, current, parent) {
   const nav = document.createElement("nav");
@@ -49,10 +52,12 @@ export function shell(onTheme = () => {}) {
   const brand = Object.assign(document.createElement("span"), { className: "brand",
     textContent: "Vehicle Dynamics & Active Steering Lab" });
   const button = Object.assign(document.createElement("button"), { type: "button", id: "theme", textContent: "Theme" });
-  const inStudio = STUDIO.some(([href]) => href === current);
-  const navs = [navigation("Main", PAGES, current, inStudio ? PAGES[2][0] : null)];
-  if (inStudio || current === PAGES[2][0]) {
-    const studio = navigation("Control Studio", [[PAGES[2][0], "Controllers"], ...STUDIO], current);
+  const group = GROUPS.find(([[entry], , others]) => entry === current || others.some(([href]) => href === current));
+  const parent = group && group[0][0] !== current ? group[0][0] : null;
+  const navs = [navigation("Main", PAGES, current, parent)];
+  if (group) {
+    const [[entry, label], own, others] = group;
+    const studio = navigation(label, [[entry, own], ...others], current);
     studio.className = "studio";
     navs.push(studio);
   }
