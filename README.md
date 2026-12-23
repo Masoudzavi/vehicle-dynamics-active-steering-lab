@@ -61,6 +61,7 @@ assistance and the authorship recorded in one original script, is described in
 - The controllers regulate yaw rate. Nothing here follows a lane or a path.
 - No MATLAB was available: the historical replay is checked against values saved in the original files.
 - Stability statements concern the linear model and say nothing about safety on a road.
+- Run export (saving a lab run with its status) is not available yet; it is planned for version 1.1.
 
 ## Reproduce
 
