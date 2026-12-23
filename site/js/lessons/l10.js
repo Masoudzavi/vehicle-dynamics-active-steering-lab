@@ -58,6 +58,11 @@ export default {
     against ${f.observerStd.toFixed(4)} m/s for the observer of lesson 9. That is a statement about the assumed
     noise and a correct model. One record scatters around the prediction, so compare several before concluding
     anything.</p>`,
+  insight: () => `<p>If the model were right, the innovation of the Kalman filter would be white
+    with zero mean. A lasting mean or a pattern is evidence that the model is wrong, for example that an unknown
+    moment is acting. Watching the innovation is often more useful in practice than the covariance, which only
+    repeats what was assumed.</p>`,
+  source: "Active steering report, §2.4–2.5 and §2.7",
   mistakes: ["Treating a sensor standard deviation as a variance, or a continuous intensity as a sampled "
       + "covariance.",
     "Judging two estimators from one noise record.",

@@ -61,6 +61,10 @@ export default {
   notice: () => `<p>The rear force starts at zero. Just after the step only the front axle pushes, so the car
     begins to move <em>toward</em> the turn; the rear force arrives once the body has rotated and drifted
     enough to give the rear tires a slip angle.</p>`,
+  insight: () => `<p>Steady turns cannot identify the two tires separately. The steady yaw gain depends on the
+    stiffnesses only through the understeer gradient, so many pairs of front and rear stiffness give the same
+    steady turning. Telling them apart needs transient data, and enough excitation in it.</p>`,
+  source: "Vehicle dynamics report, §1.2–1.4",
   mistakes: ["Using the stiffness of one tire where the model needs the whole axle.",
     "Mixing degrees and radians: stiffness is in newtons per radian.",
     "Trusting the straight line at large slip angles, where a real tire has already levelled off."],

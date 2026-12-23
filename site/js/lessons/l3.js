@@ -53,6 +53,11 @@ export default {
     rear stiffness and on how close the yaw inertia is to m l<sub>f</sub> l<sub>r</sub>, and not at all on the
     front stiffness. A yaw-rate sensor keeps some sight of the lateral velocity at every speed, but less and
     less of it as speed rises.</p>`,
+  insight: (f) => `<p>A rank test answers yes or no, while engineering needs "how close". Near
+    ${f.singularSpeed.toFixed(2)} m/s the model is still reachable on paper but steering some directions costs a
+    great deal of input. A determinant or a condition number also changes when you change units, although the
+    rank does not. Compare such numbers only after scaling the states to sizes that matter.</p>`,
+  source: "Vehicle dynamics report, §2.1–2.2",
   mistakes: ["Reading a small determinant as “nearly unreachable”. Its size depends on the units; a scaled "
       + "Gramian is needed to compare conditioning.",
   "Believing that one input can only move one state. Away from the singular speed, steering reaches both.",

@@ -213,6 +213,8 @@ export function facts(data) {
     delayMarginMs: 1000 * loop.delay,
     peakSensitivity: loop.peak,
     speedLimit: stabilityLimit(p, controllers.state_feedback, v, 60),
+    doubleSpeedDecay: -Math.max(...poles(matrices(p, 2 * v).A).map((z) => z.re)),
+    peakYawGain: gradient.speed / (L + gradient.K * gradient.speed ** 2),
     yawZero: zeros(p, v).yaw,
     lateralZero: zeros(p, v).lateral,
     dcYaw: dc,

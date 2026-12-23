@@ -56,6 +56,11 @@ export default {
     improvement to claim. The observer's estimate is biased by the unknown moment, and the bias happens to act
     like extra steering in the helpful direction. Give the observer the moment and the peak returns to
     ${f.knownPeakPct.toFixed(1)} %.</p>`,
+  insight: () => `<p>Separation places the poles but promises no robustness. A full-state optimal
+    regulator has guaranteed margins; add an estimator and the guarantee is gone (J. C. Doyle, "Guaranteed margins
+    for LQG regulators", IEEE Transactions on Automatic Control, 1978). Every observer-based design needs its own
+    margin check.</p>`,
+  source: "Active steering report, §3.1–3.4",
   mistakes: ["Quoting separation when the observer is told the command while the actuator is at a limit.",
     "Integrating the estimated yaw rate and expecting zero offset under a disturbance.",
     "Reading good nominal poles as robustness. Margins at the steering input must be computed for this loop."],

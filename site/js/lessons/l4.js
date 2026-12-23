@@ -53,6 +53,11 @@ export default {
   notice: (f) => `<p>At the nominal speed the damping ratio is ${f.zeta.toFixed(2)}. The formula for a system without
     zeros predicts ${f.formulaOvershootPct.toFixed(1)} % overshoot; the response actually overshoots
     ${f.overshootPct.toFixed(1)} %. The zero is the reason, and lesson 5 takes it up.</p>`,
+  insight: (f) => `<p>While the poles are complex, their real part is half the trace of A, and
+    every term of that trace is divided by the speed. The decay rate therefore falls exactly as one over the
+    speed: ${f.sigma.toFixed(2)} 1/s at the design speed and ${f.doubleSpeedDecay.toFixed(2)} 1/s at twice it.
+    Lost damping at speed is a property of the model's structure, not of these particular numbers.</p>`,
+  source: "Vehicle dynamics report, §2.3, §3.6 and §4.2–4.3",
   mistakes: ["Applying the no-zero overshoot formula to the yaw-rate response.",
     "Calling 4/σ the settling time. It is a modal estimate, not a measurement.",
     "Assuming stability from damping at one speed. Both change with speed and tires."],

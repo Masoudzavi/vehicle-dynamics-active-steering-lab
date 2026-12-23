@@ -40,11 +40,14 @@ async function lesson(number, data, focus) {
     <h2>Try it</h2>
     <div class="lab"><form class="panel controls" aria-label="Experiment settings"></form><div class="views"></div></div>
     <h2>What to notice</h2>${l.notice(f)}
+    <h2>Going further</h2>${l.insight(f)}
     <h2>Common mistakes</h2><ul>${l.mistakes.map((m) => `<li>${m}</li>`).join("")}</ul>
     <h2>Exercises</h2><ol class="exercises">${l.exercises(f).map(([q, a]) => `<li><p>${q}</p>
       <details><summary>Show the solution</summary><p>${a}</p></details></li>`).join("")}</ol>
     <h2>In the code</h2><ul>${l.code.map((c) => `<li><code>${c}</code></li>`).join("")}</ul>
     <p>From the repository, with its requirements installed: <code>python site/examples/${l.example}</code></p><pre><code id="example"></code></pre>
+    <h2>Where it comes from</h2><p>${l.source}. The two reports are the author's coursework and are not published
+      here; where the work on this site departs from them, the <a href="research.html#errata">errata</a> says why.</p>
     <nav class="pager" aria-label="Lessons">${step(number - 1, "Previous")}${step(number + 1, "Next")}</nav>
   </article>`;
   const box = { controls: content.querySelector(".lab form"), views: content.querySelector(".lab .views") };

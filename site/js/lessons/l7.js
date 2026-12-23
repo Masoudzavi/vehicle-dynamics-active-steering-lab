@@ -56,6 +56,11 @@ export default {
   notice: (f) => `<p>With the same command the feedback loop turns far less: ${f.closedDc.toFixed(2)} instead of
     ${f.dcYaw.toFixed(2)} radians per second per radian. Comparing those two curves directly flatters the
     controller, because a smaller turn has smaller excursions. Compare the matched curve with the open loop.</p>`,
+  insight: () => `<p>Yaw-rate feedback has one gain, and it moves both coefficients of the characteristic
+    polynomial together. Damping and natural frequency therefore travel along a single line in that plane: you
+    can pick a point on the line, not an arbitrary pair. Placing both freely needs lateral velocity too, measured
+    or estimated.</p>`,
+  source: "Vehicle dynamics report, §6.1–6.5",
   mistakes: ["Comparing open and closed loop with the same command and reading the smaller response as better "
       + "damping.",
   "Raising k without looking at the steering it demands or at the actuator that must deliver it.",

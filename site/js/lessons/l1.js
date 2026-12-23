@@ -55,6 +55,11 @@ export default {
     That speed follows from the rear tire stiffness and the geometry:</p>
     ${tex("v^2 = \\frac{C_r (l_f + l_r) l_r}{m l_f}")}
     <p>It is a geometric crossing, not a handling limit.</p>`,
+  insight: (f) => `<p>There is one speed, ${f.vyZeroSpeed.toFixed(2)} m/s for this car, at which a steady turn has
+    no lateral velocity at the centre of gravity: the body points exactly along its path. Below it the velocity
+    there leans toward the inside of the turn, above it toward the outside. A sideslip angle therefore has no
+    fixed sign to check an estimator against; it depends on speed.</p>`,
+  source: "Vehicle dynamics report, §1.1–1.3",
   mistakes: ["Writing the lateral acceleration as the derivative of lateral velocity alone and losing v r.",
     "Confusing heading with direction of travel. They differ by the sideslip angle.",
     "Reading the path plot as lane keeping. The model knows nothing about a road."],

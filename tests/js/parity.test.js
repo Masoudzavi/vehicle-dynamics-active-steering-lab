@@ -189,7 +189,8 @@ test("equations become MathML and unknown commands are refused", () => {
 test("every lesson has the required parts and its equations parse", () => {
   const known = facts(data);
   for (const lesson of [l1, l2, l3, l4, l5, l6, l7, l8, l9, l10, l11, l12]) {
-    for (const html of [lesson.derivation(), lesson.notice(known)]) assert.doesNotMatch(html, /\\[a-z]|undefined|NaN/);
+    assert.match(lesson.source, /report, §/);
+    for (const html of [lesson.derivation(), lesson.notice(known), lesson.insight(known)]) assert.doesNotMatch(html, /\\[a-z]|undefined|NaN/);
     const exercises = lesson.exercises(known);
     assert.ok(exercises.length >= 3 && exercises.length <= 4 && lesson.mistakes.length >= 3);
     for (const [, answer] of exercises) assert.doesNotMatch(answer, /undefined|NaN/);

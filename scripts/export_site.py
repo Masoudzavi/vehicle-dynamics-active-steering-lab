@@ -128,6 +128,9 @@ def lesson_facts(cfg, settings):
         "phaseMarginDeg": loop["crossovers"][0]["phase_margin_deg"],
         "delayMarginMs": 1000 * loop["delay_margin_s"], "peakSensitivity": loop["sensitivity_peak"],
         "speedLimit": float(brentq(growth, cfg.v, 60.0, xtol=1e-10)),
+        "doubleSpeedDecay": float(-max(np.linalg.eigvals(matrices(p, 2 * v)[0]).real)),
+        "peakYawGain": float(max(properties.steady_state_gains(*matrices(p, s))[1]
+                                 for s in np.arange(5.0, 60.0, 0.001))),
         "yawZero": yaw_zero, "lateralZero": lateral_zero, "dcYaw": dc, "understeerK": gradient,
         "understeerDegPerG": properties.understeer_gradient_deg_per_g(p),
         "characteristicSpeed": float(np.sqrt(p.L / gradient)),

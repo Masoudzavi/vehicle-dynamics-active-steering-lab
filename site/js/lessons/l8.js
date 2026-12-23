@@ -56,6 +56,11 @@ export default {
     to ${f.isfPeakPct.toFixed(1)} %. PI pays for it with a large steering kick at the start,
     ${f.piSteerDeg.toFixed(2)}° against ${f.isfSteerDeg.toFixed(2)}°, because its proportional term sees the
     whole reference step at once. State feedback without an integrator never returns.</p>`,
+  insight: () => `<p>An integrator rejects a constant moment because it contains a model of a constant: this
+    is the internal model principle. It does not follow that it rejects a gust that oscillates or a moment that
+    ramps. For those, the controller needs a model of that signal, or enough bandwidth to make the error small
+    rather than zero.</p>`,
+  source: "Active steering report, §1.2–1.9",
   mistakes: ["Calling a feedback design disturbance-rejecting because it is stable. Without integral action the "
       + "offset stays.",
   "Comparing controllers by disturbance peak alone and ignoring the steering they demand.",

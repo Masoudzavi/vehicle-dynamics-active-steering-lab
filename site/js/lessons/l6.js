@@ -45,6 +45,11 @@ export default {
   notice: (f) => `<p>This car understeers, with ${f.understeerDegPerG.toFixed(2)} degrees of extra steering per g
     and a characteristic speed of ${f.characteristicSpeed.toFixed(1)} m/s. Soften the rear far enough and the
     sign flips: the curve then climbs without limit toward the critical speed, where it is cut off here.</p>`,
+  insight: (f) => `<p>An understeering car has a speed at which its steady yaw gain is largest, the
+    characteristic speed: ${f.characteristicSpeed.toFixed(1)} m/s here, with a gain of
+    ${f.peakYawGain.toFixed(2)} 1/s. The driver gets the most rotation per degree there and less on either side.
+    Steering systems with a variable ratio exist largely to reshape this curve.</p>`,
+  source: "Vehicle dynamics report, §4.1 and §5.1–5.2",
   mistakes: ["Judging handling from the sign of the steady lateral velocity. That crossing is geometric and is "
       + "not the understeer gradient.",
   "Saying that a wet road causes oversteer in this model. Scaling both axles equally cannot.",

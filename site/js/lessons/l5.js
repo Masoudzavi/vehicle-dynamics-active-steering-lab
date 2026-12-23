@@ -60,6 +60,11 @@ export default {
     the steady lateral velocity changes sign (lesson 1). Below it the car drifts one way from start to finish.
     Above it the drift starts toward the turn and ends away from it. The Nyquist curve stays well away from −1,
     so this loop has a comfortable margin. That says nothing about delay or an actuator it does not model.</p>`,
+  insight: (f) => `<p>A zero in the right half plane limits every controller of that output, not just a poor
+    one. As a rule of thumb, a loop that controls lateral velocity cannot usefully be much faster than the zero,
+    here near ${f.lateralZero.toFixed(1)} rad/s. The yaw-rate zero stays in the left half plane, which is one reason
+    steering control is built around yaw rate.</p>`,
+  source: "Vehicle dynamics report, §3.2–3.5",
   mistakes: ["Expecting an inverse response in yaw rate. Its zero is in the left half plane.",
     "Calling every zero harmful. A left-half-plane zero mainly adds lead and overshoot.",
     "Trying to cancel a right-half-plane zero in the controller. It would hide an unstable internal motion."],
