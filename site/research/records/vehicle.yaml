@@ -1,0 +1,23 @@
+# Every number the code uses about the vehicle. source: course | derived | assumption
+vehicle:
+  m:  {value: 1864.0,   unit: "kg",     source: course, note: "total mass"}
+  J:  {value: 3654.0,   unit: "kg*m^2", source: course, note: "yaw inertia"}
+  cf: {value: 101600.0, unit: "N/rad",  source: course, note: "front AXLE cornering stiffness (both tires)"}
+  cr: {value: 213800.0, unit: "N/rad",  source: course, note: "rear AXLE cornering stiffness (both tires)"}
+  lf: {value: 1.51,     unit: "m",      source: course, note: "CG to front axle"}
+  lr: {value: 1.32,     unit: "m",      source: course, note: "CG to rear axle"}
+nominal:
+  v:  {value: 30.0, unit: "m/s", source: course}
+  mu: {value: 1.0,  unit: "-",   source: course, note: "uniform multiplier on both stiffnesses; not a friction law"}
+yaw_damping:
+  k:  {value: 0.5, unit: "s", source: course}
+envelope:
+  v_min:      {value: 5.0,  unit: "m/s", source: assumption, note: "interactive range, lower"}
+  v_max:      {value: 60.0, unit: "m/s", source: assumption, note: "interactive range, upper"}
+  slip_max:   {value: 4.0,  unit: "deg", source: assumption, note: "linear-tire warning, not identified data"}
+  ay_max_g:   {value: 0.4,  unit: "g",   source: assumption, note: "times mu; warning, not a safety limit"}
+gramian_scaling:
+  vy:    {value: 1.0,  unit: "m/s",   source: assumption}
+  r:     {value: 0.2,  unit: "rad/s", source: assumption}
+  delta: {value: 0.05, unit: "rad",   source: assumption}
+  T:     {value: 1.0,  unit: "s",     source: assumption}

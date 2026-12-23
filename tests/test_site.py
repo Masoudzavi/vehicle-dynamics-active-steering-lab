@@ -28,10 +28,15 @@ def test_committed_site_data_is_what_python_produces(tmp_path):
     import export_site
 
     export_site.export(tmp_path)
-    for name in ("site/data/model.json", "site/data/studies.json", "tests/fixtures/parity.json"):
+    for name in ("site/data/model.json", "site/data/studies.json", "tests/fixtures/parity.json",
+                 "site/data/research.json"):
         fresh, stored = (json.loads((root / name).read_text(encoding="utf-8")) for root in (tmp_path, ROOT))
         assert close(fresh, stored), name
     assert not close({"a": [1.0]}, {"a": [1.001]})
+    copies = sorted(p.relative_to(tmp_path) for p in (tmp_path / "site" / "research").rglob("*") if p.is_file())
+    assert copies == sorted(p.relative_to(ROOT) for p in (ROOT / "site" / "research").rglob("*") if p.is_file())
+    for part in copies:
+        assert (tmp_path / part).read_bytes() == (ROOT / part).read_bytes().replace(b"\r\n", b"\n"), part
 
 
 def test_browser_core_matches_python():

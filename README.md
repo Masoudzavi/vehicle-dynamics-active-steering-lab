@@ -17,7 +17,8 @@ from the new analyses.
 place. The website has five laboratories (driving, controllers, actuator limits, estimation and
 robustness). The Academy holds twelve lessons with exercises, and the Research page shows
 sixteen figures, each with its finding, settings and data. Rebuild them with
-`python scripts/gallery.py`.
+`python scripts/gallery.py`. The same page holds the methods, the
+historical replay, an errata list and the data downloads.
 
 - [Controller benchmark](results/reports/CONTROLLER_BENCHMARK.md)
 - [Robustness and sensitivity](results/reports/ROBUSTNESS_ANALYSIS.md)

@@ -1,0 +1,76 @@
+{
+ "s1": {
+  "notes": [
+   "Step metrics are computed on a fine grid; MATLAB stepinfo samples its own grid.",
+   "Negative speeds are algebraic extrapolation, not reversing behaviour.",
+   "'closed' damping uses the script's one-pole formula, which saturates at 1 for real poles.",
+   "Proxy overshoot and settling ignore the transfer zero."
+  ],
+  "row_stride": {
+   "a01_determinants": 2,
+   "a02_poles_forward": 1,
+   "a02_poles_reverse_math_only": 1,
+   "a03_damping": 1,
+   "a04_zeros": 1,
+   "a05_frequency": 1,
+   "a06_step": 1,
+   "a07_vy_dc_gain": 1,
+   "a08_proxy_metrics": 1,
+   "a09_time_constant": 1,
+   "a10_damping_vs_mu": 1,
+   "a11_damping_three_mu": 1,
+   "a12_damping_surface": 3,
+   "a14_closed_surface": 3,
+   "a13_open_closed_mu02": 1,
+   "a15_table": 1,
+   "a16_step_icy": 1,
+   "a17_poles_open": 1,
+   "a17_poles_damped": 1
+  }
+ },
+ "s2": {
+  "notes": [
+   "Explicit Euler at 1 ms, state logged after the update but labelled with the current time.",
+   "Settling is first entry into the band, not last exit.",
+   "The open-loop comparison uses a 1 degree step against a 0.05 rad/s reference: not matched.",
+   "The margins belong to an approximate loop that ignores the lateral-velocity gain."
+  ],
+  "row_stride": {
+   "tracking": 5,
+   "torque": 5,
+   "robust_mu1.0": 5,
+   "robust_mu0.7": 5,
+   "robust_mu0.3": 5,
+   "two_controllers": 5,
+   "reference_frequency": 1,
+   "exact_steps": 5
+  }
+ },
+ "s3": {
+  "notes": [
+   "The script prints no numbers, so it has no numeric gates.",
+   "Noisy runs use NumPy noise; MATLAB's rng(1) normal stream is not reproduced.",
+   "The noisy Luenberger helper diverges with the saved gain and sign.",
+   "Estimation error in the deterministic runs is zero by construction.",
+   "The LQR observer gain assumes a scalar Q expands to Q*I (unverified in MATLAB)."
+  ],
+  "row_stride": {
+   "regulation_luenberger": 1,
+   "regulation_wiener": 1,
+   "noisy_error_unverified_noise": 1,
+   "noisy_estimates_unverified_noise": 1
+  }
+ },
+ "s4": {
+  "notes": [
+   "Recovery as coded takes the first in-band sample after the torque step and so prints 0.",
+   "The observer receives the true disturbance torque.",
+   "The plotted observer sensitivity closes the loop with the wrong sign.",
+   "Hold method of MATLAB lsim for the torque step is inferred, not verified."
+  ],
+  "row_stride": {
+   "response": 1,
+   "sensitivity_as_coded_wrong_sign": 1
+  }
+ }
+}

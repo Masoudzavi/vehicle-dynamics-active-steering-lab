@@ -247,6 +247,38 @@ def fixtures(cfg, settings, design, est):
     return out
 
 
+HISTORICAL_PLOTS = ("s1_a07_vy_dc_gain", "s2_torque", "s4_sensitivity_as_coded_wrong_sign")
+
+
+def research(root: Path):
+    """The hub's downloads, copied from results/, with the replay gates and an index of the files."""
+    results, out = ROOT / "results", root / "site" / "research"
+    wanted = [(f"Historical replay, script {s.name[1:]}", sorted(s.glob("*.csv")), f"replay/{s.name}")
+              for s in sorted((results / "replay").iterdir())]
+    wanted.append(("Corrected study, sweeps", sorted((results / "p2_1").glob("*.csv")), "studies"))
+    wanted.append(("Corrected study, time and frequency responses", sorted((results / "p2" / "data").glob("*.csv")),
+                   "responses"))
+    wanted.append(("Records and parameters", [results / "gates.json", results / "replay_index.json",
+                                              ROOT / "configs" / "vehicle.yaml", ROOT / "configs" / "control.yaml",
+                                              ROOT / "configs" / "estimation.yaml"], "records"))
+    wanted.append(("plots", [results / "figures" / f"{name}.svg" for name in HISTORICAL_PLOTS], "plots"))
+    groups = []
+    for title, sources, folder in wanted:
+        files = []
+        for source in sources:
+            target = out / folder / source.name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            data = source.read_bytes().replace(b"\r\n", b"\n")
+            target.write_bytes(data)
+            files.append({"name": source.name, "href": f"research/{folder}/{source.name}",
+                          "kb": max(1, round(len(data) / 1024))})
+        if title != "plots":
+            groups.append({"title": title, "files": files})
+    gates = json.loads((results / "gates.json").read_text(encoding="utf-8"))
+    return {"counts": gates["counts"], "groups": groups,
+            "gates": [{k: g[k] for k in ("id", "saved", "places", "replay", "verdict")} for g in gates["gates"]]}
+
+
 def export(root: Path):
     cfg = params.load()
     settings = control_config.load()
@@ -254,7 +286,8 @@ def export(root: Path):
     design = controllers.design(cfg, settings)
     for path, data in ((root / "site" / "data" / "model.json", site_data(cfg, settings, design, est)),
                        (root / "site" / "data" / "studies.json", studies(ROOT / "results")),
-                       (root / "tests" / "fixtures" / "parity.json", fixtures(cfg, settings, design, est))):
+                       (root / "tests" / "fixtures" / "parity.json", fixtures(cfg, settings, design, est)),
+                       (root / "site" / "data" / "research.json", research(root))):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes((json.dumps(plain(data), indent=None, separators=(",", ":")) + "\n").encode("utf-8"))
 
