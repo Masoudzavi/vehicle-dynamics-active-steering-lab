@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Vehicle Dynamics & Active Steering Lab"
+type: software
+version: 1.0.0
+authors:
+  - given-names: Masoud
+    family-names: Esmaeili
+license: MIT

@@ -16,8 +16,6 @@ const QUANTITIES = {
   decay: ["Slowest decay rate [1/s]", (c) => c.decay, 2],
 };
 
-const complex = (z) => (z.im === 0 ? z.re.toFixed(2) : `${z.re.toFixed(2)} ${z.im > 0 ? "+" : "−"} ${Math.abs(z.im).toFixed(2)}j`);
-
 try {
   const data = await load("model");
   const times = (v) => `× ${v.toFixed(2)}`;
@@ -48,7 +46,8 @@ try {
     const stable = here.state !== "unstable";
     const gramian = scaledGramian(p, u.v, data.gramian);
     readouts($("readouts"), [
-      ["Poles [1/s]", here.poles.map(complex).join(" , ")],
+      ["Poles [1/s]", here.poles[0].im === 0 ? here.poles.map((z) => z.re.toFixed(2)).join(", ")
+        : `${here.poles[0].re.toFixed(2)} ± ${Math.abs(here.poles[0].im).toFixed(2)}j`],
       ["Damping ratio", here.zeta === null ? "none" : here.zeta.toFixed(2)],
       ["Overshoot [%]", stable ? here.overshootPct.toFixed(1) : "–"],
       ["Settling, 2 % [s]", !stable ? "–" : here.settling === null ? "not within the run" : here.settling.toFixed(2)],

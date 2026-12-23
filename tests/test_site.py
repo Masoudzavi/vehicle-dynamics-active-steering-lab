@@ -1,4 +1,5 @@
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -46,6 +47,18 @@ def test_browser_core_matches_python():
     result = subprocess.run([node, "--test", "tests/js/parity.test.js"], cwd=ROOT, capture_output=True, text=True,
                             encoding="utf-8")
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_pages_in_a_real_browser():
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("UNAVAILABLE: node is not installed; this is not a pass")
+    result = subprocess.run([node, "--test", "tests/js/browser.test.js"], cwd=ROOT, capture_output=True, text=True,
+                            encoding="utf-8")
+    assert result.returncode == 0, result.stdout + result.stderr
+    if "UNAVAILABLE" in result.stdout:
+        assert not os.environ.get("CI"), "the hosted runners have a browser; a skip there is a failure"
+        pytest.skip("UNAVAILABLE: no Chrome, Chromium or Edge found; this is not a pass")
 
 
 def test_hero_is_current(tmp_path):

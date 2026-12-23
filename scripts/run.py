@@ -104,6 +104,17 @@ def write_json(path, obj):
     write_text(path, json.dumps(clean(obj), indent=1) + "\n")
 
 
+def source_sha256():
+    """One hash of the code that produces results/, by content: a commit hash could not name its own commit."""
+    files = sorted([*(ROOT / "src" / "vdlab").rglob("*.py"), *(ROOT / "scripts" / n for n in
+                    ("run.py", "p2.py", "validation.py"))], key=lambda p: p.relative_to(ROOT).as_posix())
+    digest = hashlib.sha256()
+    for path in files:
+        digest.update(path.relative_to(ROOT).as_posix().encode() + b"\0")
+        digest.update(path.read_bytes().replace(b"\r\n", b"\n") + b"\0")
+    return digest.hexdigest()
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, default=ROOT / "results")
@@ -129,6 +140,7 @@ def main():
     write_json(out / "environment.json", {
         "python": platform.python_version(), "numpy": np.__version__, "scipy": scipy.__version__,
         "control": control.__version__, "matplotlib": matplotlib.__version__,
+        "source_sha256": source_sha256(),
         "config_sha256": {p.name: hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
                           for p in sorted(params.CONFIG.glob("*.yaml"))}})
     print("gates:", gates.counts(rows))

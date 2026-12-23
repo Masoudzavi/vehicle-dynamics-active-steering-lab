@@ -12,6 +12,7 @@ from pathlib import Path
 
 import matplotlib
 import numpy as np
+from scipy.optimize import brentq
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
@@ -20,7 +21,7 @@ from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from vdlab import control_config, params, properties  # noqa: E402
+from vdlab import closed_loop, control_config, controllers, params, properties, robustness  # noqa: E402
 from vdlab.model import matrices  # noqa: E402
 
 PAGE, INK, INK2, GRID = "#111c2e", "#e9eef6", "#9fb0c6", "#25324a"
@@ -260,10 +261,14 @@ def robustness_figures(g: Gallery, cfg):
              "redesigned at each speed": -sweep["abscissa"][pick["redesigned"]]}
     fig, ax = lines(v, decay, "speed [m/s]", "slowest decay rate [1/s]", marker="o")
     ax.axhline(0, color="#ff8a80", linewidth=1)
-    first = v[np.argmax(decay["one fixed design"] < 0)]
+    # root-solved, not the first point of the sweep grid that happens to be unstable
+    fixed = controllers.suite(controllers.design(cfg, control_config.load()))["state_feedback"]
+    after = int(np.argmax(decay["one fixed design"] < 0))
+    boundary = brentq(lambda x: float(np.linalg.eigvals(
+        closed_loop.assemble(robustness.variant(cfg, v=x), fixed)[0]).real.max()), v[after - 1], v[after])
     g.add("speed_stability", "Robustness", "A fixed design against speed",
-          f"The fixed state-feedback design is unstable in the sweep from {first:g} m/s; redesigned at each speed it "
-          "stays stable.", f"Gains from {cfg.v:g} m/s. A rate below zero means unstable.",
+          f"The fixed state-feedback design is unstable above {boundary:.2f} m/s (root-solved); redesigned at each "
+          "speed it stays stable.", f"Gains from {cfg.v:g} m/s. A rate below zero means unstable.",
           {"v_mps": v, "fixed_per_s": decay["one fixed design"],
            "redesigned_per_s": decay["redesigned at each speed"]}, fig)
 

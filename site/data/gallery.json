@@ -73,7 +73,7 @@
   "key": "speed_stability",
   "group": "Robustness",
   "title": "A fixed design against speed",
-  "finding": "The fixed state-feedback design is unstable in the sweep from 47.5 m/s; redesigned at each speed it stays stable.",
+  "finding": "The fixed state-feedback design is unstable above 45.87 m/s (root-solved); redesigned at each speed it stays stable.",
   "settings": "Gains from 30 m/s. A rate below zero means unstable."
  },
  {
