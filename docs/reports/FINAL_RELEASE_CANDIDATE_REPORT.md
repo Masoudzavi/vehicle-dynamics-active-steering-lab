@@ -156,6 +156,9 @@ Full suite on this revision, Windows, Python 3.12.10, Node 26.15.0, with the ide
 | `test_release.py` | 9 | links, licences, convergence, README numbers |
 | `test_privacy.py` | 5 | history, filenames, objects, working tree |
 
+After that run, one style rule was added (space above two homepage headings). The site, release, output and
+privacy tests (30 of the 131, including the browser sweep) were run again and all passed.
+
 Inside `test_site.py`, the JavaScript suite holds 23 parity tests and the browser sweep six checks: the audit can
 fail; layout, contrast, names, targets and errors; every control at its limits; keyboard; run export; reduced
 motion. Hosted CI last ran at `630020b`: 122 passed, 2 skipped on each of the four jobs.
