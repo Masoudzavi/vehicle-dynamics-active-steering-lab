@@ -86,7 +86,7 @@ Verified so far: Python 3.12 on Windows. The CI workflow also covers Python 3.11
 | --- | --- | --- |
 | Historical replay | `src/vdlab/replay/` | The original scripts as written, defects included ([docs/REPLAY.md](docs/REPLAY.md)) |
 | Corrected model | `src/vdlab/` | Front steering only, forward speed only ([docs/MODEL.md](docs/MODEL.md)) |
-| Practical extension | actuator limits, estimation and robustness studies | What goes beyond the coursework ([docs/CONTROL.md](docs/CONTROL.md)) |
+| Practical extension | actuator limits, estimation and robustness studies | What goes beyond the original study ([docs/CONTROL.md](docs/CONTROL.md)) |
 
 - [Controller benchmark](results/reports/CONTROLLER_BENCHMARK.md)
 - [Robustness and sensitivity](results/reports/ROBUSTNESS_ANALYSIS.md)

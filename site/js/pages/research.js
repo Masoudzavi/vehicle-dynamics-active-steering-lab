@@ -62,7 +62,7 @@ const PLOTS = [
 function replay(record) {
   const { counts, gates } = record;
   return `<h2>Historical replay</h2>
-    <p>The four original MATLAB scripts of the coursework are reimplemented in Python as written, defects included,
+    <p>The four MATLAB scripts of the original study are reimplemented in Python as written, defects included,
       so that later work can be compared with what was first computed. MATLAB was not run. The only comparison is
       with the values the scripts printed.</p>
     <p>Of ${gates.length} printed values, ${counts.match} match at their printed precision and
