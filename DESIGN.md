@@ -55,3 +55,9 @@ Native MathML, so no math library is vendored.
 ## Motion
 
 Only the vehicle moving along its path, started by the reader, and off under reduced motion.
+
+## Access
+
+Text reaches 4.5:1 and control borders 3:1 in both themes. Charts take keyboard focus, read out values with
+the arrow keys and offer the numbers as a table. Boxes that scroll take focus. Nothing is loaded from
+another server; the site runs from any local web server.

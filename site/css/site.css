@@ -21,7 +21,7 @@ nav small { margin-left: 6px; font-size: .72rem; border: 1px solid var(--border)
 header.top button { margin-left: auto; order: 3; }
 .lab, #error { margin-top: 16px; }
 
-button, select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--axis);
+button, select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--control);
   border-radius: 6px; min-height: 44px; padding: 0 14px; cursor: pointer; }
 button.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 650; }
 
@@ -110,6 +110,9 @@ mtd { padding: 0 .4em; }
 .lesson .views .chart svg { max-width: 640px; }
 .lesson .views canvas { height: 240px; }
 .chart svg path.cursor { fill: none; }
+
+.chart details { margin-top: 4px; font-size: .82rem; }
+.chart details .scroll { max-height: 220px; }
 
 /* research gallery */
 .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 16px; }

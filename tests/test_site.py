@@ -101,3 +101,13 @@ def test_gallery_is_current(tmp_path):
                     assert float(x or 0) == pytest.approx(float(y or 0), rel=1e-6, abs=1e-9), name
                 except ValueError:
                     assert x == y, name
+
+
+def test_site_needs_nothing_from_the_internet():
+    remote = re.compile(r"""(?:\b(?:src|href)=["']|url\(["']?|\bfrom ["']|\bfetch\(["'`])(?:https?:)?//""")
+    for path in (ROOT / "site").rglob("*"):
+        if path.suffix in {".html", ".css", ".js", ".svg", ".json"}:
+            assert not remote.search(path.read_text(encoding="utf-8")), path.name
+    assert remote.search('<script src="https://example.org/a.js">')
+    for page in (ROOT / "site").glob("*.html"):
+        assert 'src="js/file.js"' in page.read_text(encoding="utf-8"), page.name

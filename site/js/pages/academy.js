@@ -28,7 +28,7 @@ function index() {
   redraw = () => {};
 }
 
-async function lesson(number, data) {
+async function lesson(number, data, focus) {
   const l = LESSONS[number - 1];
   const f = facts(data);
   const step = (n, text) => (LESSONS[n - 1] ? `<a href="#l${n}">${text}: ${LESSONS[n - 1].title}</a>` : "<span></span>");
@@ -49,6 +49,11 @@ async function lesson(number, data) {
   </article>`;
   const box = { controls: content.querySelector(".lab form"), views: content.querySelector(".lab .views") };
   redraw = l.demo(box, data);
+  if (focus) {
+    const heading = content.querySelector("h1");
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+  }
   const source = await fetch(`examples/${l.example}`);
   const code = content.querySelector("#example");
   if (code) code.textContent = source.ok ? await source.text() : `examples/${l.example} could not be loaded.`;
@@ -56,14 +61,14 @@ async function lesson(number, data) {
 
 try {
   const data = await load("model");
-  const route = () => {
+  const route = (event) => {
     const match = /^#l([1-9]\d*)$/.exec(location.hash);
-    if (match && LESSONS[match[1] - 1]) lesson(Number(match[1]), data).catch(fail);
+    if (match && LESSONS[match[1] - 1]) lesson(Number(match[1]), data, Boolean(event)).catch(fail);
     else if (location.hash !== "#main") index();
     else if (!content.firstChild) index();
   };
-  window.addEventListener("hashchange", () => {
-    route();
+  window.addEventListener("hashchange", (event) => {
+    route(event);
     if (location.hash !== "#main") window.scrollTo(0, 0);
   });
   route();

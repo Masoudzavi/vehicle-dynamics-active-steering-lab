@@ -13,7 +13,7 @@
   <a class="skip" href="#main">Skip to content</a>
   <header class="top"></header>
 
-  <main id="main">
+  <main id="main" tabindex="-1">
     <h1>Which controller holds the turn when something pushes the car?</h1>
     <p class="lede">Every controller is asked for the same constant yaw rate. Part way through, an outside yaw moment pushes on the car. Compare how far each one drifts and what it asks of the steering.</p>
     <p id="error" class="panel status" data-state="bad" hidden></p>
@@ -40,6 +40,7 @@
       </section>
     </div>
   </main>
+  <script src="js/file.js"></script>
   <footer>Linear single-track model with assumed validity limits on slip angle and lateral acceleration, without tire saturation and without validation on a vehicle. Controllers are designed once for the nominal car; changing the car does not retune them.</footer>
   <script type="module" src="js/pages/control.js"></script>
 </body>

@@ -30,6 +30,8 @@ function update() {
   $("steer-out").textContent = `${u.steer.toFixed(1)}°`;
   for (const id of ["cf", "cr", "m"]) $(`${id}-out`).textContent = `× ${u[id].toFixed(2)}`;
 
+  for (const id of ["v", "steer", "cf", "cr", "m"]) $(id).setAttribute("aria-valuetext", $(`${id}-out`).textContent);
+
   const p = { ...data.vehicle, cf: data.vehicle.cf * u.cf, cr: data.vehicle.cr * u.cr, m: data.vehicle.m * u.m };
   const { A, B } = matrices(p, u.v);
   let t = timeGrid(END, H);

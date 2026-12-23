@@ -35,7 +35,7 @@ export function chart(container, options) {
   const px = (v) => LEFT + ((v - xLo) / (end - xLo)) * (W - LEFT - RIGHT);
   const py = (v) => TOP + ((hi - v) / (hi - lo)) * (H - TOP - BOTTOM);
 
-  const svg = node("svg", { viewBox: `0 0 ${W} ${H}`, tabindex: "0", role: "img",
+  const svg = node("svg", { viewBox: `0 0 ${W} ${H}`, tabindex: "0", role: "group",
     "aria-label": `${title} in ${unit} against ${xName === "t" ? "time" : xName}. Use left and right arrows to read values.` });
   for (const v of ticks(lo, hi)) {
     svg.append(node("line", { x1: LEFT, x2: W - RIGHT, y1: py(v), y2: py(v), class: v === 0 ? "zero" : "grid" }));
@@ -81,6 +81,7 @@ export function chart(container, options) {
         : `${Number(s.values[index].toPrecision(4))} ${unit}`}`).join(" · ");
   };
   svg.addEventListener("pointermove", (e) => {
+    readline.removeAttribute("aria-live");
     const box = svg.getBoundingClientRect();
     const x = ((e.clientX - box.left) / box.width) * W;
     const at = xLo + ((x - LEFT) / (W - LEFT - RIGHT)) * (end - xLo);
@@ -92,6 +93,7 @@ export function chart(container, options) {
     const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
     if (!step) return;
     e.preventDefault();
+    readline.setAttribute("aria-live", "polite");
     show(index + step * Math.max(1, Math.round(t.length / 100)));
   });
 
@@ -111,5 +113,37 @@ export function chart(container, options) {
     });
     parts.push(legend);
   }
-  container.replaceChildren(...parts, svg, readline);
+  const open = container.querySelector(":scope > details")?.open ?? false;
+  container.replaceChildren(...parts, svg, readline, values_table(title, unit, t, series, xName, xUnit, open));
+}
+
+// The same numbers as a table, for reading without the drawing. Rows are filled when it is opened.
+function values_table(title, unit, t, series, xName, xUnit, open) {
+  const details = document.createElement("details");
+  const summary = document.createElement("summary");
+  summary.textContent = "Values";
+  summary.setAttribute("aria-label", `Values of ${title}`);
+  const box = document.createElement("div");
+  box.className = "scroll";
+  details.append(summary, box);
+  const fill = () => {
+    if (!details.open || box.firstChild) return;
+    const table = document.createElement("table");
+    const step = Math.max(1, Math.round((t.length - 1) / 20));
+    const rows = [[`${xName} [${xUnit}]`, ...series.map((s) => `${s.name} [${unit}]`)]];
+    for (let k = 0; k < t.length; k += step) {
+      rows.push([Number(t[k].toFixed(2)), ...series.map((s) => (s.values[k] == null ? "none"
+        : Number(s.values[k].toPrecision(4))))]);
+    }
+    table.append(...rows.map((cells, i) => {
+      const row = document.createElement("tr");
+      row.append(...cells.map((text) => Object.assign(document.createElement(i ? "td" : "th"), { textContent: text })));
+      return row;
+    }));
+    box.append(table);
+  };
+  details.addEventListener("toggle", fill);
+  details.open = open;
+  fill();
+  return details;
 }

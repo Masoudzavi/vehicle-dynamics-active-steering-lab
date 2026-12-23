@@ -45,7 +45,10 @@ export function form(container, fields, onChange) {
   }));
   const update = () => {
     const values = read();
-    for (const [id, format] of formats) $(`${id}-out`).textContent = format(values[id]);
+    for (const [id, format] of formats) {
+      $(`${id}-out`).textContent = format(values[id]);
+      $(id).setAttribute("aria-valuetext", format(values[id]));
+    }
     onChange(values);
   };
   container.addEventListener("input", update);

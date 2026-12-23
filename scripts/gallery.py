@@ -29,11 +29,11 @@ DASHES = ["-", "--", ":"]
 NAMES = {"feedforward": "Feedforward", "yaw_damping": "Yaw damping", "state_feedback": "State feedback",
          "yaw_pi": "Yaw-rate PI", "integral_state_feedback": "Integral state feedback",
          "observer_integral": "Observer integral"}
-STYLE = {"svg.hashsalt": "vdlab-gallery", "svg.fonttype": "path", "font.family": "DejaVu Sans", "font.size": 11,
+STYLE = {"svg.hashsalt": "vdlab-gallery", "svg.fonttype": "path", "font.family": "DejaVu Sans", "font.size": 12,
          "figure.facecolor": PAGE, "axes.facecolor": PAGE, "savefig.facecolor": PAGE, "text.color": INK,
          "axes.labelcolor": INK2, "xtick.color": INK2, "ytick.color": INK2, "axes.edgecolor": GRID,
          "axes.grid": True, "grid.color": GRID, "axes.spines.top": False, "axes.spines.right": False,
-         "lines.linewidth": 2.0, "legend.frameon": False, "legend.fontsize": 10}
+         "lines.linewidth": 2.0, "legend.frameon": False, "legend.fontsize": 11}
 SPEEDS = np.arange(5.0, 60.5, 0.5)
 
 
@@ -80,7 +80,7 @@ class Gallery:
 
 
 def lines(x, series: dict, xlabel, ylabel, marker=None):
-    fig, ax = plt.subplots(figsize=(6.0, 3.9))
+    fig, ax = plt.subplots(figsize=(5.0, 3.6))
     for i, (name, values) in enumerate(series.items()):
         ax.plot(x, values, color=SERIES[i], linestyle=DASHES[i], label=name, marker=marker, markersize=5)
     ax.set(xlabel=xlabel, ylabel=ylabel)
@@ -91,14 +91,14 @@ def lines(x, series: dict, xlabel, ylabel, marker=None):
 
 def heat(values, rows, columns, xlabel, ylabel, unit, marks=None):
     """One hue, dark to bright; every cell carries its number or a word."""
-    fig, ax = plt.subplots(figsize=(6.0, 4.6))
+    fig, ax = plt.subplots(figsize=(5.0, 4.6))
     ramp = LinearSegmentedColormap.from_list("blue", ["#17263f", "#2a6fbd"])
     ax.imshow(np.ma.masked_invalid(values), cmap=ramp, aspect="auto", origin="lower")
     for i in range(len(rows)):
         for j in range(len(columns)):
             word = marks[i][j] if marks else ""
             text = word if np.isnan(values[i, j]) else f"{values[i, j]:.0f}{word}"
-            ax.text(j, i, text, ha="center", va="center", fontsize=8, color="#ff8a80" if word == "unst." else INK)
+            ax.text(j, i, text, ha="center", va="center", fontsize=9, color="#ff8a80" if word == "unst." else INK)
     ax.set_xticks(range(len(columns)), [f"{c:g}" for c in columns])
     ax.set_yticks(range(len(rows)), [f"{r:g}" for r in rows])
     ax.set(xlabel=xlabel, ylabel=ylabel)
@@ -113,13 +113,14 @@ def vehicle_figures(g: Gallery, cfg):
 
     fine = np.arange(SPEEDS[0], SPEEDS[-1] + 0.01, 0.05)
     poles = np.array([np.sort_complex(np.linalg.eigvals(matrices(p, v)[0])) for v in fine])
-    fig, ax = plt.subplots(figsize=(6.0, 3.9))
+    fig, ax = plt.subplots(figsize=(5.0, 3.6))
     for i in range(2):
         ax.plot(poles[:, i].real, poles[:, i].imag, color=SERIES[i], linestyle=DASHES[i])
     for v in (10.0, 30.0, 60.0):
         root = poles[int(np.argmin(abs(fine - v))), 1]
         ax.plot(root.real, root.imag, "o", color=INK, markersize=5)
-        ax.annotate(f"{v:g} m/s", (root.real, root.imag), textcoords="offset points", xytext=(6, 4), fontsize=9)
+        ax.annotate(f"{v:g} m/s", (root.real, root.imag), textcoords="offset points",
+                    xytext={10.0: (8, -4), 30.0: (-34, -16), 60.0: (-24, 8)}[v], fontsize=10)
     ax.set(xlabel="real part [1/s]", ylabel="imaginary part [1/s]", xlim=(-30, 0))
     onset = fine[np.argmax(np.abs(poles[:, 1].imag) > 0)]
     g.add("poles", "Vehicle", "Poles against speed",
@@ -189,7 +190,7 @@ def control_figures(g: Gallery, cfg, settings):
               {"t_s": t, **{f"{n}_{column.replace('rad', 'deg')}": np.degrees(runs[n][column]) for n in shown}}, fig)
 
     rows = study("benchmark.json")["tradeoff"]
-    fig, ax = plt.subplots(figsize=(6.0, 3.9))
+    fig, ax = plt.subplots(figsize=(5.0, 3.6))
     for i, name in enumerate(("yaw_pi", "integral_state_feedback", "observer_integral")):
         chosen = [r for r in rows if r["controller"] == name]
         ax.plot([r["peak_steer_deg"] for r in chosen], [r["torque_peak_pct"] for r in chosen], color=SERIES[i],
@@ -209,7 +210,7 @@ def control_figures(g: Gallery, cfg, settings):
     freq = {n: read_csv(data / f"frequency_{n}.csv") for n in shown}
     w = freq["feedforward"]["w_radps"]
     fig, ax = lines(w, {NAMES[n]: freq[n]["r_per_torque"] for n in shown}, "frequency [rad/s]",
-                    "yaw rate per yaw moment [rad/s per N m]")
+                    "gain [(rad/s) per N m]")
     ax.set_xscale("log")
     ax.set_yscale("log")
     g.add("torque_frequency", "Control", "What a yaw moment does at each frequency",
@@ -277,13 +278,13 @@ def robustness_figures(g: Gallery, cfg):
         if status == "valid":
             values[i, j] = peak
         else:
-            marks[i][j] = "unst." if status == "unstable" else "range"
+            marks[i][j] = "unst." if status == "unstable" else "out"
     words = [m for row in marks for m in row]
     fig = heat(values, factors, factors, "front stiffness factor", "rear stiffness factor",
-               "push peak [% of reference]", marks)
+               "push peak [% of reference], out = beyond model range", marks)
     g.add("stiffness_map", "Robustness", "Tire stiffness at high speed",
           f"At 50 m/s, {words.count('unst.') or 'none'} of the {len(words)} stiffness pairs are unstable, but "
-          f"{words.count('range')} leave the range of the linear model, where this result says nothing.", "Observer integral designed at "
+          f"{words.count('out')} leave the range of the linear model, where this result says nothing.", "Observer integral designed at "
           f"{cfg.v:g} m/s, evaluated at 50 m/s.",
           {"cf": maps["cf"][keep], "cr": maps["cr"][keep], "status": maps["status"][keep],
            "push_peak_pct": maps["torque_peak_pct"][keep]}, fig)
@@ -292,7 +293,7 @@ def robustness_figures(g: Gallery, cfg):
     names = list(u["controllers"])
     median = [u["controllers"][n]["torque_peak_pct"]["median"] for n in names]
     high = [u["controllers"][n]["torque_peak_pct"]["p95"] for n in names]
-    fig, ax = plt.subplots(figsize=(6.0, 3.9))
+    fig, ax = plt.subplots(figsize=(5.0, 3.6))
     y = np.arange(len(names))[::-1]
     ax.hlines(y, median, high, color=GRID, linewidth=2)
     ax.plot(median, y, "o", color=SERIES[0], markersize=8, label="median")

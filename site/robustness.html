@@ -13,7 +13,7 @@
   <a class="skip" href="#main">Skip to content</a>
   <header class="top"></header>
 
-  <main id="main">
+  <main id="main" tabindex="-1">
     <h1>How far can the vehicle change before a fixed design fails?</h1>
     <p class="lede">The controller is designed once. The road, the load and the speed are not fixed. Move them and see where the design stops being good, and where it stops being stable.</p>
     <p id="error" class="panel status" data-state="bad" hidden></p>
@@ -42,6 +42,7 @@
       </section>
     </div>
   </main>
+  <script src="js/file.js"></script>
   <footer>Linear single-track model with assumed validity limits on slip angle and lateral acceleration, without tire saturation and without validation on a vehicle. The random study samples assumed parameter ranges; it is not a probability of failure on the road.</footer>
   <script type="module" src="js/pages/robustness.js"></script>
 </body>

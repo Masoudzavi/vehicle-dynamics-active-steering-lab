@@ -13,7 +13,7 @@
   <a class="skip" href="#main">Skip to content</a>
   <header class="top"></header>
 
-  <main id="main">
+  <main id="main" tabindex="-1">
     <h1>What can a steering actuator with limits still do?</h1>
     <p class="lede">A real steering actuator has a largest angle and a largest speed. Tighten them and watch the correction arrive late, or not at all.</p>
     <p id="error" class="panel status" data-state="bad" hidden></p>
@@ -41,6 +41,7 @@
       </section>
     </div>
   </main>
+  <script src="js/file.js"></script>
   <footer>Linear single-track model with assumed validity limits on slip angle and lateral acceleration, without tire saturation and without validation on a vehicle. The actuator model has limits only: no lag, delay or friction.</footer>
   <script type="module" src="js/pages/actuator.js"></script>
 </body>

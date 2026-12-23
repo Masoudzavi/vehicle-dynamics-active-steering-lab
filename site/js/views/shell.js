@@ -3,7 +3,29 @@ const PAGES = [["drive.html", "Drive Lab"], ["control.html", "Control Studio"], 
   ["estimation.html", "Estimation"], ["robustness.html", "Robustness"],
   ["academy.html", "Academy"], ["research.html", "Research"]];
 
+// A box that scrolls must take focus, or a keyboard user cannot see the rest of it.
+function reachScrollers() {
+  let queued = false;
+  const mark = () => {
+    queued = false;
+    for (const box of document.querySelectorAll(".scroll, .wide, .equation, pre")) {
+      if (box.scrollWidth > box.clientWidth + 1 || box.scrollHeight > box.clientHeight + 1) box.tabIndex = 0;
+      else box.removeAttribute("tabindex");
+    }
+  };
+  const queue = () => {
+    if (queued) return;
+    queued = true;
+    setTimeout(mark, 50);
+  };
+  new MutationObserver(queue).observe(document.getElementById("main"), { childList: true, subtree: true });
+  window.addEventListener("resize", queue);
+  document.addEventListener("toggle", queue, true);
+  queue();
+}
+
 export function shell(onTheme = () => {}) {
+  reachScrollers();
   const current = location.pathname.split("/").pop();
   const header = document.querySelector("header.top");
   const brand = Object.assign(document.createElement("span"), { className: "brand",
