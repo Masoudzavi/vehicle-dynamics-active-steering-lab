@@ -3,6 +3,7 @@ import { pose, simulate, timeGrid } from "../core/sim.js";
 import { chart } from "../views/plot.js";
 import { road } from "../views/road.js";
 import { shell } from "../views/shell.js";
+import { magnification, tireState, vehicle } from "../views/vehicle.js";
 
 const $ = (id) => document.getElementById(id);
 const DEG = Math.PI / 180;
@@ -101,11 +102,22 @@ function update() {
     return tr;
   }));
 
-  scene = { path: pose(u.v, vy, r, H), delta };
+  let peakAngle = 0;
+  let forceScale = 1;
+  for (let k = 0; k < t.length; k += 1) {
+    const s = tireState(p, u.v, vy[k], r[k], delta[k]);
+    peakAngle = Math.max(peakAngle, Math.abs(delta[k]), Math.abs(s.directionFront), Math.abs(s.directionRear),
+      Math.abs(s.sideslip));
+    forceScale = Math.max(forceScale, Math.abs(s.forceFront), Math.abs(s.forceRear));
+  }
+  scene = { path: pose(u.v, vy, r, H), delta, vy, r, p, v: u.v, scale: magnification(peakAngle), forceScale };
   draw(t.length - 1);
 }
 
-const draw = (k) => road($("road"), scene.path, k, scene.delta[k]);
+function draw(k) {
+  road($("road"), scene.path, k, scene.delta[k]);
+  vehicle($("forces"), { ...scene, vy: scene.vy[k], r: scene.r[k], delta: scene.delta[k] });
+}
 
 function play() {
   cancelAnimationFrame(frame);

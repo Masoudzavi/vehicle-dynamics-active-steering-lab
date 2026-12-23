@@ -15,7 +15,7 @@ header.top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px;
 nav ul { display: flex; flex-wrap: wrap; gap: 4px; list-style: none; margin: 0; padding: 0; }
 nav li > * { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 6px; }
 nav a { text-decoration: none; color: var(--ink); }
-nav a[aria-current="page"] { background: var(--chip); font-weight: 600; }
+nav a[aria-current] { background: var(--chip); font-weight: 600; }
 nav span { color: var(--ink-2); }
 nav small { margin-left: 6px; font-size: .72rem; border: 1px solid var(--border); border-radius: 4px; padding: 0 5px; }
 header.top button { margin-left: auto; order: 3; }
@@ -122,3 +122,28 @@ mtd { padding: 0 .4em; }
 .gallery .note { color: var(--ink-2); font-size: .9rem; }
 .gallery .data { display: inline-flex; align-items: center; min-height: 44px; }
 .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* vehicle drawing */
+.car svg { display: block; width: 100%; max-width: 560px; height: auto; margin: 0 auto; }
+.car text { fill: var(--ink); font: 14px var(--font-num); }
+.car .body { fill: none; stroke: var(--control); stroke-width: 1.5; }
+.car .heading { stroke: var(--axis); stroke-dasharray: 9 5; }
+.car .pointing { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 2 4; }
+.car .wheel { fill: var(--ink); }
+.car .velocity { stroke: var(--s1); fill: var(--s1); stroke-width: 2.5; }
+.car .force { stroke: var(--s2); fill: var(--s2); stroke-width: 4; }
+.car .cg { fill: var(--s3); stroke: var(--surface); stroke-width: 2; }
+.car .measure { fill: none; stroke: var(--ink-2); }
+.note { color: var(--ink-2); font-size: .9rem; }
+
+/* overview and studio navigation */
+.hero { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+@media (max-width: 900px) { .hero { grid-template-columns: minmax(0, 1fr); } }
+.go { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 20px; }
+.go a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 6px;
+  border: 1px solid var(--control); text-decoration: none; color: var(--ink); }
+.go a.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 650; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 16px; }
+.cards h3 { margin-top: 0; }
+.cards a { display: inline-flex; align-items: center; min-height: 44px; }
+nav.studio { width: 100%; border-top: 1px solid var(--border); order: 4; }

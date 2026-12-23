@@ -73,6 +73,10 @@ def test_every_navigation_target_and_script_exists():
             assert (module.parent / source).is_file(), f"{module.name}: {source}"
 
 
+def test_overview_is_the_front_page():
+    assert "pages/overview.js" in (ROOT / "site" / "index.html").read_text(encoding="utf-8")
+
+
 def test_lesson_examples_run():
     examples = sorted((ROOT / "site" / "examples").glob("*.py"))
     assert len(examples) == 12

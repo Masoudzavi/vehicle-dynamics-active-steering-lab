@@ -1,3 +1,4 @@
+import { tireState } from "../../site/js/views/vehicle.js";
 // The browser core against the Python reference. Tolerances were set before the first comparison:
 // signals 1e-9 of their own peak (plus 1e-12), metrics 1e-6 relative.
 import assert from "node:assert/strict";
@@ -8,7 +9,7 @@ import { abscissa, redesign, runLinear, runSampled, suite } from "../../site/js/
 import { discretise, estimate, kalmanGain, luenbergerGain, record } from "../../site/js/core/estimate.js";
 import { zoh } from "../../site/js/core/linalg.js";
 import { metrics } from "../../site/js/core/metrics.js";
-import { envelope, matrices } from "../../site/js/core/model.js";
+import { envelope, matrices, steadyGains } from "../../site/js/core/model.js";
 import { pose, simulate, timeGrid } from "../../site/js/core/sim.js";
 
 import { facts, reachability, singularSpeed, yawResponse, zeros } from "../../site/js/lessons/facts.js";
@@ -168,6 +169,14 @@ test("an observer told the moment behaves like full state feedback", () => {
   const known = facts(data);
   near(known.knownPeakPct, known.isfPeakPct, 1e-6, "peak");
   assert.ok(known.peakSensitivity <= 1);
+});
+
+test("drawn tire forces balance in a steady turn", () => {
+  const [vyGain, rGain] = steadyGains(matrices(data.vehicle, data.nominal.v));
+  const [delta, v] = [0.01, data.nominal.v];
+  const s = tireState(data.vehicle, v, vyGain * delta, rGain * delta, delta);
+  near(s.forceFront + s.forceRear, data.vehicle.m * v * rGain * delta, 1e-6, "lateral force");
+  near(data.vehicle.lf * s.forceFront, data.vehicle.lr * s.forceRear, 1e-6, "yaw moment");
 });
 
 test("equations become MathML and unknown commands are refused", () => {

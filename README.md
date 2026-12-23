@@ -41,7 +41,7 @@ On Linux or macOS use `.venv/bin/python`. Verified so far: Python 3.12 on Window
 python -m http.server 8000 --directory site
 ```
 
-Then open `http://localhost:8000/drive.html`; the other laboratories are linked from its header. The
+Then open `http://localhost:8000`; the laboratories, Academy and Research pages are linked from its header. The
 precomputed studies the pages show are copied from `results/` by `python scripts/export_site.py`. Its JavaScript core is checked against the Python model with
 `node --test tests/js/`. Design decisions are in [DESIGN.md](DESIGN.md).
 

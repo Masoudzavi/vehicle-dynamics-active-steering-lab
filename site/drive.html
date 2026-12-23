@@ -14,7 +14,7 @@
   <header class="top"></header>
 
   <main id="main" tabindex="-1">
-    <h1>What happens between a steering command and the motion of a vehicle?</h1>
+    <h1>How do speed and tires shape the answer to the steering?</h1>
     <p class="lede">The front wheels turn, the tires slip and push sideways, and the car begins to rotate and drift.
       Change the vehicle or the speed and watch that chain.</p>
     <p id="error" class="panel status" data-state="bad" hidden></p>
@@ -48,6 +48,10 @@
           <div><dt>Largest slip angle [°]</dt><dd id="slip-peak">–</dd></div>
           <div><dt>Damping ratio</dt><dd id="zeta">–</dd></div>
         </dl>
+        <section class="panel" aria-labelledby="forces-title">
+          <h2 id="forces-title">Forces on the car</h2>
+          <div id="forces"></div>
+        </section>
         <section class="panel" aria-labelledby="path-title">
           <h2 id="path-title">Path over the ground</h2>
           <canvas id="road" role="img" aria-label="Path of the vehicle, top view"></canvas>

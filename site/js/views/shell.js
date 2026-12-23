@@ -1,7 +1,25 @@
 // Header, navigation, theme toggle and data loading shared by every lab.
-const PAGES = [["drive.html", "Drive Lab"], ["control.html", "Control Studio"], ["actuator.html", "Actuator"],
-  ["estimation.html", "Estimation"], ["robustness.html", "Robustness"],
+const PAGES = [["index.html", "Overview"], ["drive.html", "Drive Lab"], ["control.html", "Control Studio"],
   ["academy.html", "Academy"], ["research.html", "Research"]];
+// further studies that belong to the Control Studio
+const STUDIO = [["actuator.html", "Actuator limits"], ["estimation.html", "Estimation"],
+  ["robustness.html", "Robustness"]];
+
+function navigation(label, pages, current, parent) {
+  const nav = document.createElement("nav");
+  nav.setAttribute("aria-label", label);
+  const list = document.createElement("ul");
+  for (const [href, name] of pages) {
+    const item = document.createElement("li");
+    const link = Object.assign(document.createElement("a"), { href, textContent: name });
+    if (href === current) link.setAttribute("aria-current", "page");
+    else if (href === parent) link.setAttribute("aria-current", "true");
+    item.append(link);
+    list.append(item);
+  }
+  nav.append(list);
+  return nav;
+}
 
 // A box that scrolls must take focus, or a keyboard user cannot see the rest of it.
 function reachScrollers() {
@@ -26,26 +44,19 @@ function reachScrollers() {
 
 export function shell(onTheme = () => {}) {
   reachScrollers();
-  const current = location.pathname.split("/").pop();
+  const current = location.pathname.split("/").pop() || "index.html";
   const header = document.querySelector("header.top");
   const brand = Object.assign(document.createElement("span"), { className: "brand",
     textContent: "Vehicle Dynamics & Active Steering Lab" });
   const button = Object.assign(document.createElement("button"), { type: "button", id: "theme", textContent: "Theme" });
-  const nav = document.createElement("nav");
-  nav.setAttribute("aria-label", "Laboratories");
-  const list = document.createElement("ul");
-  for (const [href, name] of PAGES) {
-    const item = document.createElement("li");
-    const link = document.createElement(href ? "a" : "span");
-    link.textContent = name;
-    if (href) link.href = href;
-    else link.append(Object.assign(document.createElement("small"), { textContent: "planned" }));
-    if (href === current) link.setAttribute("aria-current", "page");
-    item.append(link);
-    list.append(item);
+  const inStudio = STUDIO.some(([href]) => href === current);
+  const navs = [navigation("Main", PAGES, current, inStudio ? PAGES[2][0] : null)];
+  if (inStudio || current === PAGES[2][0]) {
+    const studio = navigation("Control Studio", [[PAGES[2][0], "Controllers"], ...STUDIO], current);
+    studio.className = "studio";
+    navs.push(studio);
   }
-  nav.append(list);
-  header.replaceChildren(brand, button, nav);
+  header.replaceChildren(brand, button, ...navs);
   button.addEventListener("click", () => {
     const root = document.documentElement;
     const dark = root.dataset.theme ? root.dataset.theme === "dark"
@@ -53,8 +64,10 @@ export function shell(onTheme = () => {}) {
     root.dataset.theme = dark ? "light" : "dark";
     onTheme();
   });
-  const current_link = nav.querySelector("[aria-current]");
-  if (current_link) nav.scrollLeft = current_link.offsetLeft - nav.offsetLeft - 16;
+  for (const nav of navs) {
+    const link = nav.querySelector("[aria-current]");
+    if (link) nav.scrollLeft = link.offsetLeft - nav.offsetLeft - 16;
+  }
 }
 
 export async function load(name) {

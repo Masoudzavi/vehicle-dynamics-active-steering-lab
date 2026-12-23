@@ -17,6 +17,8 @@ try {
       <figcaption><p><strong>${e.finding}</strong></p><p class="note">${e.settings}</p>
         <a class="data" href="gallery/data/${e.key}.csv" download>Download the data (CSV)<span class="hidden">
           for ${e.title}</span></a></figcaption></figure>`).join("")}</div>`).join("")}`;
+  // the figures are drawn after loading, so a link to one of them has to be followed here
+  if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 } catch (error) {
   fail(error);
 }
