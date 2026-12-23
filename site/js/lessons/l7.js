@@ -60,7 +60,7 @@ export default {
     polynomial together. Damping and natural frequency therefore travel along a single line in that plane: you
     can pick a point on the line, not an arbitrary pair. Placing both freely needs lateral velocity too, measured
     or estimated.</p>`,
-  source: "Vehicle dynamics report, §6.1–6.5",
+  source: "Original vehicle dynamics study, §6.1–6.5",
   mistakes: ["Comparing open and closed loop with the same command and reading the smaller response as better "
       + "damping.",
   "Raising k without looking at the steering it demands or at the actuator that must deliver it.",

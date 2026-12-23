@@ -5,6 +5,7 @@ Python is the reference implementation. Everything here comes from configs/ and 
 import argparse
 import csv
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -42,7 +43,8 @@ def site_data(cfg, settings, design, est):
     vehicle = {k: getattr(cfg.vehicle, k) for k in ("m", "J", "cf", "cr", "lf", "lr")}
     keys = ("reference", "torque", "torque_time", "horizon", "dt", "settling_band", "limits_nominal",
             "limits_stress", "noise_std", "noise_sample_time")
-    return {"vehicle": vehicle, "nominal": {"v": cfg.v, "mu": cfg.mu}, "envelope": cfg.envelope,
+    version = re.search(r'^version = "(.+)"', (ROOT / "pyproject.toml").read_text(encoding="utf-8"), re.M)[1]
+    return {"version": version, "vehicle": vehicle, "nominal": {"v": cfg.v, "mu": cfg.mu}, "envelope": cfg.envelope,
             "experiment": {k: settings[k] for k in keys},
             "design": {k: design[k] for k in ("K", "K2", "Kr", "L", "kp", "ki", "dc_yaw", "k_yaw", "A", "B")},
             "estimator_gains": estimation.gains(cfg, est, settings["observer_poles"]),
@@ -248,7 +250,7 @@ def fixtures(cfg, settings, design, est):
     for kp, speed_up in ((0.3, 0.6), (1.0, 1.0), (2.0, 3.0)):
         d = controllers.design(cfg, {**settings, "pi_kp": kp,
                                      "pole_factors": [f * speed_up for f in settings["pole_factors"]]})
-        out["design"].append({"kp": kp, "speed_up": speed_up, "ki": d["ki"], "K": d["K"]})
+        out["design"].append({"kp": kp, "speed_up": speed_up, "ki": d["ki"], "K": d["K"], "K2": d["K2"], "Kr": d["Kr"]})
     out["abscissa"] = []
     for case in ({}, {"v": 55.0, "cr": 0.4}, {"v": 50.0, "cf": 1.3}):
         changed = robustness.variant(cfg, **case)

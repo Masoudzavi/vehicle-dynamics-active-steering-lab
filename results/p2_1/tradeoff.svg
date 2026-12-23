@@ -218,7 +218,7 @@ L 494.28 40.624191
      </g>
     </g>
     <g id="text_13">
-     <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="17.7075" y="136.06168" transform="rotate(-90 17.7075 136.06168)">torque peak [% of reference]</text>
+     <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="17.7075" y="136.06168" transform="rotate(-90 17.7075 136.06168)">peak yaw-rate error [% of reference]</text>
     </g>
    </g>
    <g id="line2d_23">
@@ -254,6 +254,25 @@ z
     </g>
    </g>
    <g id="line2d_24">
+    <defs>
+     <path id="mb88faf39a5" d="M 0 3 
+C 0.795609 3 1.55874 2.683901 2.12132 2.12132 
+C 2.683901 1.55874 3 0.795609 3 0 
+C 3 -0.795609 2.683901 -1.55874 2.12132 -2.12132 
+C 1.55874 -2.683901 0.795609 -3 0 -3 
+C -0.795609 -3 -1.55874 -2.683901 -2.12132 -2.12132 
+C -2.683901 -1.55874 -3 -0.795609 -3 0 
+C -3 0.795609 -2.683901 1.55874 -2.12132 2.12132 
+C -1.55874 2.683901 -0.795609 3 0 3 
+z
+" style="stroke: #257de0"/>
+    </defs>
+    <g clip-path="url(#p39a62c6b93)">
+     <use xlink:href="#mb88faf39a5" x="335.969349" y="231.885306" style="fill: #ffffff; stroke: #257de0"/>
+     <use xlink:href="#mb88faf39a5" x="473.73646" y="238.00369" style="fill: #ffffff; stroke: #257de0"/>
+    </g>
+   </g>
+   <g id="line2d_25">
     <path d="M 62.86565 150.81562 
 L 63.052968 189.398505 
 L 63.072703 208.078503 
@@ -261,26 +280,27 @@ L 63.075017 221.967276
 L 71.008784 230.002999 
 L 101.812407 232.656876 
 L 166.76068 225.372329 
-" clip-path="url(#p39a62c6b93)" style="fill: none; stroke-dasharray: 5.92,2.56; stroke-dashoffset: 0; stroke: #f47230; stroke-width: 1.6"/>
+" clip-path="url(#p39a62c6b93)" style="fill: none; stroke-dasharray: 10.24,2.56,1.6,2.56; stroke-dashoffset: 0; stroke: #00b894; stroke-width: 1.6"/>
     <defs>
-     <path id="me37187f950" d="M -2.5 2.5 
+     <path id="m421275a0ff" d="M -2.5 2.5 
 L 2.5 2.5 
 L 2.5 -2.5 
 L -2.5 -2.5 
 z
-" style="stroke: #f47230; stroke-linejoin: miter"/>
+" style="stroke: #00b894; stroke-linejoin: miter"/>
     </defs>
     <g clip-path="url(#p39a62c6b93)">
-     <use xlink:href="#me37187f950" x="62.86565" y="150.81562" style="fill: #f47230; stroke: #f47230; stroke-linejoin: miter"/>
-     <use xlink:href="#me37187f950" x="63.052968" y="189.398505" style="fill: #f47230; stroke: #f47230; stroke-linejoin: miter"/>
-     <use xlink:href="#me37187f950" x="63.072703" y="208.078503" style="fill: #f47230; stroke: #f47230; stroke-linejoin: miter"/>
-     <use xlink:href="#me37187f950" x="63.075017" y="221.967276" style="fill: #f47230; stroke: #f47230; stroke-linejoin: miter"/>
-     <use xlink:href="#me37187f950" x="71.008784" y="230.002999" style="fill: #f47230; stroke: #f47230; stroke-linejoin: miter"/>
-     <use xlink:href="#me37187f950" x="101.812407" y="232.656876" style="fill: #f47230; stroke: #f47230; stroke-linejoin: miter"/>
-     <use xlink:href="#me37187f950" x="166.76068" y="225.372329" style="fill: #f47230; stroke: #f47230; stroke-linejoin: miter"/>
+     <use xlink:href="#m421275a0ff" x="62.86565" y="150.81562" style="fill: #00b894; stroke: #00b894; stroke-linejoin: miter"/>
+     <use xlink:href="#m421275a0ff" x="63.052968" y="189.398505" style="fill: #00b894; stroke: #00b894; stroke-linejoin: miter"/>
+     <use xlink:href="#m421275a0ff" x="63.072703" y="208.078503" style="fill: #00b894; stroke: #00b894; stroke-linejoin: miter"/>
+     <use xlink:href="#m421275a0ff" x="63.075017" y="221.967276" style="fill: #00b894; stroke: #00b894; stroke-linejoin: miter"/>
+     <use xlink:href="#m421275a0ff" x="71.008784" y="230.002999" style="fill: #00b894; stroke: #00b894; stroke-linejoin: miter"/>
+     <use xlink:href="#m421275a0ff" x="101.812407" y="232.656876" style="fill: #00b894; stroke: #00b894; stroke-linejoin: miter"/>
+     <use xlink:href="#m421275a0ff" x="166.76068" y="225.372329" style="fill: #00b894; stroke: #00b894; stroke-linejoin: miter"/>
     </g>
    </g>
-   <g id="line2d_25">
+   <g id="line2d_26"/>
+   <g id="line2d_27">
     <path d="M 62.86565 219.06883 
 L 63.052968 219.798898 
 L 63.072703 220.744052 
@@ -288,24 +308,25 @@ L 63.075017 224.701178
 L 71.008784 234.175394 
 L 101.812407 176.392053 
 L 166.76068 34.11967 
-" clip-path="url(#p39a62c6b93)" style="fill: none; stroke-dasharray: 10.24,2.56,1.6,2.56; stroke-dashoffset: 0; stroke: #00b894; stroke-width: 1.6"/>
+" clip-path="url(#p39a62c6b93)" style="fill: none; stroke-dasharray: 5.92,2.56; stroke-dashoffset: 0; stroke: #ee7fac; stroke-width: 1.6"/>
     <defs>
-     <path id="m1ae403e762" d="M 0 -2.5 
+     <path id="m8179fcc18a" d="M 0 -2.5 
 L -2.5 2.5 
 L 2.5 2.5 
 z
-" style="stroke: #00b894; stroke-linejoin: miter"/>
+" style="stroke: #ee7fac; stroke-linejoin: miter"/>
     </defs>
     <g clip-path="url(#p39a62c6b93)">
-     <use xlink:href="#m1ae403e762" x="62.86565" y="219.06883" style="fill: #00b894; stroke: #00b894; stroke-linejoin: miter"/>
-     <use xlink:href="#m1ae403e762" x="63.052968" y="219.798898" style="fill: #00b894; stroke: #00b894; stroke-linejoin: miter"/>
-     <use xlink:href="#m1ae403e762" x="63.072703" y="220.744052" style="fill: #00b894; stroke: #00b894; stroke-linejoin: miter"/>
-     <use xlink:href="#m1ae403e762" x="63.075017" y="224.701178" style="fill: #00b894; stroke: #00b894; stroke-linejoin: miter"/>
-     <use xlink:href="#m1ae403e762" x="71.008784" y="234.175394" style="fill: #00b894; stroke: #00b894; stroke-linejoin: miter"/>
-     <use xlink:href="#m1ae403e762" x="101.812407" y="176.392053" style="fill: #00b894; stroke: #00b894; stroke-linejoin: miter"/>
-     <use xlink:href="#m1ae403e762" x="166.76068" y="34.11967" style="fill: #00b894; stroke: #00b894; stroke-linejoin: miter"/>
+     <use xlink:href="#m8179fcc18a" x="62.86565" y="219.06883" style="fill: #ee7fac; stroke: #ee7fac; stroke-linejoin: miter"/>
+     <use xlink:href="#m8179fcc18a" x="63.052968" y="219.798898" style="fill: #ee7fac; stroke: #ee7fac; stroke-linejoin: miter"/>
+     <use xlink:href="#m8179fcc18a" x="63.072703" y="220.744052" style="fill: #ee7fac; stroke: #ee7fac; stroke-linejoin: miter"/>
+     <use xlink:href="#m8179fcc18a" x="63.075017" y="224.701178" style="fill: #ee7fac; stroke: #ee7fac; stroke-linejoin: miter"/>
+     <use xlink:href="#m8179fcc18a" x="71.008784" y="234.175394" style="fill: #ee7fac; stroke: #ee7fac; stroke-linejoin: miter"/>
+     <use xlink:href="#m8179fcc18a" x="101.812407" y="176.392053" style="fill: #ee7fac; stroke: #ee7fac; stroke-linejoin: miter"/>
+     <use xlink:href="#m8179fcc18a" x="166.76068" y="34.11967" style="fill: #ee7fac; stroke: #ee7fac; stroke-linejoin: miter"/>
     </g>
    </g>
+   <g id="line2d_28"/>
    <g id="patch_3">
     <path d="M 42.322109 248.197891 
 L 42.322109 23.925469 
@@ -317,7 +338,7 @@ L 494.28 248.197891
 " style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="text_14">
-    <text style="font-size: 10.8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="268.301055" y="17.925469" transform="rotate(-0 268.301055 17.925469)">Disturbance rejection against steering used, design parameter swept</text>
+    <text style="font-size: 10.8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="268.301055" y="17.925469" transform="rotate(-0 268.301055 17.925469)">Disturbance error against steering used (hollow: outside the model range)</text>
    </g>
    <g id="legend_1">
     <g id="patch_5">
@@ -333,7 +354,7 @@ Q 377.125313 71.627578 378.925313 71.627578
 z
 " style="fill: #ffffff; opacity: 0.8; stroke: #cccccc; stroke-linejoin: miter"/>
     </g>
-    <g id="line2d_26">
+    <g id="line2d_29">
      <path d="M 380.725313 35.714062 
 L 389.725313 35.714062 
 L 398.725313 35.714062 
@@ -345,25 +366,25 @@ L 398.725313 35.714062
     <g id="text_15">
      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start" x="405.925313" y="38.864062" transform="rotate(-0 405.925313 38.864062)">Yaw PI</text>
     </g>
-    <g id="line2d_27">
+    <g id="line2d_30">
      <path d="M 380.725313 49.214766 
 L 389.725313 49.214766 
 L 398.725313 49.214766 
-" style="fill: none; stroke-dasharray: 5.92,2.56; stroke-dashoffset: 0; stroke: #f47230; stroke-width: 1.6"/>
+" style="fill: none; stroke-dasharray: 10.24,2.56,1.6,2.56; stroke-dashoffset: 0; stroke: #00b894; stroke-width: 1.6"/>
      <g>
-      <use xlink:href="#me37187f950" x="389.725313" y="49.214766" style="fill: #f47230; stroke: #f47230; stroke-linejoin: miter"/>
+      <use xlink:href="#m421275a0ff" x="389.725313" y="49.214766" style="fill: #00b894; stroke: #00b894; stroke-linejoin: miter"/>
      </g>
     </g>
     <g id="text_16">
      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start" x="405.925313" y="52.364766" transform="rotate(-0 405.925313 52.364766)">Integral SF (ideal)</text>
     </g>
-    <g id="line2d_28">
+    <g id="line2d_31">
      <path d="M 380.725313 62.715469 
 L 389.725313 62.715469 
 L 398.725313 62.715469 
-" style="fill: none; stroke-dasharray: 10.24,2.56,1.6,2.56; stroke-dashoffset: 0; stroke: #00b894; stroke-width: 1.6"/>
+" style="fill: none; stroke-dasharray: 5.92,2.56; stroke-dashoffset: 0; stroke: #ee7fac; stroke-width: 1.6"/>
      <g>
-      <use xlink:href="#m1ae403e762" x="389.725313" y="62.715469" style="fill: #00b894; stroke: #00b894; stroke-linejoin: miter"/>
+      <use xlink:href="#m8179fcc18a" x="389.725313" y="62.715469" style="fill: #ee7fac; stroke: #ee7fac; stroke-linejoin: miter"/>
      </g>
     </g>
     <g id="text_17">

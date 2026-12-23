@@ -2168,7 +2168,7 @@ L 3.5 0
      </g>
     </g>
     <g id="text_80">
-     <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="377.910218" y="167.92168" transform="rotate(-90 377.910218 167.92168)">torque peak [%], clipped at 40</text>
+     <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="377.910218" y="167.92168" transform="rotate(-90 377.910218 167.92168)">peak yaw-rate error [%], clipped at 40</text>
     </g>
    </g>
    <g id="LineCollection_1"/>
@@ -2288,7 +2288,7 @@ iVBORw0KGgoAAAANSUhEUgAAABEAAAFXCAYAAABEG6U/AAABwElEQVR4nO2bMW4AMAgDXeT/f7dDJdy9
      </g>
     </g>
     <g id="text_90">
-     <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="769.050218" y="167.92168" transform="rotate(-90 769.050218 167.92168)">torque peak [%], clipped at 40</text>
+     <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="769.050218" y="167.92168" transform="rotate(-90 769.050218 167.92168)">peak yaw-rate error [%], clipped at 40</text>
     </g>
    </g>
    <g id="LineCollection_2"/>

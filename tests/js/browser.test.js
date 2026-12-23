@@ -105,6 +105,8 @@ async function open(executable) {
   // SHOTS=<folder> keeps a full-page picture of every view, for looking at by eye
   const shot = async (name) => {
     mkdirSync(process.env.SHOTS, { recursive: true });
+    // lazy figures are not painted outside the window, so a picture of the whole page has to load them first
+    await run(`Promise.all([...document.images].map((i) => { i.loading = "eager"; return i.decode().catch(() => {}); }))`);
     const { data } = await send("Page.captureScreenshot", { captureBeyondViewport: true });
     writeFileSync(join(process.env.SHOTS, `${name}.png`), Buffer.from(data, "base64"));
   };
@@ -199,6 +201,27 @@ test("pages in a real browser", { skip, timeout: 900000 }, async (t) => {
       const before = await browser.run(`document.getElementById("v").focus(); document.getElementById("v-out").textContent`);
       await press("ArrowRight", 39);
       assert.notEqual(await browser.run(`document.getElementById("v-out").textContent`), before);
+    });
+
+    await t.test("each lab exports the run on screen", async () => {
+      for (const page of ["drive.html", "control.html", "actuator.html", "estimation.html", "robustness.html"]) {
+        browser.problems.length = 0;
+        await browser.view(page, SIZES[2], "dark");
+        const files = await browser.run(`(async () => { const blobs = []; const names = [];
+          const real = URL.createObjectURL; URL.createObjectURL = (b) => { blobs.push(b); return real(b); };
+          HTMLAnchorElement.prototype.click = function () { names.push(this.download); };
+          document.getElementById("export-json").click(); document.getElementById("export-csv").click();
+          return { names, texts: await Promise.all(blobs.map((b) => b.text())) }; })()`);
+        assert.equal(files.names.length, 2, page);
+        const run = JSON.parse(files.texts[0]);
+        for (const key of ["version", "lab", "settings", "model", "law", "validity", "metrics", "signals"]) {
+          assert.ok(run[key] !== undefined, `${page}: ${key} missing`);
+        }
+        const samples = run.signals.t_s.length;
+        assert.ok(samples > 10 && Object.values(run.signals).every((v) => v.length === samples), page);
+        assert.equal(files.texts[1].split("\n").filter((l) => l && !l.startsWith("#")).length, samples + 1, page);
+        assert.deepEqual(browser.problems, [], page);
+      }
     });
 
     await t.test("reduced motion draws the end of the run without animating", async () => {

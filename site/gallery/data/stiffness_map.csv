@@ -1,4 +1,4 @@
-cf,cr,status,push_peak_pct
+cf,cr,status,peak_yaw_rate_error_pct
 0.3,0.3,valid,23.5422
 0.3,0.4,valid,23.064005
 0.3,0.5,valid,22.696235

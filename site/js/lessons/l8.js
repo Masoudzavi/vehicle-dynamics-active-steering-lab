@@ -2,7 +2,7 @@ import { runSampled, suite } from "../core/control.js";
 import { metrics } from "../core/metrics.js";
 import { chart } from "../views/plot.js";
 import { DEG, form, NAMES, readouts } from "../views/ui.js";
-import { outputs } from "./parts.js";
+import { outputs, outsideRange } from "./parts.js";
 import { tex } from "./tex.js";
 
 export default {
@@ -45,7 +45,8 @@ export default {
       chart(steer, { title: "Steering angle", unit: "°", t: run.t, limit: u.angle, limitName: "actuator limit",
         series: [{ name: "applied", values: run.delta.map((x) => x / DEG) }] });
       readouts(values, [
-        ["Push peak [%]", m.torque_peak_pct.toFixed(1)],
+        ["Peak yaw-rate error [%]", m.torque_peak_pct.toFixed(1)],
+        ["Model range", outsideRange(data, data.vehicle, run) ? "outside" : "within"],
         ["Error at the end [%]", m.final_error_pct.toFixed(1)],
         ["Largest steering [°]", m.peak_steer_deg.toFixed(2)],
       ]);
@@ -55,12 +56,12 @@ export default {
   notice: (f) => `<p>PI holds the push to ${f.piPeakPct.toFixed(1)} % of the reference and integral state feedback
     to ${f.isfPeakPct.toFixed(1)} %. PI pays for it with a large steering kick at the start,
     ${f.piSteerDeg.toFixed(2)}° against ${f.isfSteerDeg.toFixed(2)}°, because its proportional term sees the
-    whole reference step at once. State feedback without an integrator never returns.</p>`,
+    whole reference step at once. State feedback without an integrator keeps a constant error.</p>`,
   insight: () => `<p>An integrator rejects a constant moment because it contains a model of a constant: this
     is the internal model principle. It does not follow that it rejects a gust that oscillates or a moment that
     ramps. For those, the controller needs a model of that signal, or enough bandwidth to make the error small
     rather than zero.</p>`,
-  source: "Active steering report, §1.2–1.9",
+  source: "Original active steering study, §1.2–1.9",
   mistakes: ["Calling a feedback design disturbance-rejecting because it is stable. Without integral action the "
       + "offset stays.",
   "Comparing controllers by disturbance peak alone and ignoring the steering they demand.",

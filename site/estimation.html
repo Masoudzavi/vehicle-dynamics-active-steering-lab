@@ -4,7 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Estimation Lab · Vehicle Dynamics &amp; Active Steering Lab</title>
-  <meta name="description" content="Estimate lateral velocity from a noisy yaw-rate sensor.">
+  <meta name="description" content="Luenberger observer and Kalman filter estimating lateral velocity from a noisy yaw-rate sensor.">
+  <link rel="canonical" href="https://masoudzavi.github.io/vehicle-dynamics-active-steering-lab/estimation.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vehicle Dynamics &amp; Active Steering Lab">
+  <meta property="og:title" content="Estimation Lab · Vehicle Dynamics &amp; Active Steering Lab">
+  <meta property="og:description" content="Luenberger observer and Kalman filter estimating lateral velocity from a noisy yaw-rate sensor.">
+  <meta property="og:url" content="https://masoudzavi.github.io/vehicle-dynamics-active-steering-lab/estimation.html">
+  <meta property="og:image" content="https://masoudzavi.github.io/vehicle-dynamics-active-steering-lab/assets/social.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/site.css">
@@ -46,7 +56,7 @@
           the mean error, the part that averaging does not remove.</p>
       </section>
       <section class="panel"><h2>When the model is wrong</h2>
-        <p>Neither estimator knows about an outside yaw moment or about reduced tire grip. Change either and compare: the better choice on paper is not the better choice everywhere.</p>
+        <p>Neither estimator knows about an outside yaw moment or about reduced tire stiffness. Change either and compare: the better choice on paper is not the better choice everywhere.</p>
       </section>
     </div>
   </main>

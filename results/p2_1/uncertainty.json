@@ -22,7 +22,45 @@
     "p95": 0.605895995,
     "max": 0.605895995
    },
-   "settled": 0
+   "settled": 0,
+   "within_range": {
+    "count": 295,
+    "settled": 0,
+    "torque_peak_pct": {
+     "median": 64.4177522,
+     "p95": 135.3556654,
+     "max": 153.5808191
+    },
+    "steady_error_pct": {
+     "median": 54.17360154,
+     "p95": 130.7445041,
+     "max": 151.4300707
+    },
+    "peak_steer_deg": {
+     "median": 0.605895995,
+     "p95": 0.605895995,
+     "max": 0.605895995
+    }
+   },
+   "stable_outside_range": {
+    "count": 5,
+    "settled": 0,
+    "torque_peak_pct": {
+     "median": 182.9208276,
+     "p95": 214.3578061,
+     "max": 220.2935071
+    },
+    "steady_error_pct": {
+     "median": 181.2869162,
+     "p95": 214.2084271,
+     "max": 220.2934961
+    },
+    "peak_steer_deg": {
+     "median": 0.605895995,
+     "p95": 0.605895995,
+     "max": 0.605895995
+    }
+   }
   },
   "yaw_damping": {
    "valid": 300,
@@ -44,7 +82,33 @@
     "p95": 2.038290483,
     "max": 2.038290483
    },
-   "settled": 0
+   "settled": 0,
+   "within_range": {
+    "count": 300,
+    "settled": 0,
+    "torque_peak_pct": {
+     "median": 18.61967468,
+     "p95": 30.16460997,
+     "max": 35.9268874
+    },
+    "steady_error_pct": {
+     "median": 15.83098587,
+     "p95": 28.99953726,
+     "max": 35.86863078
+    },
+    "peak_steer_deg": {
+     "median": 2.038290483,
+     "p95": 2.038290483,
+     "max": 2.038290483
+    }
+   },
+   "stable_outside_range": {
+    "count": 0,
+    "settled": 0,
+    "torque_peak_pct": null,
+    "steady_error_pct": null,
+    "peak_steer_deg": null
+   }
   },
   "state_feedback": {
    "valid": 204,
@@ -66,7 +130,45 @@
     "p95": 3.567423479,
     "max": 7.75424851
    },
-   "settled": 0
+   "settled": 0,
+   "within_range": {
+    "count": 204,
+    "settled": 0,
+    "torque_peak_pct": {
+     "median": 72.71244446,
+     "p95": 151.6525733,
+     "max": 160.5887848
+    },
+    "steady_error_pct": {
+     "median": 72.54040813,
+     "p95": 151.6536883,
+     "max": 160.6012708
+    },
+    "peak_steer_deg": {
+     "median": 0.7862411714,
+     "p95": 1.127942504,
+     "max": 1.259342193
+    }
+   },
+   "stable_outside_range": {
+    "count": 86,
+    "settled": 0,
+    "torque_peak_pct": {
+     "median": 331.2314283,
+     "p95": 1567.259985,
+     "max": 1899.182817
+    },
+    "steady_error_pct": {
+     "median": 332.0657151,
+     "p95": 2718.564418,
+     "max": 9601.421724
+    },
+    "peak_steer_deg": {
+     "median": 1.748693456,
+     "p95": 6.234975583,
+     "max": 7.75424851
+    }
+   }
   },
   "yaw_pi": {
    "valid": 297,
@@ -88,7 +190,45 @@
     "p95": 2.864788976,
     "max": 2.864788976
    },
-   "settled": 300
+   "settled": 300,
+   "within_range": {
+    "count": 297,
+    "settled": 297,
+    "torque_peak_pct": {
+     "median": 8.498752385,
+     "p95": 10.90410951,
+     "max": 11.7933749
+    },
+    "steady_error_pct": {
+     "median": 0.0,
+     "p95": 0.0,
+     "max": 0.0
+    },
+    "peak_steer_deg": {
+     "median": 2.864788976,
+     "p95": 2.864788976,
+     "max": 2.864788976
+    }
+   },
+   "stable_outside_range": {
+    "count": 3,
+    "settled": 3,
+    "torque_peak_pct": {
+     "median": 7.406048599,
+     "p95": 7.461630642,
+     "max": 7.467806425
+    },
+    "steady_error_pct": {
+     "median": 0.0,
+     "p95": 0.0,
+     "max": 0.0
+    },
+    "peak_steer_deg": {
+     "median": 2.864788976,
+     "p95": 2.864788976,
+     "max": 2.864788976
+    }
+   }
   },
   "integral_state_feedback": {
    "valid": 300,
@@ -110,7 +250,33 @@
     "p95": 0.867906438,
     "max": 0.9764360613
    },
-   "settled": 300
+   "settled": 300,
+   "within_range": {
+    "count": 300,
+    "settled": 300,
+    "torque_peak_pct": {
+     "median": 12.98728109,
+     "p95": 16.19767142,
+     "max": 17.9392017
+    },
+    "steady_error_pct": {
+     "median": 0.0,
+     "p95": 0.0,
+     "max": 0.0
+    },
+    "peak_steer_deg": {
+     "median": 0.5672241806,
+     "p95": 0.867906438,
+     "max": 0.9764360613
+    }
+   },
+   "stable_outside_range": {
+    "count": 0,
+    "settled": 0,
+    "torque_peak_pct": null,
+    "steady_error_pct": null,
+    "peak_steer_deg": null
+   }
   },
   "observer_integral": {
    "valid": 300,
@@ -132,7 +298,33 @@
     "p95": 0.8681617904,
     "max": 0.9769449338
    },
-   "settled": 300
+   "settled": 300,
+   "within_range": {
+    "count": 300,
+    "settled": 300,
+    "torque_peak_pct": {
+     "median": 9.716667754,
+     "p95": 11.90038511,
+     "max": 12.82548789
+    },
+    "steady_error_pct": {
+     "median": 0.0,
+     "p95": 0.0,
+     "max": 0.0
+    },
+    "peak_steer_deg": {
+     "median": 0.5672001576,
+     "p95": 0.8681617904,
+     "max": 0.9769449338
+    }
+   },
+   "stable_outside_range": {
+    "count": 0,
+    "settled": 0,
+    "torque_peak_pct": null,
+    "steady_error_pct": null,
+    "peak_steer_deg": null
+   }
   }
  }
 }

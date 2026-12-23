@@ -64,7 +64,7 @@ export default {
     one. As a rule of thumb, a loop that controls lateral velocity cannot usefully be much faster than the zero,
     here near ${f.lateralZero.toFixed(1)} rad/s. The yaw-rate zero stays in the left half plane, which is one reason
     steering control is built around yaw rate.</p>`,
-  source: "Vehicle dynamics report, §3.2–3.5",
+  source: "Original vehicle dynamics study, §3.2–3.5",
   mistakes: ["Expecting an inverse response in yaw rate. Its zero is in the left half plane.",
     "Calling every zero harmful. A left-half-plane zero mainly adds lead and overshoot.",
     "Trying to cancel a right-half-plane zero in the controller. It would hide an unstable internal motion."],

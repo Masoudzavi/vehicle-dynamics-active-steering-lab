@@ -57,7 +57,7 @@ export default {
     every term of that trace is divided by the speed. The decay rate therefore falls exactly as one over the
     speed: ${f.sigma.toFixed(2)} 1/s at the design speed and ${f.doubleSpeedDecay.toFixed(2)} 1/s at twice it.
     Lost damping at speed is a property of the model's structure, not of these particular numbers.</p>`,
-  source: "Vehicle dynamics report, §2.3, §3.6 and §4.2–4.3",
+  source: "Original vehicle dynamics study, §2.3, §3.6 and §4.2–4.3",
   mistakes: ["Applying the no-zero overshoot formula to the yaw-rate response.",
     "Calling 4/σ the settling time. It is a modal estimate, not a measurement.",
     "Assuming stability from damping at one speed. Both change with speed and tires."],

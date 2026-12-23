@@ -197,3 +197,18 @@ def test_one_time_spacing_reproduces_the_saved_step_metrics(cfg):
         peak_time = round(float(np.argmax(y) * spacing), 4)
         assert (peak_time == 0.3221) is matches, peak_time
         assert abs(y.max() - final) > 0.01
+
+
+def test_random_car_statistics_are_split_by_validity():
+    import json
+
+    from vdlab.params import ROOT
+
+    study = json.loads((ROOT / "results" / "p2_1" / "uncertainty.json").read_text(encoding="utf-8"))
+    for name, u in study["controllers"].items():
+        inside, outside = u["within_range"], u["stable_outside_range"]
+        assert inside["count"] == u["valid"], name
+        assert outside["count"] == u["outside_envelope"] + u["reference_outside_envelope"], name
+        assert inside["count"] + outside["count"] + u["unstable"] == study["samples"], name
+    fixed = study["controllers"]["state_feedback"]
+    assert (fixed["within_range"]["count"], fixed["stable_outside_range"]["count"], fixed["unstable"]) == (204, 86, 10)

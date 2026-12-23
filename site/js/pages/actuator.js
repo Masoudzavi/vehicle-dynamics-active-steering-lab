@@ -1,6 +1,8 @@
 import { runLinear, runSampled, suite } from "../core/control.js";
 import { metrics } from "../core/metrics.js";
 import { envelope } from "../core/model.js";
+import { exportButtons } from "../views/export.js";
+import { record as runRecord } from "../core/export.js";
 import { chart } from "../views/plot.js";
 import { fail, load, shell } from "../views/shell.js";
 import { $, DEG, form, heatmap, NAMES, readouts, status } from "../views/ui.js";
@@ -10,6 +12,7 @@ shell();
 try {
   const [data, studies] = await Promise.all([load("model"), load("studies")]);
   const controllers = suite(data);
+  let current = null;
   form($("controls"), [
     { id: "name", label: "Controller", options: Object.entries(NAMES), value: "observer_integral" },
     { id: "angle", label: "Largest steering angle", min: 0.35, max: 4, step: 0.05, value: data.experiment.limits_stress.angle,
@@ -35,17 +38,26 @@ try {
       status("warn", "Outside the model's range", "The motion needs more slip or lateral acceleration than the "
         + "linear tire assumption allows.");
     } else if (m.recovery_s === null && u.torque > 0) {
-      status("warn", "Does not recover", "The yaw rate is still outside the settling band when the run ends.");
+      status("warn", "Not recovered within the simulation horizon",
+        "The yaw rate is still outside the settling band when the run ends.");
     } else {
       status("ok", limited > 0 ? "Limit reached, then recovered" : "Limits not reached",
         `The steering is at a limit for ${(100 * limited).toFixed(1)}% of the run.`);
     }
     readouts($("readouts"), [
-      ["Push peak, limited [%]", m.torque_peak_pct.toFixed(1)],
-      ["Push peak, no limits [%]", free.torque_peak_pct.toFixed(1)],
-      ["Recovery [s]", m.recovery_s === null ? "never" : m.recovery_s.toFixed(2)],
+      ["Peak yaw-rate error, limited [%]", m.torque_peak_pct.toFixed(1)],
+      ["Peak yaw-rate error, no limits [%]", free.torque_peak_pct.toFixed(1)],
+      ["Recovery [s]", m.recovery_s === null ? "not within the horizon" : m.recovery_s.toFixed(2)],
       ["Largest steering [°]", m.peak_steer_deg.toFixed(2)],
     ]);
+    current = runRecord({
+      lab: "actuator", version: data.version, settings: u,
+      model: { vehicle: data.vehicle, speed_mps: data.nominal.v, envelope: data.envelope }, law: { [u.name]: c },
+      validity: flags.slipExceeded || flags.ayExceeded ? "outside model range" : "within model range",
+      metrics: { limited: m, unlimited: free, fraction_of_run_at_a_limit: limited },
+      signals: { t_s: run.t, r_radps: run.r, vy_mps: run.vy, steer_applied_rad: run.delta, steer_command_rad: run.command,
+        r_unlimited_radps: ideal.r },
+    });
     const degrees = (values) => Array.from(values, (v) => v / DEG);
     chart($("chart-r"), { title: "Yaw rate", unit: "°/s", t: run.t, reference: experiment.reference / DEG,
       series: [{ name: "with limits", values: degrees(run.r) }, { name: "no limits", values: degrees(ideal.r) }] });
@@ -60,7 +72,7 @@ try {
     }
     const unique = (key) => [...new Set(study.map((r) => r[key]))].sort((a, b) => a - b);
     heatmap($("map"), {
-      caption: `Push peak [% of reference] for ${NAMES[u.name]} with anti-windup, at the study's own push. An asterisk `
+      caption: `Peak yaw-rate error after the push [% of reference] for ${NAMES[u.name]} with anti-windup, at the study's own push. An asterisk `
         + "marks runs that had not settled at the end.",
       rowName: "angle [°]", columnName: "rate [°/s]", rows: unique("angle_deg"), columns: unique("rate_degps"),
       cell: (a, r) => {
@@ -70,6 +82,7 @@ try {
       },
     });
   });
+  exportButtons($("controls"), () => current);
 } catch (error) {
   fail(error);
 }

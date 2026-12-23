@@ -72,7 +72,7 @@ export default {
   insight: () => `<p>Sweeps and random samples show how often a design fails among the cases tried.
     They cannot show that no worse case exists. Methods for structured uncertainty, such as the structured
     singular value, give guarantees for a stated uncertainty set; this project samples and does not prove.</p>`,
-  source: "Active steering report, §1.8 and §3.5–3.6",
+  source: "Original active steering study, §1.8 and §3.5–3.6",
   mistakes: ["Reporting a margin from a simplified loop as if it belonged to the implemented one.",
     "Calling a simulation validated because it agrees with itself. Agreement with an independent calculation is "
       + "stronger, and only a measurement on a vehicle tests the model.",

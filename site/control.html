@@ -4,7 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Control Studio · Vehicle Dynamics &amp; Active Steering Lab</title>
-  <meta name="description" content="Compare yaw-rate controllers on the same vehicle and the same disturbance.">
+  <meta name="description" content="Compare active steering feedback controllers under the same yaw disturbance, with steering cost and validity status.">
+  <link rel="canonical" href="https://masoudzavi.github.io/vehicle-dynamics-active-steering-lab/control.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vehicle Dynamics &amp; Active Steering Lab">
+  <meta property="og:title" content="Control Studio · Vehicle Dynamics &amp; Active Steering Lab">
+  <meta property="og:description" content="Compare active steering feedback controllers under the same yaw disturbance, with steering cost and validity status.">
+  <meta property="og:url" content="https://masoudzavi.github.io/vehicle-dynamics-active-steering-lab/control.html">
+  <meta property="og:image" content="https://masoudzavi.github.io/vehicle-dynamics-active-steering-lab/assets/social.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/site.css">
@@ -23,7 +33,8 @@
       <form class="panel controls" id="controls" aria-label="Settings"></form>
 
       <div class="views">
-        <section class="panel" aria-labelledby="metrics-title"><h2 id="metrics-title">Result</h2><div class="wide"><table id="metrics"></table></div></section>
+        <section class="panel" aria-labelledby="metrics-title"><h2 id="metrics-title">Result</h2><div class="wide"><table id="metrics"></table></div>
+          <p class="note">These are ideal continuous commands with no actuator. Where the reference steps at t = 0 the command jumps, which no actuator can do; the steering rate is measured on the 5 ms samples after that jump. For a rate-limited response use <a href="actuator.html">Actuator limits</a>.</p></section>
         <div class="plots">
           <section class="panel chart" id="chart-r"></section>
           <section class="panel chart" id="chart-delta"></section>

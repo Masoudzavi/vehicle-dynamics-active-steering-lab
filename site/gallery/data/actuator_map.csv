@@ -1,4 +1,4 @@
-angle_deg,rate_deg_s,push_peak_pct,settled
+angle_deg,rate_deg_s,peak_yaw_rate_error_pct,settled
 0.35,2,42.23318,False
 0.35,3,42.233656,False
 0.35,5,42.234891,False

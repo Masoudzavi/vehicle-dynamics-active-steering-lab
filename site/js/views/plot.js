@@ -54,6 +54,12 @@ export function chart(container, options) {
     svg.append(node("line", { x1: LEFT, x2: W - RIGHT, y1: py(reference), y2: py(reference), class: "reference" }));
     svg.append(node("text", { x: W - RIGHT, y: py(reference) - 4, "text-anchor": "end" }, "reference"));
   }
+  for (const band of options.bands ?? []) {
+    const [from, to] = [Math.max(xLo, band.from), Math.min(end, band.to)];
+    if (to > from) svg.append(node("rect", { x: px(from), y: TOP, width: px(to) - px(from), height: H - TOP - BOTTOM, class: "band" }));
+  }
+  const paint = (s, i) => s.color ?? `var(--s${i + 1})`;
+  const stroke = (s, i) => s.dash ?? ["", "7 3", "2 3"][i];
   series.forEach((s, i) => {
     let pen = false; // a null value breaks the line
     const d = Array.from(s.values, (v, k) => {
@@ -62,8 +68,16 @@ export function chart(container, options) {
       pen = true;
       return `${command}${px(t[k]).toFixed(1)},${py(v).toFixed(1)}`;
     }).join("");
-    svg.append(node("path", { d, fill: "none", stroke: `var(--s${i + 1})`, "stroke-width": 2,
-      "stroke-dasharray": ["", "7 3", "2 3"][i] }));
+    if (s.markers !== "hollow") {
+      svg.append(node("path", { d, fill: "none", stroke: paint(s, i), "stroke-width": 2, "stroke-dasharray": stroke(s, i) }));
+    }
+    if (s.markers) {
+      s.values.forEach((v, k) => {
+        if (v === null) return;
+        svg.append(node("circle", { cx: px(t[k]), cy: py(v), r: s.markers === "hollow" ? 4 : 2.5,
+          fill: s.markers === "hollow" ? "var(--surface)" : paint(s, i), stroke: paint(s, i), "stroke-width": 1.5 }));
+      });
+    }
   });
   const cursor = node("line", { y1: TOP, y2: H - BOTTOM, class: "cursor", visibility: "hidden" });
   svg.append(cursor);
@@ -106,11 +120,17 @@ export function chart(container, options) {
     series.forEach((s, i) => {
       const item = document.createElement("span");
       const key = document.createElement("i");
-      key.style.borderTopColor = `var(--s${i + 1})`;
-      if (i) key.style.borderTopStyle = i === 1 ? "dashed" : "dotted";
-      item.append(key, s.name);
+      key.style.borderTopColor = paint(s, i);
+      if (s.markers === "hollow") key.style.borderTopStyle = "dotted";
+      else if (stroke(s, i)) key.style.borderTopStyle = stroke(s, i) === "2 3" ? "dotted" : "dashed";
+      item.append(key, s.markers === "hollow" ? `${s.name} (hollow points)` : s.name);
       legend.append(item);
     });
+    if (options.bands?.length) {
+      const item = document.createElement("span");
+      item.append(Object.assign(document.createElement("i"), { className: "band-key" }), `shaded: ${options.bandName}`);
+      legend.append(item);
+    }
     parts.push(legend);
   }
   const open = container.querySelector(":scope > details")?.open ?? false;

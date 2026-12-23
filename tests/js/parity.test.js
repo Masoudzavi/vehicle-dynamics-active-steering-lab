@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import { abscissa, assemble, redesign, runLinear, runSampled, suite } from "../../site/js/core/control.js";
+import { record as runRecord, toCsv } from "../../site/js/core/export.js";
 import { discretise, estimate, kalmanGain, luenbergerGain, record } from "../../site/js/core/estimate.js";
 import { eigenvalues, zoh } from "../../site/js/core/linalg.js";
 import { handling, scaledGramian } from "../../site/js/core/handling.js";
@@ -190,7 +191,7 @@ test("equations become MathML and unknown commands are refused", () => {
 test("every lesson has the required parts and its equations parse", () => {
   const known = facts(data);
   for (const lesson of [l1, l2, l3, l4, l5, l6, l7, l8, l9, l10, l11, l12]) {
-    assert.match(lesson.source, /report, §/);
+    assert.match(lesson.source, /^Original (vehicle dynamics|active steering) study, §/);
     for (const html of [lesson.derivation(), lesson.notice(known), lesson.insight(known)]) assert.doesNotMatch(html, /\\[a-z]|undefined|NaN/);
     const exercises = lesson.exercises(known);
     assert.ok(exercises.length >= 3 && exercises.length <= 4 && lesson.mistakes.length >= 3);
@@ -262,4 +263,23 @@ test("envelope flags the course step at speed and not a small one", () => {
   };
   assert.ok(flags(0.05).ayExceeded);
   assert.ok(!flags(0.01).ayExceeded && !flags(0.01).slipExceeded);
+});
+
+test("the pole-speed control redesigns every controller that uses those poles", () => {
+  const base = suite(data);
+  const faster = suite(redesign(data, { speedUp: 2 }));
+  for (const name of ["state_feedback", "integral_state_feedback", "observer_integral"]) {
+    const gains = (c) => JSON.stringify([c.Dx, c.Dr, c.Cc]);
+    assert.notEqual(gains(faster[name]), gains(base[name]), name);
+  }
+});
+
+test("an exported run keeps its settings, status and samples", () => {
+  const run = runRecord({ lab: "x", version: data.version, settings: { v: 30 }, model: {}, law: {}, validity: "unstable",
+    metrics: {}, signals: { t_s: new Float64Array([0, 1]), r_radps: [0.5, null] } });
+  assert.deepEqual(JSON.parse(JSON.stringify(run)).signals, { t_s: [0, 1], r_radps: [0.5, null] });
+  const lines = toCsv(run).trimEnd().split("\n");
+  assert.ok(lines.includes('# validity: "unstable"') && lines.includes('# settings: {"v":30}'));
+  assert.deepEqual(lines.slice(-3), ["t_s,r_radps", "0,0.5", "1,"]);
+  assert.throws(() => runRecord({ signals: { a: [1], b: [] } }), RangeError);
 });

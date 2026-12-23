@@ -56,13 +56,18 @@ export function redesign(data, { kp = data.design.kp, speedUp = 1 } = {}) {
   const A = d.A;
   const b = [d.B[0][0], d.B[1][0]];
   const real = poles(A)[0].re;
-  const K = placeReal([[A[0][0], A[0][1], 0], [A[1][0], A[1][1], 0], [0, 1, 0]], [b[0], b[1], 0],
-    data.pole_factors.map((f) => f * real * speedUp));
+  const wanted = data.pole_factors.map((f) => f * real * speedUp);
+  const K = placeReal([[A[0][0], A[0][1], 0], [A[1][0], A[1][1], 0], [0, 1, 0]], [b[0], b[1], 0], wanted);
+  // the law without integrator takes the first two of the same poles, with the prefilter that goes with them
+  const K2 = placeReal(A, b, wanted.slice(0, 2));
+  const [a00, a01] = [A[0][0] - b[0] * K2[0], A[0][1] - b[0] * K2[1]];
+  const [a10, a11] = [A[1][0] - b[1] * K2[0], A[1][1] - b[1] * K2[1]];
+  const Kr = -(a00 * a11 - a01 * a10) / (a00 * b[1] - a10 * b[0]);
   const [a1, a0] = [-(A[0][0] + A[1][1]), A[0][0] * A[1][1] - A[0][1] * A[1][0]];
   const [b1, b0] = [b[1], A[1][0] * b[0] - A[0][0] * b[1]];
   const s = real;
   const ki = -(s ** 3 + (a1 + b1 * kp) * s ** 2 + (a0 + b0 * kp) * s) / (b1 * s + b0);
-  return { ...data, design: { ...d, K, kp, ki } };
+  return { ...data, design: { ...d, K, K2, Kr, kp, ki } };
 }
 
 /** State matrix and inputs [reference, torque] of the continuous closed loop [x, xc]. */

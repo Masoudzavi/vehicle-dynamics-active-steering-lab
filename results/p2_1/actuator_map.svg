@@ -1642,7 +1642,7 @@ L 3.5 0
      </g>
     </g>
     <g id="text_85">
-     <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="378.774218" y="167.92168" transform="rotate(-90 378.774218 167.92168)">torque peak [%]</text>
+     <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="378.774218" y="167.92168" transform="rotate(-90 378.774218 167.92168)">peak yaw-rate error [%]</text>
     </g>
    </g>
    <g id="LineCollection_1"/>
@@ -1772,7 +1772,7 @@ iVBORw0KGgoAAAANSUhEUgAAABIAAAFXCAYAAACvLB48AAABvElEQVR4nO1cQW4EMQyilv//3R4qmT7B
      </g>
     </g>
     <g id="text_96">
-     <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="769.914218" y="167.92168" transform="rotate(-90 769.914218 167.92168)">torque peak [%]</text>
+     <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="769.914218" y="167.92168" transform="rotate(-90 769.914218 167.92168)">peak yaw-rate error [%]</text>
     </g>
    </g>
    <g id="LineCollection_2"/>
@@ -1789,7 +1789,7 @@ z
    </g>
   </g>
   <g id="text_97">
-   <text style="font-size: 10.8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="396" y="14.830313" transform="rotate(-0 396 14.830313)">Actuator limits (N: never settles in the 5 s horizon)</text>
+   <text style="font-size: 10.8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="396" y="14.830313" transform="rotate(-0 396 14.830313)">Actuator limits (N: not settled within the 5 s simulation horizon)</text>
   </g>
  </g>
  <defs>

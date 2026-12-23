@@ -38,7 +38,11 @@ def test_no_student_id():
     pattern = os.environ.get("STUDENT_ID_PATTERN")
     if not pattern:
         pytest.skip("UNAVAILABLE: STUDENT_ID_PATTERN is not set; this is not a pass")
-    assert offenders(tree(), re.compile(re.escape(pattern))) == []
+    # decide first and mask, so a failing report cannot print the identifier
+    found = [name.replace(pattern, "<identifier>") for name in offenders(tree(), re.compile(re.escape(pattern)))]
+    found += ["<a filename>" for path in tree() if pattern in str(path.relative_to(ROOT))]
+    del pattern
+    assert not found, found
 
 
 def environment(folder):

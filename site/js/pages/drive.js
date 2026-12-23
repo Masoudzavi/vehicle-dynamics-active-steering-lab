@@ -1,4 +1,6 @@
 import { envelope, G, matrices, poles, signals } from "../core/model.js";
+import { exportButtons } from "../views/export.js";
+import { record as runRecord } from "../core/export.js";
 import { pose, simulate, timeGrid } from "../core/sim.js";
 import { chart } from "../views/plot.js";
 import { understeer } from "../lessons/facts.js";
@@ -13,6 +15,7 @@ const still = window.matchMedia("(prefers-reduced-motion: reduce)");
 let data;
 let scene;
 let frame;
+let current = null;
 
 function inputs() {
   return Object.fromEntries(["v", "steer", "cf", "cr", "m"].map((id) => [id, Number($(id).value)])
@@ -88,6 +91,13 @@ function update() {
   $("understeer").textContent = ((understeer(p).K * G) / DEG).toFixed(2);
   $("sideslip").textContent = unstable ? "diverges" : (Math.atan2(vy[vy.length - 1], u.v) / DEG).toFixed(2);
 
+  current = runRecord({
+    lab: "drive", version: data.version, settings: u, model: { vehicle: p, speed_mps: u.v, envelope: data.envelope },
+    law: "no feedback: the steering is the input",
+    validity: unstable ? "unstable" : flags.slipExceeded || flags.ayExceeded ? "outside model range" : "within model range",
+    metrics: { max_slip_deg: flags.maxSlipDeg, max_ay_mps2: flags.maxAy, damping_ratio: zeta },
+    signals: { t_s: t, steer_rad: delta, r_radps: r, vy_mps: vy },
+  });
   const degrees = (values) => Array.from(values, (v) => v / DEG);
   chart($("chart-delta"), { title: "Steering angle", unit: "°", t, series: [{ name: "steering", values: degrees(delta) }] });
   chart($("chart-r"), { title: "Yaw rate", unit: "°/s", t, series: [{ name: "yaw rate", values: degrees(r) }] });
@@ -155,6 +165,7 @@ try {
   $("controls").addEventListener("reset", (e) => { e.preventDefault(); defaults(); });
   $("controls").addEventListener("submit", (e) => e.preventDefault());
   $("play").addEventListener("click", play);
+  exportButtons($("controls"), () => current);
   window.addEventListener("resize", () => draw(scene.delta.length - 1));
   defaults();
 } catch (error) {

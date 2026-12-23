@@ -22,7 +22,7 @@ const methods = () => `<h2>Methods</h2>
     nominal speed and stiffness, and reused unchanged when the car is altered.</p>
   ${table("Controllers", ["Controller", "Law", "Measures"], [
     ["Feedforward", "Reference divided by the steady yaw gain", "nothing"],
-    ["Yaw damping", "The course gain on yaw rate, reference scaled to the same steady gain", "r"],
+    ["Yaw damping", "The original study's yaw-rate gain, reference scaled to the same steady gain", "r"],
     ["State feedback", "Two poles placed, with a prefilter", "v<sub>y</sub>, r"],
     ["Yaw-rate PI", "Proportional gain chosen; integral gain places one pole", "r"],
     ["Integral state feedback", "Three poles placed, integrating the yaw-rate error", "v<sub>y</sub>, r"],
@@ -88,9 +88,9 @@ function findingsInModel(model) {
 }
 
 const errata = (found, record) => `<h2>Errata</h2>
-  <p>Problems found in the original scripts and reports, and what the corrected work does instead. The replay keeps each of
+  <p>Historical corrections: where the verified work departs from the original scripts and reports. The replay keeps each
     them so that it can be inspected.</p>
-  ${table("Original study", ["Script", "What it did", "Why that is a problem", "Corrected work"], [
+  ${table("Original study", ["Script", "What it did", "Why it matters", "Corrected work"], [
     ["1", "Called the zero of the lateral-velocity gain neutral steer",
       "Handling balance follows from the understeer gradient, not from that zero", "Reports the two separately"],
     ["1", "Estimated overshoot and settling from a second-order formula",
@@ -139,8 +139,10 @@ try {
   const parts = { methods: methods(), findings: findings(entries), replay: replay(record), errata: errata(findingsInModel(model), record),
     downloads: downloads(record) };
   document.getElementById("content").innerHTML = `<h1>Research</h1>
-    <p class="lede">How the study was done, what it found, what was wrong in the work it started from, and the
-      numbers behind it. All of it comes from a model, not from a test vehicle.</p>
+    <p class="lede">Methods, findings, historical corrections and the numbers behind them. All of it comes from a
+      model, not from a test vehicle.</p>
+    <p class="note">This project builds on two studies from an MSc in Mechatronics Engineering at the University of
+      Rome Tor Vergata; the 2026 development checks and extends them.</p>
     <nav aria-label="On this page"><p class="go">${SECTIONS.map(([id, name]) => `<a href="#${id}">${name}</a>`)
     .join("")}</p></nav>
     ${SECTIONS.map(([id]) => `<section class="hub" id="${id}">${parts[id]}</section>`).join("")}`;

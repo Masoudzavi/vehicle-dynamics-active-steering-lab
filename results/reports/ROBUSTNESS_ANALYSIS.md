@@ -7,7 +7,7 @@ All gains are designed at 30 m/s with nominal parameters and held fixed unless a
 ## Where performance deteriorates
 
 - State feedback with prefilter is the weak case: with fixed gains it is unstable above 45.87 m/s (root-solved) and unstable in 10 of 300 random draws.
-- Front stiffness moves the observer-based torque peak most (8.44 to 20 %); it scales the control effectiveness. Rear stiffness (9.68 to 10.8 %) matters much less for the integral laws.
+- Front stiffness moves the observer-based peak error most (8.44 to 20 %); it scales the control effectiveness. Rear stiffness (9.68 to 10.8 %) matters much less for the integral laws.
 - Without integral action, a soft rear axle is the dangerous direction: it moves the plant towards open-loop instability.
 - The yaw PI and both integral full-order laws stayed stable in every sweep run here. That is a statement about these linear cases, not a robustness proof.
 
@@ -33,7 +33,7 @@ All gains are designed at 30 m/s with nominal parameters and held fixed unless a
 
 ## One parameter at a time
 
-| parameter | controller | torque peak range [%] | unstable cases | stable but not valid |
+| parameter | controller | peak error range [%] | unstable cases | stable but not valid |
 | --- | --- | --- | --- | --- |
 | m | Feedforward | 43 to 73.4 | 0 | 0 |
 | m | Yaw damping | 13.2 to 21 | 0 | 0 |
@@ -75,7 +75,20 @@ All gains are designed at 30 m/s with nominal parameters and held fixed unless a
 
 ## Random parameter uncertainty
 
-300 uniform draws, seed 2026: stiffnesses +/-30 %, mass and inertia +/-15 %. This is a sample of an assumed box, not a probability statement about real vehicles.
+300 uniform draws, seed 2026: stiffnesses +/-30 %, mass and inertia +/-15 %. This is a sample of an assumed box, not a probability statement about real vehicles. Each controller has a different set of cars inside the model range, so the within-range figures are not a like-for-like ranking.
+
+### Within the model range, and stable but outside it
+
+| controller | within range, cars | median [%] | p95 [%] | outside range, cars | median [%] | p95 [%] | unstable |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Feedforward | 295 of 300 | 64.4 | 135 | 5 of 300 | 183 | 214 | 0 |
+| Yaw damping | 300 of 300 | 18.6 | 30.2 | 0 of 300 | - | - | 0 |
+| State feedback | 204 of 300 | 72.7 | 152 | 86 of 300 | 331 | 1.57e+03 | 10 |
+| Yaw PI | 297 of 300 | 8.5 | 10.9 | 3 of 300 | 7.41 | 7.46 | 0 |
+| Integral SF (ideal) | 300 of 300 | 13 | 16.2 | 0 of 300 | - | - | 0 |
+| Observer integral | 300 of 300 | 9.72 | 11.9 | 0 of 300 | - | - | 0 |
+
+### All stable cases together, as first reported (both groups mixed)
 
 | controller | unstable | settled | peak median [%] | peak p95 [%] | peak max [%] | steady error p95 [%] |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -86,9 +99,9 @@ All gains are designed at 30 m/s with nominal parameters and held fixed unless a
 | Integral SF (ideal) | 0 | 300 | 13 | 16.2 | 17.9 | 0 |
 | Observer integral | 0 | 300 | 9.72 | 11.9 | 12.8 | 0 |
 
-## Torque magnitude with the nominal actuator limits
+## Yaw-moment magnitude with the nominal actuator limits
 
-| torque [N m] | controller | torque peak [%] | final error [%] | saturated share | envelope exceeded |
+| torque [N m] | controller | peak error [%] | final error [%] | saturated share | envelope exceeded |
 | --- | --- | --- | --- | --- | --- |
 | 1000 | Yaw PI | 8.89 | 0 | 0.027 | no |
 | 1000 | Integral SF (ideal) | 13.5 | 0 | 0 | no |
@@ -111,11 +124,11 @@ All gains are designed at 30 m/s with nominal parameters and held fixed unless a
 
 Stress limits, observer-based law. Feeding the applied steering assumes the actuator position is measured.
 
-| torque [N m] | observer fed | max vy estimation error before torque [m/s] | torque peak [%] | final error [%] |
+| torque [N m] | observer fed | max vy estimation error before torque [m/s] | peak error [%] | final error [%] |
 | --- | --- | --- | --- | --- |
 | 0 | applied | 0.00055 | 17.5 | 17.5 |
 | 0 | command | 0.254 | 17.5 | 17.5 |
 | 1000 | applied | 0.00055 | 17.5 | 0 |
 | 1000 | command | 0.254 | 17.5 | 0 |
 
-Feeding the command corrupts the estimate during saturation. The torque peak and final error are unchanged in these particular runs because the steering is held at its limit where it matters, so the corrupted estimate does not reach the output.
+Feeding the command corrupts the estimate during saturation. The peak error and final error are unchanged in these particular runs because the steering is held at its limit where it matters, so the corrupted estimate does not reach the output.

@@ -1,7 +1,7 @@
-controller,median_pct,p95_pct
-feedforward,64.898256,144.03976
-yaw_damping,18.619675,30.16461
-state_feedback,99.856663,844.06757
-yaw_pi,8.4954998,10.899585
-integral_state_feedback,12.987281,16.197671
-observer_integral,9.7166678,11.900385
+controller,cars_within_range,median_within_pct,p95_within_pct,cars_stable_outside,median_outside_pct,p95_outside_pct,cars_unstable
+feedforward,295,64.417752,135.35567,5,182.92083,214.35781,0
+yaw_damping,300,18.619675,30.16461,0,,,0
+state_feedback,204,72.712444,151.65257,86,331.23143,1567.26,10
+yaw_pi,297,8.4987524,10.90411,3,7.4060486,7.4616306,0
+integral_state_feedback,300,12.987281,16.197671,0,,,0
+observer_integral,300,9.7166678,11.900385,0,,,0

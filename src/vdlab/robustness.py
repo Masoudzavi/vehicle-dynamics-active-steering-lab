@@ -26,7 +26,10 @@ def variant(cfg: Config, v: float | None = None, **scale) -> Config:
 
 
 def evaluate(cfg: Config, c: Controller, settings: dict, mu: float = 1.0) -> dict:
-    """status: unstable | reference_outside_envelope | outside_envelope | valid."""
+    """status: unstable | reference_outside_envelope | outside_envelope | valid.
+
+    `mu` scales both axle cornering stiffnesses. It is not a friction coefficient or a tire law.
+    """
     M, _ = assemble(cfg, c, mu)
     abscissa = float(np.linalg.eigvals(M).real.max())
     if abscissa >= -1e-9:

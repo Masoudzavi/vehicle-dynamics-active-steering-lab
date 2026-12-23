@@ -27,8 +27,8 @@ from vdlab.model import matrices  # noqa: E402
 PAGE, INK, INK2, GRID = "#111c2e", "#e9eef6", "#9fb0c6", "#25324a"
 SERIES = ["#338ced", "#e76624", "#00a888"]
 DASHES = ["-", "--", ":"]
-NAMES = {"feedforward": "Feedforward", "yaw_damping": "Yaw damping", "state_feedback": "State feedback",
-         "yaw_pi": "Yaw-rate PI", "integral_state_feedback": "Integral state feedback",
+NAMES = {"feedforward": "Feedforward", "yaw_damping": "Yaw damping", "state_feedback": "State feedback (vy measured)",
+         "yaw_pi": "Yaw-rate PI", "integral_state_feedback": "Integral state feedback (vy measured)",
          "observer_integral": "Observer integral"}
 STYLE = {"svg.hashsalt": "vdlab-gallery", "svg.fonttype": "path", "font.family": "DejaVu Sans", "font.size": 12,
          "figure.facecolor": PAGE, "axes.facecolor": PAGE, "savefig.facecolor": PAGE, "text.color": INK,
@@ -196,17 +196,22 @@ def control_figures(g: Gallery, cfg, settings):
         chosen = [r for r in rows if r["controller"] == name]
         ax.plot([r["peak_steer_deg"] for r in chosen], [r["torque_peak_pct"] for r in chosen], color=SERIES[i],
                 linestyle=DASHES[i], marker=("o", "s", "^")[i], label=NAMES[name])
-    ax.set(xlabel="largest steering used [deg]", ylabel="push peak [% of reference]")
-    ax.legend()
+        out = [r for r in chosen if r["envelope_exceeded"]]
+        ax.plot([r["peak_steer_deg"] for r in out], [r["torque_peak_pct"] for r in out], linestyle="none",
+                marker=("o", "s", "^")[i], markersize=8, markerfacecolor=PAGE, markeredgecolor=SERIES[i])
+    ax.set(xlabel="largest steering used [deg]", ylabel="peak yaw-rate error [% of reference]")
+    ax.set_title("hollow: outside the model range", fontsize=10, color=INK2, loc="left")
+    ax.legend(fontsize=9)
     worst = max((r for r in rows if r["controller"] == "observer_integral"), key=lambda r: r["torque_peak_pct"])
     g.add("tradeoff", "Control", "Rejection bought with steering",
-          "Yaw-rate PI keeps improving as it uses more steering, while the observer-based design turns back and "
-          f"reaches a {worst['torque_peak_pct']:.0f} % push peak at {worst['parameter']:g} times its nominal pole "
-          "speed.",
+          "Yaw-rate PI keeps reducing the error as it uses more steering (its fastest settings leave the model "
+          "range), while the observer-based design turns back and reaches a peak yaw-rate error of "
+          f"{worst['torque_peak_pct']:.0f} % at {worst['parameter']:g} times its nominal pole speed.",
           condition + " One design parameter swept per curve.",
           {"controller": [r["controller"] for r in rows], "parameter": [r["parameter"] for r in rows],
            "peak_steer_deg": [r["peak_steer_deg"] for r in rows],
-           "push_peak_pct": [r["torque_peak_pct"] for r in rows]}, fig)
+           "peak_yaw_rate_error_pct": [r["torque_peak_pct"] for r in rows],
+           "outside_model_range": [r["envelope_exceeded"] for r in rows]}, fig)
 
     freq = {n: read_csv(data / f"frequency_{n}.csv") for n in shown}
     w = freq["feedforward"]["w_radps"]
@@ -214,6 +219,8 @@ def control_figures(g: Gallery, cfg, settings):
                     "gain [(rad/s) per N m]")
     ax.set_xscale("log")
     ax.set_yscale("log")
+    ax.set_ylim(top=3e-3)  # room for the legend above the curves
+    ax.legend(loc="upper left", fontsize=9)
     g.add("torque_frequency", "Control", "What a yaw moment does at each frequency",
           "Integral action drives the response to a slow moment toward zero; feedforward leaves it in full.",
           f"{cfg.v:g} m/s, linear closed loop.",
@@ -244,13 +251,13 @@ def limit_figures(g: Gallery, cfg, settings):
     values = np.array([[lookup[a, r]["torque_peak_pct"] for r in rates] for a in angles])
     marks = [["" if lookup[a, r]["settled"] else "*" for r in rates] for a in angles]
     fig = heat(values, angles, rates, "rate limit [deg/s]", "angle limit [deg]",
-               "push peak [% of reference], * not settled", marks)
+               "peak yaw-rate error [%], * not settled", marks)
     lost = max(a for a in angles if not any(lookup[a, r]["settled"] for r in rates))
     g.add("actuator_map", "Limits", "How much actuator the correction needs",
           f"With an angle limit of {lost:g} deg or less no rate limit tested lets the loop settle.",
           f"Observer integral with anti-windup, {cfg.v:g} m/s.",
           {"angle_deg": [r["angle_deg"] for r in rows], "rate_deg_s": [r["rate_degps"] for r in rows],
-           "push_peak_pct": [r["torque_peak_pct"] for r in rows], "settled": [r["settled"] for r in rows]}, fig)
+           "peak_yaw_rate_error_pct": [r["torque_peak_pct"] for r in rows], "settled": [r["settled"] for r in rows]}, fig)
 
 
 def robustness_figures(g: Gallery, cfg):
@@ -261,6 +268,12 @@ def robustness_figures(g: Gallery, cfg):
              "redesigned at each speed": -sweep["abscissa"][pick["redesigned"]]}
     fig, ax = lines(v, decay, "speed [m/s]", "slowest decay rate [1/s]", marker="o")
     ax.axhline(0, color="#ff8a80", linewidth=1)
+    status = {d: sweep["status"][pick[d]] for d in pick}
+    for i, d in enumerate(("fixed", "redesigned")):
+        out = status[d] == "outside_envelope"
+        ax.plot(v[out], list(decay.values())[i][out], linestyle="none", marker="o", markersize=7,
+                markerfacecolor=PAGE, markeredgecolor=SERIES[i])
+    ax.set_title("hollow: stable, outside the model range", fontsize=10, color=INK2, loc="left")
     # root-solved, not the first point of the sweep grid that happens to be unstable
     fixed = controllers.suite(controllers.design(cfg, control_config.load()))["state_feedback"]
     after = int(np.argmax(decay["one fixed design"] < 0))
@@ -269,8 +282,8 @@ def robustness_figures(g: Gallery, cfg):
     g.add("speed_stability", "Robustness", "A fixed design against speed",
           f"The fixed state-feedback design is unstable above {boundary:.2f} m/s (root-solved); redesigned at each "
           "speed it stays stable.", f"Gains from {cfg.v:g} m/s. A rate below zero means unstable.",
-          {"v_mps": v, "fixed_per_s": decay["one fixed design"],
-           "redesigned_per_s": decay["redesigned at each speed"]}, fig)
+          {"v_mps": v, "fixed_per_s": decay["one fixed design"], "fixed_status": status["fixed"],
+           "redesigned_per_s": decay["redesigned at each speed"], "redesigned_status": status["redesigned"]}, fig)
 
     maps = read_csv(ROOT / "results" / "p2_1" / "stiffness_maps.csv")
     keep = (maps["controller"] == "observer_integral") & (maps["v_mps"] == 50.0)
@@ -286,31 +299,47 @@ def robustness_figures(g: Gallery, cfg):
             marks[i][j] = "unst." if status == "unstable" else "out"
     words = [m for row in marks for m in row]
     fig = heat(values, factors, factors, "front stiffness factor", "rear stiffness factor",
-               "push peak [% of reference], out = beyond model range", marks)
+               "peak yaw-rate error [%], out = outside range", marks)
     g.add("stiffness_map", "Robustness", "Tire stiffness at high speed",
           f"At 50 m/s, {words.count('unst.') or 'none'} of the {len(words)} stiffness pairs are unstable, but "
           f"{words.count('out')} leave the range of the linear model, where this result says nothing.", "Observer integral designed at "
           f"{cfg.v:g} m/s, evaluated at 50 m/s.",
           {"cf": maps["cf"][keep], "cr": maps["cr"][keep], "status": maps["status"][keep],
-           "push_peak_pct": maps["torque_peak_pct"][keep]}, fig)
+           "peak_yaw_rate_error_pct": maps["torque_peak_pct"][keep]}, fig)
 
     u = study("uncertainty.json")
     names = list(u["controllers"])
-    median = [u["controllers"][n]["torque_peak_pct"]["median"] for n in names]
-    high = [u["controllers"][n]["torque_peak_pct"]["p95"] for n in names]
-    fig, ax = plt.subplots(figsize=(5.0, 3.6))
-    y = np.arange(len(names))[::-1]
-    ax.hlines(y, median, high, color=GRID, linewidth=2)
-    ax.plot(median, y, "o", color=SERIES[0], markersize=8, label="median")
-    ax.plot(high, y, "D", color=SERIES[1], markersize=7, label="95th percentile")
-    ax.set_yticks(y, [NAMES[n] for n in names])
-    ax.set(xlabel="push peak [% of reference], logarithmic", xscale="log")
-    ax.legend()
-    best = min(range(len(names)), key=lambda i: high[i])
+    groups = {g: [u["controllers"][n][g] for n in names] for g in ("within_range", "stable_outside_range")}
+
+    def stat(group, key):
+        return [c["torque_peak_pct"][key] if c["count"] else np.nan for c in groups[group]]
+
+    fig, ax = plt.subplots(figsize=(5.0, 4.2))
+    y = np.arange(len(names))[::-1].astype(float)
+    for group, offset, filled, label in (("within_range", 0.17, True, "within range"),
+                                         ("stable_outside_range", -0.17, False, "outside range")):
+        ax.hlines(y + offset, stat(group, "median"), stat(group, "p95"), color=GRID, linewidth=2)
+        for key, marker, colour, name in (("median", "o", SERIES[0], "median"), ("p95", "D", SERIES[1], "95th")):
+            ax.plot(stat(group, key), y + offset, marker, color=colour, markersize=7, linestyle="none",
+                    markerfacecolor=colour if filled else PAGE, label=f"{name}, {label}")
+    ax.set_yticks(y, [f"{NAMES[n].replace(' (vy measured)', ' (vy)')}\n{groups['within_range'][i]['count']} in, "
+                      f"{groups['stable_outside_range'][i]['count']} out" for i, n in enumerate(names)], fontsize=9)
+    ax.set(xlabel="peak yaw-rate error [%], logarithmic", xscale="log")
+    ax.legend(fontsize=8, loc="upper center", bbox_to_anchor=(0.35, -0.17), ncol=2)
+    p95 = stat("within_range", "p95")
+    best = min(range(len(names)), key=lambda i: p95[i])
     g.add("random_cars", "Robustness", "Random vehicles",
-          f"Across {u['samples']} sampled cars, the {NAMES[names[best]].replace('Yaw-rate', 'yaw-rate')} design has "
-          f"the lowest 95th-percentile push peak, {high[best]:.1f} %.", f"Assumed parameter ranges, seed {u['seed']}, {cfg.v:g} m/s.",
-          {"controller": names, "median_pct": median, "p95_pct": high}, fig)
+          f"Across {u['samples']} sampled cars, counting only those inside the model range, the "
+          f"{NAMES[names[best]].replace('Yaw-rate', 'yaw-rate')} design has the lowest 95th-percentile peak "
+          f"yaw-rate error, {p95[best]:.1f} % over {groups['within_range'][best]['count']} cars.",
+          f"Assumed parameter ranges, seed {u['seed']}, gains fixed at {cfg.v:g} m/s. Each controller has its own "
+          "set of cars inside the range, so this is not a like-for-like ranking.",
+          {"controller": names, "cars_within_range": [c["count"] for c in groups["within_range"]],
+           "median_within_pct": stat("within_range", "median"), "p95_within_pct": p95,
+           "cars_stable_outside": [c["count"] for c in groups["stable_outside_range"]],
+           "median_outside_pct": stat("stable_outside_range", "median"),
+           "p95_outside_pct": stat("stable_outside_range", "p95"),
+           "cars_unstable": [u["controllers"][n]["unstable"] for n in names]}, fig)
 
 
 def estimation_figures(g: Gallery, cfg, est):
@@ -344,12 +373,13 @@ def estimation_figures(g: Gallery, cfg, est):
     rows = sorted((r for r in full["mismatch_map"] if r["sensor_factor"] == 1.0), key=lambda r: r["mu"])
     mu = [r["mu"] for r in rows]
     fig, _ = lines(mu, {"Kalman": [r["kalman"] for r in rows], "observer": [r["luenberger"] for r in rows]},
-                   "true tire grip, share of nominal", "RMS error in lateral velocity [m/s]", marker="o")
+                   "tire cornering stiffness, share of nominal", "RMS error in lateral velocity [m/s]", marker="o")
     worse = [r["mu"] for r in rows if r["kalman"] > r["luenberger"]]
-    g.add("mismatch_error", "Estimation", "Error when the tires are not as modelled",
-          f"The Kalman filter's error grows fastest as grip falls and exceeds the observer's at a grip of "
+    g.add("mismatch_error", "Estimation", "Error when tire stiffness is not as modelled",
+          f"The Kalman filter's error grows fastest as tire stiffness falls and exceeds the observer's at a stiffness of "
           f"{', '.join(f'{m:g}' for m in worse)}: best for the assumed noise is not best for a wrong model.",
-          f"Nominal sensor noise, {len(full['map_seeds'])} records per point.",
+          f"Both axle stiffnesses scaled together; not a friction model. Nominal sensor noise, "
+          f"{len(full['map_seeds'])} records per point.",
           {"mu": mu, "kalman": [r["kalman"] for r in rows], "observer": [r["luenberger"] for r in rows]}, fig)
 
 

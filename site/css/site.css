@@ -162,3 +162,10 @@ details.panel { margin: 12px 0; }
 .files { padding: 0; list-style: none; }
 .files a { display: inline-flex; align-items: center; min-height: 44px; overflow-wrap: anywhere; }
 .files .note { margin-left: 8px; }
+
+.chart svg .band { fill: var(--bad); opacity: .16; }
+.legend i.band-key { border-top: 0; height: .8em; width: 1.2em; background: color-mix(in srgb, var(--bad) 30%, transparent); }
+.eyebrow { font-family: var(--font-num); font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 .5rem; }
+.hero figure { margin: 0; }
+.hero img { display: block; width: 100%; height: auto; border-radius: 4px; }
+.hero + h2, .cards + h2 { margin-top: 2rem; }

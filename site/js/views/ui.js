@@ -2,8 +2,8 @@
 export const $ = (id) => document.getElementById(id);
 export const DEG = Math.PI / 180;
 export const NAMES = {
-  feedforward: "Feedforward", yaw_damping: "Yaw damping", state_feedback: "State feedback", yaw_pi: "Yaw-rate PI",
-  integral_state_feedback: "Integral state feedback", observer_integral: "Observer integral",
+  feedforward: "Feedforward", yaw_damping: "Yaw damping", state_feedback: "State feedback (vy measured)", yaw_pi: "Yaw-rate PI",
+  integral_state_feedback: "Integral state feedback (vy measured)", observer_integral: "Observer integral",
   observer_estimated_integral: "Observer, estimated integral", observer_known_torque: "Observer, known torque",
 };
 

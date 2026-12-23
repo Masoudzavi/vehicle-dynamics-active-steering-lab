@@ -63,7 +63,7 @@ export default {
     ${f.singularSpeed.toFixed(2)} m/s the model is still reachable on paper but steering some directions costs a
     great deal of input. A determinant or a condition number also changes when you change units, although the
     rank does not. Compare such numbers only after scaling the states to sizes that matter.</p>`,
-  source: "Vehicle dynamics report, §2.1–2.2",
+  source: "Original vehicle dynamics study, §2.1–2.2",
   mistakes: ["Reading a small determinant as “nearly unreachable”. Its size depends on the units; a scaled "
       + "Gramian is needed to compare conditioning.",
   "Believing that one input can only move one state. Away from the singular speed, steering reaches both.",

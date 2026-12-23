@@ -2,6 +2,8 @@ import { abscissa, assemble, runLinear, suite } from "../core/control.js";
 import { eigenvalues } from "../core/linalg.js";
 import { metrics } from "../core/metrics.js";
 import { envelope } from "../core/model.js";
+import { exportButtons } from "../views/export.js";
+import { record as runRecord } from "../core/export.js";
 import { locus } from "../views/locus.js";
 import { chart } from "../views/plot.js";
 import { fail, load, shell } from "../views/shell.js";
@@ -12,16 +14,18 @@ shell();
 try {
   const [data, studies] = await Promise.all([load("model"), load("studies")]);
   const controllers = suite(data);
+  let current = null;
   const unique = (rows, key) => [...new Set(rows.map((r) => r[key]))].sort((a, b) => a - b);
   const mapped = [...new Set(studies.stiffness.map((r) => r.controller))];
   const times = (v) => `× ${v.toFixed(2)}`;
 
   table($("monte"), [
-    [`${studies.uncertainty.samples} sampled cars`, "Within range", "Outside range", "Unstable",
-      "Push peak, median [%]", "95th percentile [%]"],
-    ...Object.entries(studies.uncertainty.controllers).map(([name, u]) => [NAMES[name] ?? name, String(u.valid),
-      String(u.outside_envelope + u.reference_outside_envelope), String(u.unstable),
-      u.torque_peak_pct.median.toFixed(1), u.torque_peak_pct.p95.toFixed(1)]),
+    [`${studies.uncertainty.samples} sampled cars`, "Within range: cars", "median [%]", "95th percentile [%]",
+      "Stable, outside range: cars", "median [%]", "95th percentile [%]", "Unstable: cars"],
+    ...Object.entries(studies.uncertainty.controllers).map(([name, u]) => [NAMES[name] ?? name,
+      ...[u.within_range, u.stable_outside_range].flatMap((g) => [String(g.count),
+        g.count ? g.torque_peak_pct.median.toFixed(1) : "–", g.count ? g.torque_peak_pct.p95.toFixed(1) : "–"]),
+      String(u.unstable)]),
   ]);
 
   form($("controls"), [
@@ -40,19 +44,27 @@ try {
     const run = growth < 0 ? runLinear(p, u.v, 1, c, experiment) : null;
     const flags = run && envelope(p, data.envelope, u.v, 1, run.vy, run.r, run.delta);
     const m = run && metrics(run, experiment);
+    const outside = Boolean(flags && (flags.slipExceeded || flags.ayExceeded));
 
     if (!run) {
       status("bad", "Unstable", `An error grows by a factor of e every ${(1 / growth).toFixed(2)} s.`);
-    } else if (flags.slipExceeded || flags.ayExceeded) {
+    } else if (outside) {
       status("warn", "Stable, outside the model's range", "The loop converges, but it asks for more slip or lateral "
         + "acceleration than the linear tire assumption allows.");
     } else {
       status("ok", "Stable and within range", "For this one case the loop converges inside the model's assumed "
         + "limits. That says nothing about other cars or about a real one.");
     }
+    current = runRecord({
+      lab: "robustness", version: data.version, settings: u,
+      model: { vehicle: p, speed_mps: u.v, envelope: data.envelope }, law: { [u.name]: c },
+      validity: !run ? "unstable" : outside ? "outside model range" : "within model range",
+      metrics: { growth_rate_per_s: growth, ...(m ?? {}) },
+      signals: run ? { t_s: run.t, r_radps: run.r, vy_mps: run.vy, steer_rad: run.delta } : {},
+    });
     readouts($("readouts"), [
       ["Slowest decay rate [1/s]", run ? (-growth).toFixed(2) : "grows"],
-      ["Push peak [%]", m ? m.torque_peak_pct.toFixed(1) : "–"],
+      [outside ? "Peak yaw-rate error, outside range [%]" : "Peak yaw-rate error [%]", m ? m.torque_peak_pct.toFixed(1) : "–"],
       ["Error at the end [%]", m ? m.final_error_pct.toFixed(1) : "–"],
       ["Largest steering [°]", m ? m.peak_steer_deg.toFixed(2) : "–"],
     ]);
@@ -64,7 +76,8 @@ try {
 
     const rows = studies.stiffness.filter((r) => r.controller === u.name && r.v_mps === Number(u.map));
     heatmap($("grid"), {
-      caption: `${NAMES[u.name]} at ${u.map} m/s. “unstable” and “range” replace the number where it has no meaning. `
+      caption: `${NAMES[u.name]} at ${u.map} m/s, gains fixed at the 30 m/s design. Peak yaw-rate error [%]. `
+        + "“unstable” diverges; “range” is stable but outside the model's range; “ref.” means the reference itself is outside it. "
         + "The outlined cell is the stiffness chosen on the left.",
       rowName: "rear", columnName: "front", rows: unique(rows, "cr"), columns: unique(rows, "cf"),
       cell: (cr, cf) => {
@@ -72,27 +85,39 @@ try {
         if (!found) return null;
         const marked = Math.abs(cr - u.cr) < 0.01 && Math.abs(cf - u.cf) < 0.01;
         if (found.status === "unstable") return { text: "unstable", state: "bad", marked };
-        if (found.status !== "valid") return { text: "range", state: "warn", marked };
+        if (found.status !== "valid") {
+          return { text: found.status === "outside_envelope" ? "range" : "ref.", state: "warn", marked };
+        }
         return { text: found.torque_peak_pct.toFixed(0), value: found.torque_peak_pct, marked };
       },
     });
 
     const sweep = studies.speed.filter((r) => r.controller === u.name);
     const speeds = unique(sweep, "v_mps");
-    const line = (design) => speeds.map((v) => {
-      const found = sweep.find((r) => r.design === design && r.v_mps === v);
-      return found && found.status !== "unstable" ? found.torque_peak_pct : null;
+    const at = (design, v) => sweep.find((r) => r.design === design && r.v_mps === v);
+    // only a case inside the model's range is drawn as a line; a stable case outside it is a hollow point
+    const line = (design, inside) => speeds.map((v) => {
+      const found = at(design, v);
+      return found && found.status !== "unstable" && (found.status === "valid") === inside
+        ? found.torque_peak_pct : null;
     });
-    chart($("chart-speed"), { title: "Push peak against speed", unit: "%", t: speeds, xName: "speed", xUnit: "m/s",
-      series: [{ name: "one fixed design", values: line("fixed") },
-        { name: "redesigned at each speed", values: line("redesigned") }] });
+    const bands = speeds.filter((v) => at("fixed", v)?.status === "unstable")
+      .map((v) => ({ from: v - 1.25, to: v + 1.25 }));
+    const series = [["fixed", "one fixed design", "var(--s1)", ""], ["redesigned", "redesigned at each speed",
+      "var(--s2)", "7 3"]].flatMap(([design, name, color, dash]) => [
+      { name: `${name}, within range`, values: line(design, true), color, dash, markers: "solid" },
+      { name: `${name}, stable but outside range`, values: line(design, false), color, markers: "hollow" },
+    ]).filter((s) => s.values.some((v) => v !== null));
+    chart($("chart-speed"), { title: "Peak yaw-rate error against speed", unit: "%", t: speeds, xName: "speed",
+      xUnit: "m/s", series, bands, bandName: "fixed design unstable" });
     if (run) {
-      chart($("chart-r"), { title: "Yaw rate, this car", unit: "°/s", t: run.t, reference: experiment.reference / DEG,
+      chart($("chart-r"), { title: outside ? "Yaw rate, this car (outside the model's range)" : "Yaw rate, this car", unit: "°/s", t: run.t, reference: experiment.reference / DEG,
         series: [{ name: "yaw rate", values: Array.from(run.r, (x) => x / DEG) }] });
     } else {
       $("chart-r").textContent = "No response is drawn for an unstable loop.";
     }
   });
+  exportButtons($("controls"), () => current);
 } catch (error) {
   fail(error);
 }

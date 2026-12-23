@@ -61,12 +61,19 @@ The gates keep their status; the fit is reported beside them.
 
 ## 6. Environments
 
-| Environment | State |
-| --- | --- |
-| Windows, Python 3.12 | full test suite run, including a clean install from the lock file |
-| Windows and Linux, Python 3.11 | lock file resolves; **not executed** |
-| Linux, Python 3.12 | lock file resolves; **not executed** |
-| GitHub Actions workflow | written (`.github/workflows/ci.yml`); **never run**, there is no remote |
+When this report was written only Windows with Python 3.12 had run. Status since:
+
+Hosted CI (GitHub Actions, private repository) at revision `630020b`:
+
+| Where | Passed | Skipped | Failed |
+| --- | ---: | ---: | ---: |
+| Ubuntu, Python 3.11 | 122 | 2 | 0 |
+| Ubuntu, Python 3.12 | 122 | 2 | 0 |
+| Windows, Python 3.11 | 122 | 2 | 0 |
+| Windows, Python 3.12 | 122 | 2 | 0 |
+
+Both skips are the private-identifier scans, which ran without their pattern. Later revisions have not run in
+CI; see the [release candidate report](FINAL_RELEASE_CANDIDATE_REPORT.md).
 
 ## 7. Known limitations
 
@@ -82,5 +89,5 @@ The gates keep their status; the fit is reported beside them.
 ## 8. Readiness for P3
 
 The scientific core is ready to carry a site: one tested implementation, declared protocols and generated
-data. Before publication, not before P3, three things remain: run the CI matrix, decide whether to check
-the historical scripts in MATLAB, and have the assumed values reviewed.
+data. Before publication, not before P3, two things remain: decide whether to check the historical scripts in
+MATLAB, and have the assumed values reviewed. The CI matrix has since run (section 6).

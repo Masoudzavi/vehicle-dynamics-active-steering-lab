@@ -86,6 +86,8 @@ def metrics(cfg: Config, run: dict, settings: dict, mu: float = 1.0) -> dict:
         "recovery_s": None if recovered is None else max(0.0, recovered - onset),
         "final_error_pct": float(abs(error[-1]) / ref * 100),
         "peak_steer_deg": float(np.degrees(np.abs(delta).max())),
+        # the command jumps at t = 0 when the reference steps; no actuator can follow that, so it is kept apart
+        "initial_steer_step_deg": float(np.degrees(abs(delta[0]))),
         "peak_steer_rate_degps": float(np.degrees(np.abs(np.diff(delta)).max() / dt)),
         "rms_steer_deg": float(np.degrees(np.sqrt(np.mean(delta**2)))),
         "steer_sign_changes": int(np.count_nonzero(np.diff(nonzero))),

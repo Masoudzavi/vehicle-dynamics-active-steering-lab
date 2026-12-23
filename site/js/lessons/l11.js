@@ -2,7 +2,7 @@ import { runSampled, suite } from "../core/control.js";
 import { metrics } from "../core/metrics.js";
 import { chart } from "../views/plot.js";
 import { DEG, form, NAMES, readouts } from "../views/ui.js";
-import { outputs, times } from "./parts.js";
+import { outputs, outsideRange, times } from "./parts.js";
 import { tex } from "./tex.js";
 
 export default {
@@ -44,7 +44,8 @@ export default {
       chart(side, { title: "Lateral velocity", unit: "m/s", t: run.t,
         series: [{ name: "true", values: run.vy }, { name: "estimate", values: run.vyHat }] });
       readouts(values, [
-        ["Push peak [%]", m.torque_peak_pct.toFixed(1)],
+        ["Peak yaw-rate error [%]", m.torque_peak_pct.toFixed(1)],
+        ["Model range", outsideRange(data, p, run) ? "outside" : "within"],
         ["Yaw error at the end [%]", m.final_error_pct.toFixed(1)],
         ["Estimate error at the end [m/s]", (run.vy.at(-1) - run.vyHat.at(-1)).toFixed(3)],
       ]);
@@ -62,7 +63,7 @@ export default {
     needs its own margin check.</p>
     <p>This project's state feedback was designed by pole placement, not LQR, so even the full-state loop has no
     guaranteed margins; its margins were computed.</p>`,
-  source: "Active steering report, §3.1–3.4",
+  source: "Original active steering study, §3.1–3.4",
   mistakes: ["Quoting separation when the observer is told the command while the actuator is at a limit.",
     "Integrating the estimated yaw rate and expecting zero offset under a disturbance.",
     "Reading good nominal poles as robustness. Margins at the steering input must be computed for this loop."],

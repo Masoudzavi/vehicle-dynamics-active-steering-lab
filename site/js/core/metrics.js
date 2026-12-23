@@ -26,5 +26,8 @@ export function metrics(run, experiment) {
     recovery_s: recovered === null ? null : Math.max(0, recovered - onset),
     final_error_pct: (Math.abs(error[error.length - 1]) / ref) * 100,
     peak_steer_deg: (Math.max(...Array.from(delta, Math.abs)) * 180) / Math.PI,
+    initial_steer_step_deg: (Math.abs(delta[0]) * 180) / Math.PI,
+    peak_steer_rate_degps: (delta.reduce((m, v, k) => (k ? Math.max(m, Math.abs(v - delta[k - 1])) : m), 0)
+      / (t[1] - t[0]) * 180) / Math.PI,
   };
 }

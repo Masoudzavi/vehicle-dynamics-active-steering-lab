@@ -61,7 +61,7 @@ export default {
     that is assumed constant. That larger system is still observable from the yaw rate here, so the observer can
     find all three. The price is another state to tune and more noise in the estimates. This project does not
     build it; it is the natural next step.</p>`,
-  source: "Active steering report, §2.1–2.3 and §2.10",
+  source: "Original active steering study, §2.1–2.3 and §2.10",
   mistakes: ["Getting the sign of the innovation term wrong. The error then grows instead of decaying.",
     "Testing an estimator with the same initial state as the plant and no disturbance. The error is zero by "
       + "construction and proves nothing.",

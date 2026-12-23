@@ -62,7 +62,7 @@ export default {
     with zero mean. A lasting mean or a pattern is evidence that the model is wrong, for example that an unknown
     moment is acting. Watching the innovation is often more useful in practice than the covariance, which only
     repeats what was assumed.</p>`,
-  source: "Active steering report, §2.4–2.5 and §2.7",
+  source: "Original active steering study, §2.4–2.5 and §2.7",
   mistakes: ["Treating a sensor standard deviation as a variance, or a continuous intensity as a sampled "
       + "covariance.",
     "Judging two estimators from one noise record.",

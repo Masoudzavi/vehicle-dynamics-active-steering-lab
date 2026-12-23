@@ -19,9 +19,9 @@ export default {
     <p>With a<sub>y</sub> = v²/R and r = v/R the yaw-rate gain is</p>
     ${tex("\\frac{r}{\\delta} = \\frac{v}{L + K v^2}")}
     <p>For positive K the gain peaks at the <em>characteristic speed</em> √(L/K). For negative K the
-    denominator reaches zero at the <em>critical speed</em> √(−L/K), beyond which the car is unstable. A wet
-    road that scales both stiffnesses by the same factor μ divides K by μ: the sign does not change. Losing
-    grip at one axle only can change it.</p>`,
+    denominator reaches zero at the <em>critical speed</em> √(−L/K), beyond which the car is unstable. Scaling
+    both stiffnesses by the same factor μ (not a friction law) divides K by μ: the sign does not change. Losing
+    the stiffness of one axle relative to the other can change it.</p>`,
   code: ["js/lessons/facts.js: understeer()", "src/vdlab/properties.py: understeer_gradient(), yaw_gain_from_gradient()"],
   example: "lesson6.py",
   demo(box, data) {
@@ -49,7 +49,7 @@ export default {
     characteristic speed: ${f.characteristicSpeed.toFixed(1)} m/s here, with a gain of
     ${f.peakYawGain.toFixed(2)} 1/s. The driver gets the most rotation per degree there and less on either side.
     A speed-dependent steering ratio is one way to flatten this curve.</p>`,
-  source: "Vehicle dynamics report, §4.1 and §5.1–5.2",
+  source: "Original vehicle dynamics study, §4.1 and §5.1–5.2",
   mistakes: ["Judging handling from the sign of the steady lateral velocity. That crossing is geometric and is "
       + "not the understeer gradient.",
   "Saying that a wet road causes oversteer in this model. Scaling both axles equally cannot.",

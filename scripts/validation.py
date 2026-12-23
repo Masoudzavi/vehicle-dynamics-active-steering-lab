@@ -167,6 +167,14 @@ def uncertainty(cfg, s, suite):
             summary[key] = {"median": float(np.median(values)), "p95": float(np.percentile(values, 95)),
                             "max": float(values.max())}
         summary["settled"] = sum(not r["not_settled"] for r in stable)
+        # the statistics above mix both groups and are kept for traceability; these two keep them apart
+        for group, rows in (("within_range", [r for r in stable if r["status"] == "valid"]),
+                            ("stable_outside_range", [r for r in stable if r["status"] != "valid"])):
+            summary[group] = {"count": len(rows), "settled": sum(not r["not_settled"] for r in rows)}
+            for key in ("torque_peak_pct", "steady_error_pct", "peak_steer_deg"):
+                values = np.array([r[key] for r in rows])
+                summary[group][key] = {"median": float(np.median(values)), "p95": float(np.percentile(values, 95)),
+                                       "max": float(values.max())} if rows else None
         out["controllers"][name] = summary
     return out
 
@@ -304,10 +312,13 @@ def figures(plt, save, base, s, bench, lim, speed, maps, est_out):
     fig, ax = plt.subplots(figsize=(7, 4))
     for name, marker in (("yaw_pi", "o"), ("integral_state_feedback", "s"), ("observer_integral", "^")):
         rows = [r for r in bench["tradeoff"] if r["controller"] == name]
-        ax.plot([r["peak_steer_deg"] for r in rows], [r["torque_peak_pct"] for r in rows], marker=marker,
-                markersize=5, label=SHORT[name])
-    ax.set(xlabel="peak steering [deg]", ylabel="torque peak [% of reference]",
-           title="Disturbance rejection against steering used, design parameter swept")
+        line, = ax.plot([r["peak_steer_deg"] for r in rows], [r["torque_peak_pct"] for r in rows], marker=marker,
+                        markersize=5, label=SHORT[name])
+        outside = [r for r in rows if r["envelope_exceeded"]]
+        ax.plot([r["peak_steer_deg"] for r in outside], [r["torque_peak_pct"] for r in outside], marker=marker,
+                markersize=6, linestyle="none", markerfacecolor="white", markeredgecolor=line.get_color())
+    ax.set(xlabel="peak steering [deg]", ylabel="peak yaw-rate error [% of reference]",
+           title="Disturbance error against steering used (hollow: outside the model range)")
     ax.grid(alpha=0.3)
     ax.legend()
     fig.tight_layout()
@@ -329,7 +340,7 @@ def figures(plt, save, base, s, bench, lim, speed, maps, est_out):
     for ax in axes[1]:
         ax.set_xlabel("speed [m/s]")
     for ax in axes[:, 0]:
-        ax.set_ylabel("torque peak [%]")
+        ax.set_ylabel("peak yaw-rate error [%]")
     fig.suptitle("Speed sweep (grey: fixed-gain case unstable or outside the linear-model envelope)")
     fig.tight_layout()
     save(fig, base / "speed_sweep.svg")
@@ -346,7 +357,7 @@ def figures(plt, save, base, s, bench, lim, speed, maps, est_out):
                      for i, cr in enumerate(values) for j, cf in enumerate(values)}
             mesh = heat(plt, ax, values, values, grid, SHORT[name], "front stiffness factor",
                         "rear stiffness factor", marks, vmax=40)
-            fig.colorbar(mesh, ax=ax, label="torque peak [%], clipped at 40")
+            fig.colorbar(mesh, ax=ax, label="peak yaw-rate error [%], clipped at 40")
         fig.suptitle(f"{v:g} m/s. U unstable, E outside envelope, R reference infeasible, * open loop unstable")
         fig.tight_layout()
         save(fig, base / f"stiffness_map_{v:g}.svg")
@@ -359,8 +370,8 @@ def figures(plt, save, base, s, bench, lim, speed, maps, est_out):
         marks = {(i, j): "N" for i, a in enumerate(angles) for j, r in enumerate(rates) if not cells[a, r]["settled"]}
         mesh = heat(plt, ax, rates, angles, grid, SHORT[name], "rate limit [deg/s]", "angle limit [deg]",
                     marks, vmax=45)
-        fig.colorbar(mesh, ax=ax, label="torque peak [%]")
-    fig.suptitle("Actuator limits (N: never settles in the 5 s horizon)")
+        fig.colorbar(mesh, ax=ax, label="peak yaw-rate error [%]")
+    fig.suptitle("Actuator limits (N: not settled within the 5 s simulation horizon)")
     fig.tight_layout()
     save(fig, base / "actuator_map.svg")
 
@@ -400,23 +411,26 @@ def benchmark_report(bench):
         "| Metric | Definition |", "| --- | --- |",
         f"| settling [s] | last time in the tracking window at which abs(r - ref) leaves {p['band'] * 100:g} % of ref |",
         "| overshoot [%] | max(r - ref) in the tracking window, over ref |",
-        "| torque peak [%] | max abs(r - ref) in the disturbance window, over ref. It is the error peak, not the yaw-rate peak |",
-        "| recovery [s] | time from onset until abs(r - ref) stays inside the band; dash if never |",
+        "| peak error [%] | max abs(r - ref) in the disturbance window, over ref: the yaw-rate tracking error, not the applied torque |",
+        "| recovery [s] | time from onset until abs(r - ref) stays inside the band; dash if not recovered within the simulation horizon |",
         "| final error [%] | abs(r - ref) at the last sample, over ref |",
         "| steady error [%] | the same as t tends to infinity, solved algebraically |",
         "| IAE [mrad] | integral of abs(r - ref) over the window |",
         "| peak steer [deg] | max abs steering |", "| RMS steer [deg] | root mean square over the horizon |",
-        "| total variation [deg] | sum of abs steering increments, including the first |"]
+        "| total variation [deg] | sum of abs steering increments, including the first |",
+        "| jump at t = 0 [deg] | size of the instantaneous command step when the reference steps. An ideal command; no actuator can follow it |",
+        "| peak rate after t = 0 [deg/s] | largest sample-to-sample change over the time step, excluding that jump; a numerical value of the ideal command, not a rate-limited response |"]
     track = table(["controller", "measures", "settling [s]", "overshoot [%]", "IAE [mrad]"],
                   [[SHORT[n], MEASURES[n], fmt(r["settling_s"]), fmt(r["tracking_overshoot_pct"]),
                     fmt(1000 * r["iae_tracking"])] for n, r in rows.items()])
-    disturb = table(["controller", "torque peak [%]", "recovery [s]", "final error [%]", "steady error [%]",
+    disturb = table(["controller", "peak error [%]", "recovery [s]", "final error [%]", "steady error [%]",
                      "IAE [mrad]"],
                     [[SHORT[n], fmt(r["torque_peak_pct"]), fmt(r["recovery_s"]), fmt(round(r["final_error_pct"], 3)),
                       fmt(round(r["steady_error_pct"], 3)), fmt(1000 * r["iae_disturbance"])] for n, r in rows.items()])
-    effort = table(["controller", "peak steer [deg]", "peak rate [deg/s]", "RMS steer [deg]",
-                    "total variation [deg]"],
-                   [[SHORT[n], fmt(r["peak_steer_deg"]), fmt(r["peak_steer_rate_degps"]), fmt(r["rms_steer_deg"]),
+    effort = table(["controller", "peak steer [deg]", "jump at t = 0 [deg]", "peak rate after t = 0 [deg/s]",
+                    "RMS steer [deg]", "total variation [deg]"],
+                   [[SHORT[n], fmt(r["peak_steer_deg"]), fmt(r["initial_steer_step_deg"]),
+                     fmt(r["peak_steer_rate_degps"]), fmt(r["rms_steer_deg"]),
                      fmt(r["steer_total_variation_deg"])] for n, r in rows.items()])
     noise = table(["law", "steering std from yaw noise [deg]"],
                   [[k, "unstable" if v is None else fmt(v)] for k, v in bench["steering_noise_std_deg"].items()])
@@ -434,23 +448,24 @@ def benchmark_report(bench):
         return [r for r in bench["tradeoff"] if r["controller"] == name]
 
     best_ideal = min(sweep_rows("integral_state_feedback"), key=lambda r: r["torque_peak_pct"])
-    far_pi = min(sweep_rows("yaw_pi"), key=lambda r: r["torque_peak_pct"])
+    far_pi = min((r for r in sweep_rows("yaw_pi") if not r["envelope_exceeded"]), key=lambda r: r["torque_peak_pct"])
     fast_obs = max(sweep_rows("observer_integral"), key=lambda r: r["parameter"])
     reading = [
-        f"- Yaw PI has the lowest torque peak ({fmt(rows['yaw_pi']['torque_peak_pct'])} %) and uses "
+        f"- Yaw PI has the lowest peak error ({fmt(rows['yaw_pi']['torque_peak_pct'])} %) and uses "
         f"{fmt(rows['yaw_pi']['peak_steer_deg'] / obs['peak_steer_deg'], 2)} times the peak steering of the "
         "observer-based law. The ranking at one design point is not a ranking of the structures: the trade-off "
         "figure sweeps each design parameter.",
-        f"- The observer-based law has a smaller torque peak than the ideal full-state law "
+        f"- The observer-based law has a smaller peak error than the ideal full-state law "
         f"({fmt(obs['torque_peak_pct'])} % against {fmt(ideal['torque_peak_pct'])} %). This is not an advantage of "
         f"estimating. The unknown torque biases the vy estimate by {fmt(bias['vy_error_end_mps'])} m/s, and through "
         f"the vy gain that bias adds {fmt(abs(bias['steer_offset_deg']), 2)} deg of counter-steer. It is a property "
         "of this gain set and this disturbance.",
         "- The trade-off sweep qualifies the design point. Making all full-state poles faster, the ideal law reaches "
         f"{fmt(best_ideal['torque_peak_pct'])} % with {fmt(best_ideal['peak_steer_deg'])} deg of peak steering, while "
-        f"the yaw PI needs {fmt(far_pi['peak_steer_deg'])} deg to reach {fmt(far_pi['torque_peak_pct'])} %.",
-        f"- The observer-based law does not follow: at {fmt(fast_obs['parameter'])} times the design poles its torque "
-        f"peak is {fmt(fast_obs['torque_peak_pct'])} %, while an observer told the torque matches the ideal law. The "
+        f"the yaw PI needs {fmt(far_pi['peak_steer_deg'])} deg to reach {fmt(far_pi['torque_peak_pct'])} % "
+        "(its faster settings leave the model range and are not quoted).",
+        f"- The observer-based law does not follow: at {fmt(fast_obs['parameter'])} times the design poles its peak "
+        f"error is {fmt(fast_obs['torque_peak_pct'])} %, while an observer told the torque matches the ideal law. The "
         "gap is estimation error from the unknown torque, amplified by much larger gains.",
         "- Laws without integral action keep a permanent error under constant torque; that is structural.",
         "- Comparisons with the two laws that read vy are comparisons with a sensor the study does not have."]
@@ -533,7 +548,7 @@ def robustness_report(s, speed, sweeps, maps, unc, lim, boundary):
     findings = [
         f"- State feedback with prefilter is the weak case: with fixed gains it is unstable above {boundary:.2f} m/s "
         f"(root-solved) and unstable in {unc['controllers']['state_feedback']['unstable']} of {unc['samples']} random draws.",
-        "- Front stiffness moves the observer-based torque peak most "
+        "- Front stiffness moves the observer-based peak error most "
         f"({span('cf', 'observer_integral')}); it scales the control effectiveness. Rear stiffness "
         f"({span('cr', 'observer_integral')}) matters much less for the integral laws.",
         "- Without integral action, a soft rear axle is the dangerous direction: it moves the plant towards "
@@ -545,24 +560,34 @@ def robustness_report(s, speed, sweeps, maps, unc, lim, boundary):
         "unless a column says otherwise.", "## Where performance deteriorates", findings, "## Validity rules", validity,
         "## Speed, 5 to 60 m/s", table(header + ["unstable at [m/s]", "first non-valid speed"], speed_rows),
         "![Speed sweep](../p2_1/speed_sweep.svg)",
-        "## One parameter at a time", table(["parameter", "controller", "torque peak range [%]", "unstable cases",
+        "## One parameter at a time", table(["parameter", "controller", "peak error range [%]", "unstable cases",
                                              "stable but not valid"], sweep_rows),
         "## Front against rear stiffness", table(["speed [m/s]"] + header + ["open loop unstable"], map_rows),
         "![30 m/s](../p2_1/stiffness_map_30.svg)", "![50 m/s](../p2_1/stiffness_map_50.svg)",
         "## Random parameter uncertainty",
         f"{unc['samples']} uniform draws, seed {unc['seed']}: stiffnesses +/-30 %, mass and inertia +/-15 %. "
-        "This is a sample of an assumed box, not a probability statement about real vehicles.",
+        "This is a sample of an assumed box, not a probability statement about real vehicles. Each controller has a "
+        "different set of cars inside the model range, so the within-range figures are not a like-for-like ranking.",
+        "### Within the model range, and stable but outside it",
+        table(["controller", "within range, cars", "median [%]", "p95 [%]", "outside range, cars", "median [%]",
+               "p95 [%]", "unstable"],
+              [[SHORT[n], f"{u['within_range']['count']} of {unc['samples']}",
+                *[fmt(u["within_range"]["torque_peak_pct"][k]) if u["within_range"]["count"] else "-" for k in ("median", "p95")],
+                f"{u['stable_outside_range']['count']} of {unc['samples']}",
+                *[fmt(u["stable_outside_range"]["torque_peak_pct"][k]) if u["stable_outside_range"]["count"] else "-"
+                  for k in ("median", "p95")], str(u["unstable"])] for n, u in unc["controllers"].items()]),
+        "### All stable cases together, as first reported (both groups mixed)",
         table(["controller", "unstable", "settled", "peak median [%]", "peak p95 [%]", "peak max [%]",
                "steady error p95 [%]"], unc_rows),
-        "## Torque magnitude with the nominal actuator limits",
-        table(["torque [N m]", "controller", "torque peak [%]", "final error [%]", "saturated share",
+        "## Yaw-moment magnitude with the nominal actuator limits",
+        table(["torque [N m]", "controller", "peak error [%]", "final error [%]", "saturated share",
                "envelope exceeded"], torque_rows),
         "## Actuator limits", "![Actuator map](../p2_1/actuator_map.svg)",
         "## What the observer is fed during saturation",
         "Stress limits, observer-based law. Feeding the applied steering assumes the actuator position is measured.",
-        table(["torque [N m]", "observer fed", "max vy estimation error before torque [m/s]", "torque peak [%]",
+        table(["torque [N m]", "observer fed", "max vy estimation error before torque [m/s]", "peak error [%]",
                "final error [%]"], arch_rows),
-        "Feeding the command corrupts the estimate during saturation. The torque peak and final error are "
+        "Feeding the command corrupts the estimate during saturation. The peak error and final error are "
         "unchanged in these particular runs because the steering is held at its limit where it matters, so the "
         "corrupted estimate does not reach the output.")
 
@@ -576,13 +601,13 @@ def estimation_report(est_out):
     for scenario in dict.fromkeys(r["scenario"] for r in est_out["pole_scale"]):
         rows = [r for r in est_out["pole_scale"] if r["scenario"] == scenario]
         kalman = next(r for r in rows if r["estimator"] == "kalman")
-        course = next(r for r in rows if r["pole_scale"] == 1.0)
+        original = next(r for r in rows if r["pole_scale"] == 1.0)
         best = min((r for r in rows if r["estimator"] == "luenberger"), key=lambda r: r["rmse_vy"])
 
         def winner(a, b, key):
             return "Kalman" if a[key] < b[key] else "Luenberger"
 
-        conditions.append([scenario, winner(kalman, course, "rmse_vy"), winner(kalman, course, "rmse_r"),
+        conditions.append([scenario, winner(kalman, original, "rmse_vy"), winner(kalman, original, "rmse_r"),
                            winner(kalman, best, "rmse_vy"), fmt(best["pole_scale"])])
     setup = [
         "- Both estimators get the same steering and the same noisy yaw rate for every seed. Seeds are 0 to "
@@ -595,16 +620,16 @@ def estimation_report(est_out):
     return document(
         "State estimation: Luenberger and Kalman", "## Setup", setup,
         "## Which wins, by scenario",
-        table(["scenario", "vy: Kalman or course Luenberger", "r: Kalman or course Luenberger",
+        table(["scenario", "vy: Kalman or original-design Luenberger", "r: Kalman or original-design Luenberger",
                "vy: Kalman or best-tuned Luenberger", "best pole scale"], conditions),
-        "The course observer poles (-50, -60) are fast for a 100 Hz sensor. The sweep below shows how much of the "
+        "The observer poles of the original study (-50, -60) are fast for a 100 Hz sensor. The sweep below shows how much of the "
         "Kalman filter's advantage comes from that choice. A pole scale picked after seeing a scenario is an "
         "oracle bound, not a design rule.",
         "## Pole sweep", table(["scenario", "estimator", "pole scale", "RMSE vy [m/s]", "RMSE r [rad/s]",
                                 "bias vy", "bias r"], scale_rows),
         "## Initial state error",
         "The initial yaw-rate error stays at its configured value in every row. The steady-gain Kalman filter "
-        "converges more slowly than the course observer; the time-varying filter, given a declared initial "
+        "converges more slowly than the original-design observer; the time-varying filter, given a declared initial "
         "covariance, converges fastest but reacts hard to the first samples.", table(["initial vy error [m/s]", "estimator", "RMSE vy, first second",
                                          "peak error vy", "noise-free convergence [s]"], init_rows),
         "## Operating regions", "![Estimator maps](../p2_1/estimator_maps.svg)",

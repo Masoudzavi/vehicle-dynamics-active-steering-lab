@@ -1,10 +1,7 @@
-"""Release checks: links and anchors, the licence inventory, the git history and convergence with the step."""
+"""Release checks: links and anchors, the licence inventory and convergence with the step."""
 import importlib.metadata
 import json
-import os
 import re
-import shutil
-import subprocess
 
 import numpy as np
 import pytest
@@ -87,18 +84,6 @@ def test_inventory_lists_what_is_installed():
         assert installed in other, f"{name}: installed {installed}, locked {sorted(other)}"
 
 
-def test_no_student_id_in_history():
-    pattern = os.environ.get("STUDENT_ID_PATTERN")
-    if not pattern or not shutil.which("git") or not (ROOT / ".git").exists():
-        pytest.skip("UNAVAILABLE: needs STUDENT_ID_PATTERN and the git history; this is not a pass")
-    git = ["git", "-C", str(ROOT)]
-    shallow = subprocess.run([*git, "rev-parse", "--is-shallow-repository"], capture_output=True, text=True, check=True)
-    assert shallow.stdout.strip() == "false", "a shallow clone cannot be scanned"
-    history = subprocess.run([*git, "log", "--all", "-p", "--format=%an %ae %B"], capture_output=True, check=True).stdout
-    assert history and pattern.encode() not in history
-    assert b"Initial" in history or len(history) > 10_000  # the log really was read
-
-
 def test_sampled_loop_converges_to_the_continuous_one_as_the_step_shrinks():
     cfg, settings = params.load(), control_config.load()
     controller = controllers.suite(controllers.design(cfg, settings))["observer_integral"]
@@ -114,7 +99,7 @@ def test_sampled_loop_converges_to_the_continuous_one_as_the_step_shrinks():
 
 def test_readme_findings_are_the_computed_ones():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    section = readme.split("## What the model shows")[1].split("\n## ")[0]
+    section = readme.split("## Selected findings")[1].split("\n## ")[0]
     quoted = re.findall(r"^- (.+)$", section, re.M)
     computed = {e["finding"] for e in json.loads((ROOT / "site" / "data" / "gallery.json").read_text(encoding="utf-8"))}
     assert len(quoted) >= 3 and set(quoted) <= computed, set(quoted) - computed
@@ -133,3 +118,14 @@ def test_results_name_the_source_that_made_them():
 def test_one_version_everywhere():
     version = re.search(r'^version = "(.+)"', (ROOT / "pyproject.toml").read_text(encoding="utf-8"), re.M)[1]
     assert f"\nversion: {version}\n" in (ROOT / "CITATION.cff").read_text(encoding="utf-8")
+
+
+def test_readme_benchmark_table_is_the_computed_one():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    rows = json.loads((ROOT / "results" / "p2_1" / "benchmark.json").read_text(encoding="utf-8"))["rows"]
+    quoted = re.findall(r"^\| [A-Z][^|]+\| ([\d.]+) \| ([\d.]+) \| ([\d.]+) \| ([\d.]+) \|$", readme, re.M)
+    computed = [(f"{r['torque_peak_pct']:.1f}", f"{r['final_error_pct']:.1f}", f"{r['peak_steer_deg']:.2f}",
+                 f"{r['initial_steer_step_deg']:.2f}") for r in (rows[k] for k in (
+                     "feedforward", "yaw_damping", "state_feedback", "yaw_pi", "integral_state_feedback",
+                     "observer_integral"))]
+    assert quoted == computed

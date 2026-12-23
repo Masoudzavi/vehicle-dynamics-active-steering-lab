@@ -62,14 +62,12 @@ def test_pages_in_a_real_browser():
 
 
 def test_hero_is_current(tmp_path):
-    stored = ROOT / "docs" / "assets" / "hero.svg"
-    recorded = json.loads((ROOT / "results" / "environment.json").read_text(encoding="utf-8"))
-    if recorded["matplotlib"] != matplotlib.__version__:
-        pytest.skip("UNAVAILABLE: a different matplotlib draws different paths; this is not a pass")
+    sys.path.insert(0, str(ROOT / "scripts"))
     import hero
 
-    hero.build(tmp_path / "hero.svg")
-    assert (tmp_path / "hero.svg").read_bytes() == stored.read_bytes()
+    hero.build(tmp_path, bitmaps=False)
+    for stored in ("docs/assets/hero.svg", "site/assets/schematic.svg"):
+        assert (tmp_path / stored).read_bytes() == (ROOT / stored).read_bytes(), stored
 
 
 def test_pages_type_no_model_numbers():
@@ -129,7 +127,25 @@ def test_site_needs_nothing_from_the_internet():
     remote = re.compile(r"""(?:\b(?:src|href)=["']|url\(["']?|\bfrom ["']|\bfetch\(["'`])(?:https?:)?//""")
     for path in (ROOT / "site").rglob("*"):
         if path.suffix in {".html", ".css", ".js", ".svg", ".json"}:
-            assert not remote.search(path.read_text(encoding="utf-8")), path.name
+            # a canonical address is stated, never fetched
+            text = re.sub(r'<link rel="canonical"[^>]*>', "", path.read_text(encoding="utf-8"))
+            assert not remote.search(text), path.name
     assert remote.search('<script src="https://example.org/a.js">')
     for page in (ROOT / "site").glob("*.html"):
         assert 'src="js/file.js"' in page.read_text(encoding="utf-8"), page.name
+
+
+def test_publication_metadata_agrees_with_the_sitemap():
+    base = "https://masoudzavi.github.io/vehicle-dynamics-active-steering-lab/"
+    listed = set(re.findall(r"<loc>(.*?)</loc>", (ROOT / "site" / "sitemap.xml").read_text(encoding="utf-8")))
+    canonical, descriptions = set(), []
+    for page in (ROOT / "site").glob("*.html"):
+        text = page.read_text(encoding="utf-8")
+        url = re.search(r'<link rel="canonical" href="([^"]+)">', text)[1]
+        assert url == base + ("" if page.name == "index.html" else page.name)
+        assert f'<meta property="og:url" content="{url}">' in text and f'content="{base}assets/social.png"' in text
+        descriptions.append(re.search(r'<meta name="description" content="([^"]+)">', text)[1])
+        canonical.add(url)
+    assert canonical == listed and len(set(descriptions)) == len(descriptions)
+    assert (ROOT / "site" / "assets" / "social.png").is_file()
+    assert not (ROOT / ".github" / "workflows" / "pages.yml").exists()  # publication is not switched on

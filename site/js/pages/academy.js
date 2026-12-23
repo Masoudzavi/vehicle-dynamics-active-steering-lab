@@ -46,7 +46,7 @@ async function lesson(number, data, focus) {
       <details><summary>Show the solution</summary><p>${a}</p></details></li>`).join("")}</ol>
     <h2>In the code</h2><ul>${l.code.map((c) => `<li><code>${c}</code></li>`).join("")}</ul>
     <p>From the repository, with its requirements installed: <code>python site/examples/${l.example}</code></p><pre><code id="example"></code></pre>
-    <h2>Where it comes from</h2><p>${l.source}. The two reports are from the original study and are not published
+    <h2>Where it comes from</h2><p>${l.source}. The original technical reports are not published
       here; where the work on this site departs from them, the <a href="research.html#errata">errata</a> says why.</p>
     <nav class="pager" aria-label="Lessons">${step(number - 1, "Previous")}${step(number + 1, "Next")}</nav>
   </article>`;

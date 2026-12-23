@@ -1,4 +1,6 @@
 import { discretise, estimate, kalmanGain, luenbergerGain, record } from "../core/estimate.js";
+import { exportButtons } from "../views/export.js";
+import { record as runRecord } from "../core/export.js";
 import { chart } from "../views/plot.js";
 import { fail, load, shell } from "../views/shell.js";
 import { $, DEG, form, readouts, status, table } from "../views/ui.js";
@@ -9,13 +11,14 @@ try {
   const data = await load("model");
   const e = data.estimation;
   const times = (v) => `× ${v.toFixed(2)}`;
+  let current = null;
   form($("controls"), [
     { id: "sensor", label: "Sensor noise", min: 0.25, max: 4, step: 0.25, value: 1, format: times },
     { id: "process", label: "Random yaw moments", min: 0.25, max: 4, step: 0.25, value: 1, format: times },
     { id: "speed", label: "Observer speed", min: 0.1, max: 2, step: 0.05, value: 1, format: times },
     { id: "torque", label: "Unknown yaw moment step", min: 0, max: 2000, step: 100, value: e.torque_step,
       format: (v) => `${v} N·m` },
-    { id: "mu", label: "True tire grip", min: 0.5, max: 1, step: 0.05, value: 1, format: times },
+    { id: "mu", label: "True tire stiffness (both axles)", min: 0.5, max: 1, step: 0.05, value: 1, format: times },
     { id: "initialVy", label: "Starting side velocity, unknown to both", min: -1, max: 1, step: 0.1, value: 0,
       format: (v) => `${v.toFixed(1)} m/s` },
     { id: "seed", label: "Noise record", min: 0, max: 20, step: 1, value: 0, format: String },
@@ -44,6 +47,15 @@ try {
       ["Observer error, RMS [m/s]", l.toFixed(4)],
       ["Sensor noise, one sigma [°/s]", ((u.sensor * e.yaw_noise_std) / DEG).toFixed(3)],
     ]);
+    current = runRecord({
+      lab: "estimation", version: data.version, settings: u,
+      model: { vehicle: data.vehicle, speed_mps: v, sample_time_s: Ts, true_stiffness_multiplier: u.mu },
+      law: { kalman_gain: gains[0], observer_gain: gains[1] },
+      validity: unmodelled ? "estimators' model does not include what the car does" : "estimators' model matches the car",
+      metrics: { kalman_vy_rms_mps: k, observer_vy_rms_mps: l, from_s: e.statistics_from },
+      signals: { t_s: truth.t, steer_rad: truth.delta, r_measured_radps: truth.y, r_true_radps: truth.r,
+        vy_true_mps: truth.vy, vy_kalman_mps: kalman.map((s) => s[0]), vy_observer_mps: luenberger.map((s) => s[0]) },
+    });
     const column = (x) => x.map((s) => s[0]);
     const settled = (values) => values.filter((_, i) => truth.t[i] >= e.statistics_from);
     const mean = (values) => values.reduce((s, d) => s + d, 0) / values.length;
@@ -73,6 +85,7 @@ try {
     chart($("chart-delta"), { title: "Steering angle", unit: "°", t: truth.t,
       series: [{ name: "steering", values: truth.delta.map((x) => x / DEG) }] });
   });
+  exportButtons($("controls"), () => current);
 } catch (error) {
   fail(error);
 }

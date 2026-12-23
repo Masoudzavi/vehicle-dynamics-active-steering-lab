@@ -45,7 +45,7 @@
   "key": "tradeoff",
   "group": "Control",
   "title": "Rejection bought with steering",
-  "finding": "Yaw-rate PI keeps improving as it uses more steering, while the observer-based design turns back and reaches a 62 % push peak at 3 times its nominal pole speed.",
+  "finding": "Yaw-rate PI keeps reducing the error as it uses more steering (its fastest settings leave the model range), while the observer-based design turns back and reaches a peak yaw-rate error of 62 % at 3 times its nominal pole speed.",
   "settings": "30 m/s, reference 0.05 rad/s, 1000 N m yaw moment from 2 s. One design parameter swept per curve."
  },
  {
@@ -87,8 +87,8 @@
   "key": "random_cars",
   "group": "Robustness",
   "title": "Random vehicles",
-  "finding": "Across 300 sampled cars, the yaw-rate PI design has the lowest 95th-percentile push peak, 10.9 %.",
-  "settings": "Assumed parameter ranges, seed 2026, 30 m/s."
+  "finding": "Across 300 sampled cars, counting only those inside the model range, the yaw-rate PI design has the lowest 95th-percentile peak yaw-rate error, 10.9 % over 297 cars.",
+  "settings": "Assumed parameter ranges, seed 2026, gains fixed at 30 m/s. Each controller has its own set of cars inside the range, so this is not a like-for-like ranking."
  },
  {
   "key": "estimates",
@@ -107,8 +107,8 @@
  {
   "key": "mismatch_error",
   "group": "Estimation",
-  "title": "Error when the tires are not as modelled",
-  "finding": "The Kalman filter's error grows fastest as grip falls and exceeds the observer's at a grip of 0.7: best for the assumed noise is not best for a wrong model.",
-  "settings": "Nominal sensor noise, 10 records per point."
+  "title": "Error when tire stiffness is not as modelled",
+  "finding": "The Kalman filter's error grows fastest as tire stiffness falls and exceeds the observer's at a stiffness of 0.7: best for the assumed noise is not best for a wrong model.",
+  "settings": "Both axle stiffnesses scaled together; not a friction model. Nominal sensor noise, 10 records per point."
  }
 ]

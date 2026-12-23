@@ -1,6 +1,8 @@
 import { abscissa, redesign, runLinear, suite } from "../core/control.js";
 import { metrics } from "../core/metrics.js";
 import { envelope } from "../core/model.js";
+import { exportButtons } from "../views/export.js";
+import { record as runRecord } from "../core/export.js";
 import { chart } from "../views/plot.js";
 import { fail, load, shell } from "../views/shell.js";
 import { $, DEG, form, NAMES, status, table } from "../views/ui.js";
@@ -11,6 +13,7 @@ try {
   const data = await load("model");
   const options = Object.entries(NAMES);
   const times = (v) => `× ${v.toFixed(2)}`;
+  let current = null;
   form($("controls"), [
     { id: "a", label: "Controller A", options, value: "state_feedback" },
     { id: "b", label: "Controller B", options, value: "yaw_pi" },
@@ -22,7 +25,7 @@ try {
     { id: "cr", label: "Rear tire stiffness", min: 0.3, max: 1.3, step: 0.05, value: 1, format: times },
     { id: "kp", label: "PI proportional gain", min: 0.2, max: 3, step: 0.1, value: data.design.kp,
       format: (v) => v.toFixed(1) },
-    { id: "speedUp", label: "State-feedback pole speed", min: 0.5, max: 3, step: 0.1, value: 1, format: times },
+    { id: "speedUp", label: "State-feedback pole speed (observer unchanged)", min: 0.5, max: 3, step: 0.1, value: 1, format: times },
   ], (u) => {
     const controllers = suite(redesign(data, { kp: u.kp, speedUp: u.speedUp }));
     const p = { ...data.vehicle, cf: data.vehicle.cf * u.cf, cr: data.vehicle.cr * u.cr };
@@ -47,21 +50,34 @@ try {
       status("ok", "Within the model's range", "All selected loops are stable and stay inside the assumed limits.");
     }
 
+    const shown = runs.filter((r) => r.run);
+    current = shown.length ? runRecord({
+      lab: "control-studio", version: data.version, settings: u, model: { vehicle: p, speed_mps: u.v, envelope: data.envelope },
+      law: Object.fromEntries(runs.map((r) => [r.key, controllers[r.key]])),
+      validity: Object.fromEntries(runs.map((r) => [r.key, r.unstable ? "unstable" : r.outside ? "outside model range" : "within model range"])),
+      metrics: Object.fromEntries(shown.map((r) => [r.key, r.m])),
+      signals: { t_s: shown[0].run.t, ...Object.fromEntries(shown.flatMap((r) => [[`${r.key}_r_radps`, r.run.r],
+        [`${r.key}_vy_mps`, r.run.vy], [`${r.key}_steer_rad`, r.run.delta]])) },
+    }) : null;
     const cell = (r, value) => (r.unstable ? "unstable" : value(r.m));
     const fixed = (v, digits, none) => (v === null ? none : v.toFixed(digits));
     table($("metrics"), [
-      ["Measure", ...runs.map((r) => r.name)],
-      ["Settles to the reference [s]", ...runs.map((r) => cell(r, (m) => fixed(m.settling_s, 2, "not before the push")))],
+      ["Measure", ...runs.map((r) => (r.outside ? `${r.name} (outside range)` : r.name))],
+      ["Settles to the reference [s]", ...runs.map((r) => cell(r, (m) => fixed(m.settling_s, 2, "not settled before the push")))],
       ["Overshoot [%]", ...runs.map((r) => cell(r, (m) => m.tracking_overshoot_pct.toFixed(1)))],
-      ["Push peak [% of reference]", ...runs.map((r) => cell(r, (m) => m.torque_peak_pct.toFixed(1)))],
-      ["Recovery [s]", ...runs.map((r) => cell(r, (m) => fixed(m.recovery_s, 2, "never")))],
+      ["Peak yaw-rate error after the push [% of reference]", ...runs.map((r) => cell(r, (m) => m.torque_peak_pct.toFixed(1)))],
+      ["Recovery [s]", ...runs.map((r) => cell(r, (m) => fixed(m.recovery_s, 2, "not recovered within the simulation horizon")))],
       ["Error at the end [%]", ...runs.map((r) => cell(r, (m) => m.final_error_pct.toFixed(1)))],
       ["Largest steering [°]", ...runs.map((r) => cell(r, (m) => m.peak_steer_deg.toFixed(2)))],
+      ["Steering jump at t = 0 [°]", ...runs.map((r) => cell(r, (m) => m.initial_steer_step_deg.toFixed(2)))],
+      ["Peak steering rate after t = 0, sampled [°/s]",
+        ...runs.map((r) => cell(r, (m) => m.peak_steer_rate_degps.toFixed(1)))],
       ["Steering effort, RMS [°]", ...runs.map((r) => (r.unstable ? "unstable"
         : (Math.sqrt(r.run.delta.reduce((s, d) => s + d * d, 0) / r.run.delta.length) / DEG).toFixed(2)))],
     ]);
 
-    const drawn = runs.filter((r) => r.run);
+    const drawn = runs.filter((r) => r.run)
+      .map((r) => (r.outside ? { ...r, name: `${r.name}, outside range` } : r));
     const series = (pick) => drawn.map((r) => ({ name: r.name, values: Array.from(pick(r.run), (v) => v / DEG) }));
     if (drawn.length) {
       const t = drawn[0].run.t;
@@ -76,6 +92,7 @@ try {
       for (const id of ["chart-r", "chart-delta", "chart-vy", "chart-slip"]) $(id).textContent = "Every selected loop is unstable.";
     }
   });
+  exportButtons($("controls"), () => current);
 } catch (error) {
   fail(error);
 }

@@ -2,7 +2,6 @@ import { matrices } from "../core/model.js";
 import { pose, simulate, timeGrid } from "../core/sim.js";
 import { road } from "../views/road.js";
 import { fail, load, shell } from "../views/shell.js";
-import { magnification, tireState, vehicle } from "../views/vehicle.js";
 
 const DEG = Math.PI / 180;
 const [STEER, START, END, H] = [0.6 * DEG, 0.2, 4, 0.01];
@@ -19,20 +18,20 @@ try {
   const [vy, r] = simulate(A, [[B[0]], [B[1]]], H, t.length, (k) => [delta[k]]);
   const path = pose(v, vy, r, H);
   const last = t.length - 1;
-  const s = tireState(data.vehicle, v, vy[last], r[last], STEER);
   const found = (key) => gallery.find((e) => e.key === key);
   const card = (title, text, href, action) => `<section class="panel"><h3>${title}</h3><p>${text}</p>
     <a href="${href}">${action}</a></section>`;
 
   document.getElementById("content").innerHTML = `
+    <p class="eyebrow">Independent Engineering Project · 2026</p>
     <h1>What happens between a steering command and the motion of a vehicle?</h1>
-    <p class="lede">The front wheels turn, the tires slip and push sideways, and the car begins to rotate and drift.
-      This site follows that chain in a single-track model, then asks how feedback and state estimation change it.</p>
-    <p class="go"><a class="primary" href="drive.html">Open the Drive Lab</a><a href="academy.html">Start the
-      Academy</a><a href="research.html">See the findings</a></p>
+    <p class="lede">A reproducible engineering laboratory for lateral vehicle dynamics, active steering, feedback
+      control, robustness and state estimation, by Masoud Esmaeili, Mechatronics Engineer.</p>
+    <p class="go"><a class="primary" href="drive.html">Open the Drive Lab</a><a href="control.html">Compare
+      controllers</a><a href="research.html">See the findings</a></p>
     <div class="hero">
-      <section class="panel" aria-labelledby="car-title"><h2 id="car-title">The forces at the end of the turn</h2>
-        <div id="car"></div></section>
+      <figure class="panel"><img src="assets/schematic.svg" width="648" height="572"
+        alt="Top view of a single-track vehicle in a steady left turn with body and ground axes, velocity, slip angles, tire forces and yaw rate, above the yaw-rate and lateral-velocity responses to a steering step"></figure>
       <section class="panel" aria-labelledby="path-title"><h2 id="path-title">The path that steering step produces</h2>
         <canvas id="road" role="img" aria-label="Computed path of the car, top view, true to scale"></canvas>
         <p class="note">${v} m/s, a ${(STEER / DEG).toFixed(1)}° step at ${START} s, ${END} s of motion, drawn to
@@ -56,13 +55,7 @@ try {
     "robustness.html", "Robustness")}
     </div>`;
 
-  let peak = Math.max(STEER, Math.abs(s.directionFront), Math.abs(s.directionRear));
-  peak = Math.max(peak, Math.abs(s.sideslip));
-  redraw = () => {
-    road(document.getElementById("road"), path, last, STEER);
-    vehicle(document.getElementById("car"), { p: data.vehicle, v, vy: vy[last], r: r[last], delta: STEER,
-      scale: magnification(peak), forceScale: Math.max(Math.abs(s.forceFront), Math.abs(s.forceRear)) });
-  };
+  redraw = () => road(document.getElementById("road"), path, last, STEER);
   redraw();
 } catch (error) {
   fail(error);

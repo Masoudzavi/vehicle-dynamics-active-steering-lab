@@ -7,3 +7,15 @@ authors:
   - given-names: Masoud
     family-names: Esmaeili
 license: MIT
+abstract: "A reproducible engineering laboratory for lateral vehicle dynamics, active steering, feedback control, robustness and state estimation."
+keywords:
+  - vehicle dynamics
+  - active steering
+  - lateral vehicle control
+  - control systems
+  - state estimation
+  - Kalman filter
+  - Luenberger observer
+  - robustness
+  - mechatronics
+  - autonomous systems
