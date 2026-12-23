@@ -58,8 +58,10 @@ export default {
     ${f.knownPeakPct.toFixed(1)} %.</p>`,
   insight: () => `<p>Separation places the poles but promises no robustness. A full-state optimal
     regulator has guaranteed margins; add an estimator and the guarantee is gone (J. C. Doyle, "Guaranteed margins
-    for LQG regulators", IEEE Transactions on Automatic Control, 1978). Every observer-based design needs its own
-    margin check.</p>`,
+    for LQG regulators", IEEE Transactions on Automatic Control, 23(4), 756–757, 1978). Every observer-based design
+    needs its own margin check.</p>
+    <p>This project's state feedback was designed by pole placement, not LQR, so even the full-state loop has no
+    guaranteed margins; its margins were computed.</p>`,
   source: "Active steering report, §3.1–3.4",
   mistakes: ["Quoting separation when the observer is told the command while the actuator is at a limit.",
     "Integrating the estimated yaw rate and expecting zero offset under a disturbance.",

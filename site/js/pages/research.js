@@ -1,3 +1,5 @@
+import { matrices, poles } from "../core/model.js";
+import { singularSpeed } from "../lessons/facts.js";
 import { tex } from "../lessons/tex.js";
 import { fail, load, shell } from "../views/shell.js";
 
@@ -75,8 +77,18 @@ function replay(record) {
       <figcaption><p><strong>Historical replay.</strong> ${warning}</p></figcaption></figure>`).join("")}</div>`;
 }
 
-const errata = () => `<h2>Errata</h2>
-  <p>Problems found in the original study, and what the corrected work does instead. The replay keeps each of
+const GEMINI = `4<br><span class="note">header names Gemini AI as author</span>`;
+
+// The two numbers quoted below, computed from the nominal car rather than typed.
+function findingsInModel(model) {
+  const { A, B } = matrices(model.vehicle, model.nominal.v);
+  const unity = [[A[0][0] - B[0], A[0][1]], [A[1][0] - B[1], A[1][1]]];
+  return { singular: singularSpeed(model.vehicle), unityPole: Math.max(...poles(unity).map((z) => z.re)),
+    speed: model.nominal.v };
+}
+
+const errata = (found, record) => `<h2>Errata</h2>
+  <p>Problems found in the original scripts and reports, and what the corrected work does instead. The replay keeps each of
     them so that it can be inspected.</p>
   ${table("Original study", ["Script", "What it did", "Why that is a problem", "Corrected work"], [
     ["1", "Called the zero of the lateral-velocity gain neutral steer",
@@ -85,6 +97,12 @@ const errata = () => `<h2>Errata</h2>
       "The response has a zero, which the formula ignores", "Measures them on the simulated response"],
     ["1", "Reported a closed-loop damping that saturates at one",
       "The value stops describing the response once the poles are real", "Reports poles and step measures"],
+    ["1, report", "Gave a reachability determinant that is wrong",
+      `It hides that the steering cannot reach both states at ${found.singular.toFixed(3)} m/s`,
+      "Uses the correct determinant, a rank test and a scaled Gramian"],
+    ["1, report", "Stated that unity feedback on lateral velocity is stable",
+      `At ${found.speed} m/s that loop has a pole at +${found.unityPole.toFixed(2)}`,
+      "Computes the closed-loop poles"],
     ["2", "Counted settling at the first entry into the band", "The response can leave the band again",
       "Uses the last exit from the band"],
     ["2", "Compared open and closed loop with unmatched inputs", "The difference mixes two effects",
@@ -97,11 +115,15 @@ const errata = () => `<h2>Errata</h2>
       "Uses noise, unknown moments and wrong initial states"],
     ["3", "Ran a noisy helper that diverges with the saved gain and sign", "Its output is not a valid estimate",
       "One predictor form, checked for stability"],
-    ["4", "Gave the observer the true disturbance", "A real observer does not know it",
+    ["3", `Scaled the disturbance by ${record.s3_disturbance_scale} to match the peaks of a reference plot`,
+      "The input was tuned to a picture, not taken from a physical case", "States the yaw moment in N m"],
+    ["3, report", "Showed a bounded noisy-observer figure", "The saved code diverges and cannot produce it",
+      "The figure and the claim are not reused"],
+    [GEMINI, "Gave the observer the true disturbance", "A real observer does not know it",
       "Treats the moment as unknown and reports the bias"],
-    ["4", "Printed a recovery time of zero", "The measure did not measure recovery",
+    [GEMINI, "Printed a recovery time of zero", "The measure did not measure recovery",
       "Measures the return into the band"],
-    ["4", "Computed observer sensitivity with the wrong loop sign", "The curve is not the sensitivity of the loop",
+    [GEMINI, "Computed observer sensitivity with the wrong loop sign", "The curve is not the sensitivity of the loop",
       "Derives the return ratio of the implemented loop"]])}`;
 
 const downloads = (record) => `<h2>Downloads</h2>
@@ -113,8 +135,8 @@ const downloads = (record) => `<h2>Downloads</h2>
       <span class="note">${f.kb} kB</span></li>`).join("")}</ul></details>`).join("")}`;
 
 try {
-  const [entries, record] = await Promise.all([load("gallery"), load("research")]);
-  const parts = { methods: methods(), findings: findings(entries), replay: replay(record), errata: errata(),
+  const [entries, record, model] = await Promise.all([load("gallery"), load("research"), load("model")]);
+  const parts = { methods: methods(), findings: findings(entries), replay: replay(record), errata: errata(findingsInModel(model), record),
     downloads: downloads(record) };
   document.getElementById("content").innerHTML = `<h1>Research</h1>
     <p class="lede">How the study was done, what it found, what was wrong in the work it started from, and the

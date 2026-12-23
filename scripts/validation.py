@@ -2,6 +2,7 @@
 from dataclasses import replace
 
 import numpy as np
+from scipy.optimize import brentq
 
 from p2 import fmt, table
 from vdlab import actuator, closed_loop, control_config, controllers, estimation, loops, robustness, sampled
@@ -468,7 +469,20 @@ def benchmark_report(bench):
         "needs a sample time of 10 ms or less.")
 
 
-def robustness_report(s, speed, sweeps, maps, unc, lim):
+def speed_boundary(cfg, controller, speed, name):
+    """Speed at which the fixed design loses stability, root-solved between the two sweep points around it."""
+    fixed = [r for r in speed if r["controller"] == name and r["design"] == "fixed"]
+    above = min(r["v_mps"] for r in fixed if r["status"] == "unstable")
+    below = max(r["v_mps"] for r in fixed if r["v_mps"] < above)
+
+    def growth(v):
+        matrix = closed_loop.assemble(robustness.variant(cfg, v=v), controller)[0]
+        return float(np.linalg.eigvals(matrix).real.max())
+
+    return float(brentq(growth, below, above, xtol=1e-10))
+
+
+def robustness_report(s, speed, sweeps, maps, unc, lim, boundary):
     def status_counts(rows):
         return [sum(r["status"] == k for r in rows) for k in STATUS_CODE]
 
@@ -516,11 +530,9 @@ def robustness_report(s, speed, sweeps, maps, unc, lim):
                   if r["parameter"] == parameter and r["controller"] == name and r["status"] != "unstable"]
         return f"{fmt(min(values))} to {fmt(max(values))} %"
 
-    lost = [r["v_mps"] for r in speed if r["controller"] == "state_feedback" and r["design"] == "fixed"
-            and r["status"] == "unstable"]
     findings = [
-        f"- State feedback with prefilter is the weak case: with fixed gains it is unstable from {min(lost):g} m/s "
-        f"and unstable in {unc['controllers']['state_feedback']['unstable']} of {unc['samples']} random draws.",
+        f"- State feedback with prefilter is the weak case: with fixed gains it is unstable above {boundary:.2f} m/s "
+        f"(root-solved) and unstable in {unc['controllers']['state_feedback']['unstable']} of {unc['samples']} random draws.",
         "- Front stiffness moves the observer-based torque peak most "
         f"({span('cf', 'observer_integral')}); it scales the control effectiveness. Rear stiffness "
         f"({span('cr', 'observer_integral')}) matters much less for the integral laws.",
@@ -635,5 +647,7 @@ def write(cfg, out, write_csv, write_json, write_text, save_figure, gate_list, p
     figures(plt, save_figure, base, s, bench, lim, speed, maps, est_out)
     reports = out / "reports"
     write_text(reports / "CONTROLLER_BENCHMARK.md", benchmark_report(bench))
-    write_text(reports / "ROBUSTNESS_ANALYSIS.md", robustness_report(s, speed, sweeps, maps, unc, lim))
+    write_text(reports / "ROBUSTNESS_ANALYSIS.md", robustness_report(s, speed, sweeps, maps, unc, lim,
+                                                                speed_boundary(cfg, suite["state_feedback"], speed,
+                                                                               "state_feedback")))
     write_text(reports / "ESTIMATION_ANALYSIS.md", estimation_report(est_out))

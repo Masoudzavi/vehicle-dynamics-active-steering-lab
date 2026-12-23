@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from vdlab import actuator, closed_loop, control_config, controllers, estimation, loops, params, properties, robustness  # noqa: E402
 from vdlab.model import matrices  # noqa: E402
+from vdlab.replay import s3_estimation  # noqa: E402
 from vdlab.simulate import simulate, time_grid, zoh  # noqa: E402
 
 STRIDE = 50
@@ -278,7 +279,7 @@ def research(root: Path):
         if title != "plots":
             groups.append({"title": title, "files": files})
     gates = json.loads((results / "gates.json").read_text(encoding="utf-8"))
-    return {"counts": gates["counts"], "groups": groups,
+    return {"counts": gates["counts"], "groups": groups, "s3_disturbance_scale": s3_estimation.SCALE,
             "gates": [{k: g[k] for k in ("id", "saved", "places", "replay", "verdict")} for g in gates["gates"]]}
 
 

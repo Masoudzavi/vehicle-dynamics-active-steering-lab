@@ -6,7 +6,7 @@ All gains are designed at 30 m/s with nominal parameters and held fixed unless a
 
 ## Where performance deteriorates
 
-- State feedback with prefilter is the weak case: with fixed gains it is unstable from 47.5 m/s and unstable in 10 of 300 random draws.
+- State feedback with prefilter is the weak case: with fixed gains it is unstable above 45.87 m/s (root-solved) and unstable in 10 of 300 random draws.
 - Front stiffness moves the observer-based torque peak most (8.44 to 20 %); it scales the control effectiveness. Rear stiffness (9.68 to 10.8 %) matters much less for the integral laws.
 - Without integral action, a soft rear axle is the dangerous direction: it moves the plant towards open-loop instability.
 - The yaw PI and both integral full-order laws stayed stable in every sweep run here. That is a statement about these linear cases, not a robustness proof.

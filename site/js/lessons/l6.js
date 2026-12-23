@@ -48,7 +48,7 @@ export default {
   insight: (f) => `<p>An understeering car has a speed at which its steady yaw gain is largest, the
     characteristic speed: ${f.characteristicSpeed.toFixed(1)} m/s here, with a gain of
     ${f.peakYawGain.toFixed(2)} 1/s. The driver gets the most rotation per degree there and less on either side.
-    Steering systems with a variable ratio exist largely to reshape this curve.</p>`,
+    A speed-dependent steering ratio is one way to flatten this curve.</p>`,
   source: "Vehicle dynamics report, §4.1 and §5.1–5.2",
   mistakes: ["Judging handling from the sign of the steady lateral velocity. That crossing is geometric and is "
       + "not the understeer gradient.",
