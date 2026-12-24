@@ -1,6 +1,6 @@
 # Release notes
 
-## 1.0.0 — release candidate, not published
+## 1.0.0 — 2026-12-24
 
 Independent Engineering Project · 2026.
 

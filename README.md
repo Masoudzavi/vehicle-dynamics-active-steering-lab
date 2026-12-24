@@ -4,9 +4,9 @@
 
 *A reproducible engineering laboratory for lateral vehicle dynamics, active steering, feedback control, robustness and state estimation.*
 
-![Top view of a single-track vehicle in a steady left turn with body and ground axes, velocity, slip angles, tire forces and yaw rate, above the yaw-rate and lateral-velocity responses to a steering step](docs/assets/hero.svg)
+[![Top view of a single-track vehicle in a steady left turn with body and ground axes, velocity, slip angles, tire forces and yaw rate, above the yaw-rate and lateral-velocity responses to a steering step](docs/assets/hero.svg)](https://masoudzavi.github.io/vehicle-dynamics-active-steering-lab/)
 
-[Interactive laboratories](#interactive-laboratories) · [Research gallery](site/research.html) · [Documentation](#project-architecture) · [High-resolution image](docs/assets/hero.png)
+**[Open the interactive laboratory](https://masoudzavi.github.io/vehicle-dynamics-active-steering-lab/drive.html)** · [Research gallery](https://masoudzavi.github.io/vehicle-dynamics-active-steering-lab/research.html) · [Release v1.0.0](https://github.com/Masoudzavi/vehicle-dynamics-active-steering-lab/releases/tag/v1.0.0) · [Documentation](#project-architecture) · [High-resolution image](docs/assets/hero.png)
 
 ## Engineering overview
 
@@ -35,7 +35,8 @@ figures disagree.
 
 ## Interactive laboratories
 
-The site is static. Serve it locally and open `http://localhost:8000`:
+The laboratories run in the browser at [the project site](https://masoudzavi.github.io/vehicle-dynamics-active-steering-lab/). The site is static and also runs
+locally at `http://localhost:8000`:
 
 ```
 python -m http.server 8000 --directory site
@@ -43,17 +44,16 @@ python -m http.server 8000 --directory site
 
 | Laboratory | Engineering question |
 | --- | --- |
-| [Drive Lab](site/drive.html) | What do steering, speed, stiffness and mass do to forces and motion? |
-| [Handling & Stability](site/handling.html) | Where are the poles, and how are damping and settling affected? |
-| [Control Studio](site/control.html) | Which control structure holds a yaw rate against a push, and at what steering cost? |
-| [Actuator limits](site/actuator.html) | What do angle limits, rate limits and anti-windup change? |
-| [Estimation](site/estimation.html) | Luenberger or Kalman, and what does each assume? |
-| [Robustness](site/robustness.html) | How far can the vehicle change before a fixed design fails? |
+| [Drive Lab](https://masoudzavi.github.io/vehicle-dynamics-active-steering-lab/drive.html) | What do steering, speed, stiffness and mass do to forces and motion? |
+| [Handling & Stability](https://masoudzavi.github.io/vehicle-dynamics-active-steering-lab/handling.html) | Where are the poles, and how are damping and settling affected? |
+| [Control Studio](https://masoudzavi.github.io/vehicle-dynamics-active-steering-lab/control.html) | Which control structure holds a yaw rate against a push, and at what steering cost? |
+| [Actuator limits](https://masoudzavi.github.io/vehicle-dynamics-active-steering-lab/actuator.html) | What do angle limits, rate limits and anti-windup change? |
+| [Estimation](https://masoudzavi.github.io/vehicle-dynamics-active-steering-lab/estimation.html) | Luenberger or Kalman, and what does each assume? |
+| [Robustness](https://masoudzavi.github.io/vehicle-dynamics-active-steering-lab/robustness.html) | How far can the vehicle change before a fixed design fails? |
 
 Drive, Control, Actuator, Estimation and Robustness runs can be exported as JSON or CSV with their settings,
-signals, metrics and validity status. The [Academy](site/academy.html) has twelve tutorials and the
-[Research](site/research.html) page sixteen figures with their data. The links above show page sources on
-GitHub; the site has not been published.
+signals, metrics and validity status. The [Academy](https://masoudzavi.github.io/vehicle-dynamics-active-steering-lab/academy.html) has twelve tutorials and the
+[Research](https://masoudzavi.github.io/vehicle-dynamics-active-steering-lab/research.html) page sixteen figures with their data.
 
 ## Controller and estimation benchmarks
 
@@ -129,7 +129,7 @@ The project builds on two vehicle dynamics and active steering studies completed
 
 My focus is on understanding not only why a controller works, but also where its assumptions break down.
 
-The [technical development](docs/DEVELOPMENT.md), original studies and subsequent [corrections](site/research.html) are documented separately to preserve scientific transparency.
+The [technical development](docs/DEVELOPMENT.md), original studies and subsequent [corrections](https://masoudzavi.github.io/vehicle-dynamics-active-steering-lab/research.html) are documented separately to preserve scientific transparency.
 
 ## Citation and licensing
 

@@ -7,6 +7,9 @@ authors:
   - given-names: Masoud
     family-names: Esmaeili
 license: MIT
+repository-code: "https://github.com/Masoudzavi/vehicle-dynamics-active-steering-lab"
+url: "https://masoudzavi.github.io/vehicle-dynamics-active-steering-lab/"
+date-released: 2026-12-24
 abstract: "A reproducible engineering laboratory for lateral vehicle dynamics, active steering, feedback control, robustness and state estimation."
 keywords:
   - vehicle dynamics

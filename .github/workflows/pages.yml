@@ -1,6 +1,9 @@
-# INACTIVE. GitHub runs only the workflows in .github/workflows/; see README.md in this folder.
+# Publishes the static site in site/; see docs/publication/README.md.
 name: Pages
 on:
+  push:
+    branches: [main]
+    paths: ["site/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 permissions:
   contents: read

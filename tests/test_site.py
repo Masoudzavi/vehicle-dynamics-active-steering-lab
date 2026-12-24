@@ -148,4 +148,6 @@ def test_publication_metadata_agrees_with_the_sitemap():
         canonical.add(url)
     assert canonical == listed and len(set(descriptions)) == len(descriptions)
     assert (ROOT / "site" / "assets" / "social.png").is_file()
-    assert not (ROOT / ".github" / "workflows" / "pages.yml").exists()  # publication is not switched on
+    workflow = (ROOT / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8")
+    assert "path: site" in workflow and "branches: [main]" in workflow
+    assert base in (ROOT / "README.md").read_text(encoding="utf-8")

@@ -34,7 +34,7 @@ The vehicle model and the nominal controller gains are unchanged.
 - Confirmed by the independent review of `630020b` and unchanged: understeer gradient 2.1944 °/g, reachability
   singularity 2.164 m/s, lateral-velocity zero crossing 16.845 m/s, state-feedback stability boundary
   45.868 m/s, yaw PI integral gain 8.294.
-- Python and JavaScript parity: 23 of 23 tests pass.
+- Python and JavaScript parity: 24 of 24 tests pass.
 - Historical replay: 57 gates, 52 matches, 5 grid-dependent differences, no mismatch or missing value. MATLAB
   was not run; the fitted sampling grid is supporting evidence only.
 - Speed sweep for state feedback: the fixed design is within range at 127 speeds, outside it at 5 and unstable
@@ -220,7 +220,7 @@ Final verification:
 
 ## 11. Publication readiness and blockers
 
-Prepared and inactive: [Pages workflow](../publication/pages.yml), page titles, descriptions, canonical and Open
+Prepared and inactive: [Pages workflow](../../.github/workflows/pages.yml), page titles, descriptions, canonical and Open
 Graph tags, `site/sitemap.xml`, a 1280 × 640 social preview, repository description and topics (recommended, not
 set), [release notes for 1.0.0](../RELEASE_NOTES.md), `LICENSE`, `LICENSE-content`, `THIRD_PARTY.md` and
 `CITATION.cff` (no release date or repository address until publication).
