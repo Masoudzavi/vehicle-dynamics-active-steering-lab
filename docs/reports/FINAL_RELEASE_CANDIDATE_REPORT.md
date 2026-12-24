@@ -2,8 +2,8 @@
 
 Vehicle Dynamics & Active Steering Lab · Independent Engineering Project · 2026 · version 1.0.0
 
-The repository is private. Nothing has been published, tagged or enabled. Projects 01 and 02 and the GitHub
-profile were not changed, and history was not rewritten.
+Version 1.0.0 is published; section 11 gives the current state. Sections 1 to 10 record the release candidate as it
+stood before publication.
 
 ## 1. Revisions
 
@@ -218,22 +218,21 @@ Final verification:
 - Automated accessibility checks only; no screen reader, Firefox, Safari or physical phone.
 - Figures are dark in both themes (owner's choice) and supplied as SVG with CSV data.
 
-## 11. Publication readiness and blockers
+## 11. Publication
 
-Prepared and inactive: [Pages workflow](../../.github/workflows/pages.yml), page titles, descriptions, canonical and Open
-Graph tags, `site/sitemap.xml`, a 1280 × 640 social preview, repository description and topics (recommended, not
-set), [release notes for 1.0.0](../RELEASE_NOTES.md), `LICENSE`, `LICENSE-content`, `THIRD_PARTY.md` and
-`CITATION.cff` (no release date or repository address until publication).
+Updated 2026-12-24, after publication.
 
-Unresolved:
+The owner approved publication of version 1.0.0 and confirmed permission to publish the derived vehicle parameters
+and the descriptions of the original studies. No course file is included.
 
-1. **Rights (owner).** The parameter set, its "BMW 730" label and the problem framing come from university course
-   material. No course file is included. Confirm that publishing the derived values and describing the studies
-   is acceptable.
-2. **Branch (owner).** The remote has no `main`. Choose what to publish.
-3. **Old commits (owner).** Accept that they stay reachable by SHA, or publish from a fresh repository.
-4. Public visibility, Pages, the tag and the profile change await explicit approval.
+| Item | State |
+| --- | --- |
+| Repository | [public](https://github.com/Masoudzavi/vehicle-dynamics-active-steering-lab), default branch `main`, no history rewrite at publication |
+| Site | [published](https://masoudzavi.github.io/vehicle-dynamics-active-steering-lab/) by the [Pages workflow](../../.github/workflows/pages.yml) |
+| Release | [v1.0.0](https://github.com/Masoudzavi/vehicle-dynamics-active-steering-lab/releases/tag/v1.0.0) at `2b5d33c` |
+| CI at that commit | 131 passed, none failed or skipped, on Ubuntu and Windows with Python 3.11 and 3.12 |
+| Earlier commits | Commits replaced by the earlier history rewrite remain reachable by SHA; the owner kept the existing repository |
 
-## 12. Recommendation
+## 12. Outcome
 
-Technically ready for publication. Publish once items 1 to 3 are decided and approval is given.
+Published. The scientific and software limitations listed above still apply.
