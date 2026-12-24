@@ -90,10 +90,9 @@ reported as skipped, which is not a pass.
 
 Verification status:
 
-- Hosted CI at the last pushed revision: 122 passed and 2 skipped on Ubuntu and Windows, Python 3.11 and 3.12.
-  Both skips are the private-identifier scans, which ran without their pattern.
-- This revision: 131 passed, none skipped, on Windows with Python 3.12 only; not yet run in CI. See the
-  [release candidate report](docs/reports/FINAL_RELEASE_CANDIDATE_REPORT.md).
+- Hosted CI: 131 passed, none failed or skipped, on each of Ubuntu and Windows with Python 3.11 and 3.12,
+  including the private-identifier scans. The [release candidate report](docs/reports/FINAL_RELEASE_CANDIDATE_REPORT.md)
+  records the revisions.
 - Historical replay: 57 numeric comparisons, 52 matches and 5 differences that depend on the time grid.
   MATLAB was not run.
 

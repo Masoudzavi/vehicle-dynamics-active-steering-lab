@@ -4,9 +4,12 @@ Nothing here has been activated. Publication needs the owner's explicit approval
 
 ## Before publishing
 
-1. Add the `STUDENT_ID_PATTERN` repository secret privately and confirm that CI runs with no skipped test.
+1. Confirm that the latest CI run has no skipped test (the `STUDENT_ID_PATTERN` secret is configured).
 2. Review the [release candidate report](../reports/FINAL_RELEASE_CANDIDATE_REPORT.md) and its blockers.
-3. Merge the release branch into `main`.
+3. Decide which branch to publish: the remote has only `p3-site`, which is its default branch. Creating `main`
+   from it needs approval.
+4. Accept that earlier commits replaced by the author-email rewrite can still be fetched from GitHub by their
+   identifier. They hold a placeholder address and no identifier. A fresh repository avoids this.
 
 ## To publish
 

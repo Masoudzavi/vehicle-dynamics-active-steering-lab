@@ -20,7 +20,15 @@ export function tex(source) {
     i += name.length;
     if (name === "frac") return `<mfrac>${group()}${group()}</mfrac>`;
     if (name === "sqrt") return `<msqrt>${group()}</msqrt>`;
-    if (name === "dot") return `<mover accent="true">${group()}<mo>˙</mo></mover>`;
+    if (name === "dot") {
+      // the dot belongs on the letter, not over the letter and its subscript; ψ is tall and needs room
+      const inner = group();
+      const indexed = /^<mrow><msub>(<mi>[^<]+<\/mi>)(.*)<\/msub><\/mrow>$/.exec(inner);
+      let base = indexed ? indexed[1] : inner;
+      if (base.includes("ψ")) base = `<mrow><mspace height="0.95em"/>${base}</mrow>`;
+      const dotted = `<mover accent="true">${base}<mo>˙</mo></mover>`;
+      return indexed ? `<msub>${dotted}${indexed[2]}</msub>` : dotted;
+    }
     if (name === "text") {
       const end = source.indexOf("}", i);
       const text = source.slice(i + 1, end);

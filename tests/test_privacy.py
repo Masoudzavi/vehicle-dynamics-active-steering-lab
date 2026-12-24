@@ -97,11 +97,14 @@ def test_no_student_id_in_history_or_filenames(history):
     pattern = os.environ.get("STUDENT_ID_PATTERN")
     if not pattern:
         pytest.skip("UNAVAILABLE: STUDENT_ID_PATTERN is not set; this is not a pass")
+    # a padded or truncated secret would match nothing and pass for the wrong reason
+    well_formed = pattern == pattern.strip() and len(pattern) >= 5
     needle = pattern.encode()
     names = git("log", *REFS, "-m", "--name-only", "--format=")
     names += git("for-each-ref", "--format=%(refname)", "refs/heads", "refs/remotes", "refs/tags")
     where = [label.split()[1] for label, body in history if needle in body]
     in_names = needle in names
     del needle, pattern  # nothing below may carry the value into a report
+    assert well_formed, "STUDENT_ID_PATTERN is padded or too short"
     assert not where, f"the identifier is in the objects {where}"
     assert not in_names, "the identifier is in a file or branch name"

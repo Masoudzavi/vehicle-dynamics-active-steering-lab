@@ -63,17 +63,16 @@ The gates keep their status; the fit is reported beside them.
 
 When this report was written only Windows with Python 3.12 had run. Status since:
 
-Hosted CI (GitHub Actions, private repository) at revision `630020b`:
+Hosted CI (GitHub Actions, private repository) at revision `d4e6941`, with the private identifier set:
 
 | Where | Passed | Skipped | Failed |
 | --- | ---: | ---: | ---: |
-| Ubuntu, Python 3.11 | 122 | 2 | 0 |
-| Ubuntu, Python 3.12 | 122 | 2 | 0 |
-| Windows, Python 3.11 | 122 | 2 | 0 |
-| Windows, Python 3.12 | 122 | 2 | 0 |
+| Ubuntu, Python 3.11 | 131 | 0 | 0 |
+| Ubuntu, Python 3.12 | 131 | 0 | 0 |
+| Windows, Python 3.11 | 131 | 0 | 0 |
+| Windows, Python 3.12 | 131 | 0 | 0 |
 
-Both skips are the private-identifier scans, which ran without their pattern. Later revisions have not run in
-CI; see the [release candidate report](FINAL_RELEASE_CANDIDATE_REPORT.md).
+See the [release candidate report](FINAL_RELEASE_CANDIDATE_REPORT.md) for later revisions.
 
 ## 7. Known limitations
 

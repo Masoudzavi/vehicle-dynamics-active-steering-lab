@@ -64,11 +64,11 @@ export default {
     <p>At the nominal point the sensitivity of this loop stays below one at every frequency, so it amplifies no
     disturbance entering at the steering. That belongs to this design with ideal measurements; do not expect it
     of every controller.</p>
-    <p>The study this project grew from had errors that running it again would not reveal: a zero of the
-    lateral-velocity response read as a handling boundary, overshoot computed from a formula that ignores the
-    zero, comparisons between systems that were not matched, an estimator tested where its error had to be zero,
-    and an observer that was handed the disturbance it was meant to cope with. The historical replay keeps them,
-    labelled, and the corrected work avoids them.</p>`,
+    <p>Running a calculation again does not reveal an error built into it. Independent checks look for these: a
+    zero of the lateral-velocity response read as a handling boundary, overshoot taken from a formula that ignores
+    the zero, comparisons between unmatched systems, an estimator tested where its error must be zero, and an
+    observer handed the disturbance it has to cope with. The historical replay keeps the original calculations,
+    labelled; the verified model corrects them.</p>`,
   insight: () => `<p>Sweeps and random samples show how often a design fails among the cases tried.
     They cannot show that no worse case exists. Methods for structured uncertainty, such as the structured
     singular value, give guarantees for a stated uncertainty set; this project samples and does not prove.</p>`,

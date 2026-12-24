@@ -283,3 +283,8 @@ test("an exported run keeps its settings, status and samples", () => {
   assert.deepEqual(lines.slice(-3), ["t_s,r_radps", "0,0.5", "1,"]);
   assert.throws(() => runRecord({ signals: { a: [1], b: [] } }), RangeError);
 });
+
+test("a time derivative dots the letter and keeps its subscript outside", () => {
+  assert.match(tex("\\dot{e_x}"), /<msub><mover accent="true"><mi>e<\/mi><mo>˙<\/mo><\/mover><mi>x<\/mi><\/msub>/);
+  assert.match(tex("\\dot{\\psi}"), /<mspace height="0\.95em"\/><mrow><mi>ψ<\/mi>/);
+});

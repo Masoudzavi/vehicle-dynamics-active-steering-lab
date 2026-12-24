@@ -8,17 +8,16 @@ identifiers changed when the author email was rewritten; the status lines below 
 At the P5 revision, 122 tests passed with none skipped, both in the working copy (Windows, Python 3.12.10,
 Node 26.15.0) and in a fresh clone following the quick start.
 
-Hosted CI (GitHub Actions, private repository) at revision `630020b`:
+Hosted CI (GitHub Actions, private repository) at revision `d4e6941`, with the private identifier set:
 
 | Where | Passed | Skipped | Failed |
 | --- | ---: | ---: | ---: |
-| Ubuntu, Python 3.11 | 122 | 2 | 0 |
-| Ubuntu, Python 3.12 | 122 | 2 | 0 |
-| Windows, Python 3.11 | 122 | 2 | 0 |
-| Windows, Python 3.12 | 122 | 2 | 0 |
+| Ubuntu, Python 3.11 | 131 | 0 | 0 |
+| Ubuntu, Python 3.12 | 131 | 0 | 0 |
+| Windows, Python 3.11 | 131 | 0 | 0 |
+| Windows, Python 3.12 | 131 | 0 | 0 |
 
-Both skips are the private-identifier scans, which ran without their pattern. Later revisions have not run in
-CI; see the [release candidate report](FINAL_RELEASE_CANDIDATE_REPORT.md).
+See the [release candidate report](FINAL_RELEASE_CANDIDATE_REPORT.md) for later revisions.
 
 The student-identifier scans of the tree and of the git history ran with the pattern set. Running
 `scripts/run.py` in the fresh clone changed no tracked file. `results/environment.json` records the
@@ -40,12 +39,12 @@ slider keys; reduced motion. It is automated checking, not an accessibility cert
 | Integration and step-size convergence | Met | `test_model.py`, `test_release.py` |
 | Actuator consistency | Met | `test_control.py`, `test_validation.py` |
 | Generated artifacts current | Met | `test_outputs.py`, `test_site.py` |
-| Private sources excluded, identifier absent | Met | `test_outputs.py`, `test_privacy.py`; not yet run in CI with the pattern |
+| Private sources excluded, identifier absent | Met | `test_outputs.py`, `test_privacy.py`; run in CI with the pattern |
 | Licence inventory | Met | `THIRD_PARTY.md` against `requirements.lock`; licences as each package declares them |
 | Links and anchors | Met | `test_release.py` (local links only; outside links are not fetched) |
-| Python 3.11 and 3.12, Windows and Ubuntu | Met at `630020b` | Table above |
+| Python 3.11 and 3.12, Windows and Ubuntu | Met at `d4e6941` | Table above |
 | Pinned locks, Node and browser | **Partly** | Python and Node pinned. The browser is whatever the machine or runner has |
-| Numerical and interaction CI | Met at `630020b` | `.github/workflows/ci.yml` |
+| Numerical and interaction CI | Met at `d4e6941` | `.github/workflows/ci.yml` |
 | Light and dark render sweep, keyboard, reduced motion, limits | Met | `tests/js/browser.test.js` |
 | Clean-revision generation, quick start | Met | See the test run above |
 | README opening, findings, provenance, limitations | Met | The owner supplied the first-person account |

@@ -2,16 +2,18 @@
 
 Vehicle Dynamics & Active Steering Lab · Independent Engineering Project · 2026 · version 1.0.0
 
-Nothing has been pushed, published, tagged or enabled. Projects 01 and 02 and the GitHub profile were not
-changed, and history was not rewritten.
+The repository is private. Nothing has been published, tagged or enabled. Projects 01 and 02 and the GitHub
+profile were not changed, and history was not rewritten.
 
 ## 1. Revisions
 
 | | Revision |
 | --- | --- |
-| Reviewed remote revision | `630020b` (`origin/p3-site`) |
-| Local revision at the start of this pass | `88b9e60`, one commit ahead, not pushed |
-| Final local revision | the commit that contains this report (`git log -1` on `p3-site`) |
+| Reviewed revision | `630020b` |
+| Release candidate, pushed and verified with the secret set | `d4e6941` |
+| Final revision | the commit that contains this report: `d4e6941` plus an equation-display fix, one reworded lesson paragraph, one example label, a secret format check and these documents |
+
+A commit cannot name itself. The copy of this report delivered to the owner adds the final SHA and its CI result.
 
 ## 2. Engineering corrections
 
@@ -68,7 +70,7 @@ The README was rewritten to the recommended structure, so it is described by sec
 | --- | --- |
 | "What the model shows" | "Selected findings" (the computed sentences) |
 | "Behind the project" (drafted account) | The owner's final text |
-| "…has not run yet" for CI | 122 passed, 2 skipped at the last pushed revision |
+| "…has not run yet" for CI | 131 passed, none failed or skipped, on all four CI environments |
 | Run export not available | Run export described |
 | No benchmark table | Table checked against `results/p2_1/benchmark.json` by a test |
 
@@ -103,6 +105,13 @@ The README was rewritten to the recommended structure, so it is described by sec
 
 All nine page descriptions were rewritten as page-specific search descriptions.
 
+### Final verification
+
+| Before | After |
+| --- | --- |
+| The study this project grew from had errors that running it again would not reveal: … The historical replay keeps them, labelled, and the corrected work avoids them. (lesson 12) | Running a calculation again does not reveal an error built into it. Independent checks look for these: … The historical replay keeps the original calculations, labelled; the verified model corrects them. |
+| push peak (printed by the lesson 8 example) | peak error |
+
 ### Figures and generated reports
 
 | Before | After |
@@ -126,15 +135,21 @@ Website: the same pages and routes. New: the model schematic on the homepage, ru
 Drive, Control Studio, Actuator, Estimation and Robustness labs (Handling & Stability deferred), validity
 marking in the Robustness Lab, page metadata and a sitemap.
 
-## 7. Visual rendering evidence
+## 7. Visual inspection
 
-The browser test loads 21 views at 390, 768 and 1440 px in both themes and checks overflow, contrast, names,
-target size, errors and remote requests. Screenshots of the homepage, README hero, Control Studio, Estimation
-Lab, Robustness Lab, research gallery and Academy were delivered to the owner and are not committed.
+The browser test loads 21 views (homepage, six laboratories, twelve lessons, research gallery and lesson list) at
+390, 768 and 1440 px in both themes and checks overflow, contrast, names, 44 px targets, images, console errors
+and remote requests, then every control at its limits, keyboard focus, run export and reduced motion.
 
-Seen by eye: figures carry units, legends and outside-range marks. The README hero is clear at desktop width;
-at phone width its title and curves can be read but its small annotations need zooming. GitHub's own rendering
-of the README was not checked.
+Looked at by eye: the homepage, all six laboratories and all twelve lessons at desktop width, a selection at
+phone and tablet width, the research gallery, the errata table on a phone, and the README as GitHub's HTML.
+
+- Fixed: the dot of a time derivative merged with the stem of ψ, so that ψ̇ could be read as ψ, and sat between a
+  letter and its subscript.
+- Kept: figures and the homepage schematic are dark in both themes (owner's choice); the historical replay plots
+  are light. On a phone the README hero's small labels need zooming and the errata table is narrow but readable.
+- Not seen: the README on github.com itself (the repository is private and no signed-in browser was used). Its
+  HTML came from GitHub and was styled locally.
 
 ## 8. Tests
 
@@ -159,23 +174,39 @@ Full suite on this revision, Windows, Python 3.12.10, Node 26.15.0, with the ide
 After that run, one style rule was added (space above two homepage headings). The site, release, output and
 privacy tests (30 of the 131, including the browser sweep) were run again and all passed.
 
-Inside `test_site.py`, the JavaScript suite holds 23 parity tests and the browser sweep six checks: the audit can
+Hosted CI then ran `d4e6941` twice: 129 passed and 2 skipped before the secret was set, and **131 passed, 0
+failed, 0 skipped on all four environments** after it. The local sweep and CI results for the final revision are
+in the delivered copy.
+
+Inside `test_site.py`, the JavaScript suite holds 24 parity tests and the browser sweep six checks: the audit can
 fail; layout, contrast, names, targets and errors; every control at its limits; keyboard; run export; reduced
-motion. Hosted CI last ran at `630020b`: 122 passed, 2 skipped on each of the four jobs.
+motion.
 
 ## 9. Privacy
 
 `tests/test_privacy.py` scans every commit, tag and file object reachable from local branches, remote refs,
 tags and HEAD, every filename in that history, and the working tree, for email addresses that are not noreply,
 access tokens, private keys, recovery codes, local machine paths, forbidden file types and, when the pattern is
-set, the student identifier. It reports the kind and place of a finding, never its text. All pass locally with
-the pattern set.
+set, the student identifier. It reports the kind and place of a finding, never its text. All pass locally and
+in CI.
+
+Final verification:
+
+- The `STUDENT_ID_PATTERN` secret exists in the repository; its value was never displayed and cannot be read
+  back. A test now rejects a padded or very short value. CI cannot prove the value is the right one.
+- A separate local scan, reading the identifier from the private archive without printing it, found it in no
+  object, filename, ref name or working file, and nowhere in the local history including backup refs.
+- All 128 log files of the four CI runs were searched: not present.
+- The remote has one branch, and no pull requests, issues, releases, forks or Pages site.
+- PNG files carry only software and resolution fields; SVG metadata names the plotting library. One author
+  identity with a noreply address; no co-author trailers.
 
 - Original documents and MATLAB files stay in the private archive, outside the repository.
 - Local backup refs (`refs/original`) from the earlier approved rewrite still exist on the owner's machine.
   They hold the old placeholder author address, are not scanned and must not be pushed. A plain
   `git push` of a branch does not send them; `git push --mirror` would.
-- GitHub may still hold the pre-rewrite commits of the earlier force-push in its caches for a while.
+- GitHub still serves commits replaced by the author-email rewrite when asked by SHA. They hold a placeholder
+  address, not a personal one.
 - Binary files in the tree are images generated by this project's scripts. No third-party asset was added.
 
 ## 10. Known limitations
@@ -183,19 +214,26 @@ the pattern set.
 - Linear tires, constant speed, no load transfer or roll; assumed sensor, actuator and validity limits.
 - No physical validation, no lane or path following, not for production use, no safety certification.
 - No native MATLAB verification.
+- CI warns that the pinned GitHub actions target Node 20; they still run and should be updated in a later change.
 - Automated accessibility checks only; no screen reader, Firefox, Safari or physical phone.
 - Figures are dark in both themes (owner's choice) and supplied as SVG with CSV data.
 
-## 11. Remaining release blockers
+## 11. Publication readiness and blockers
 
-1. This revision has not run in CI. Pushing it needs approval.
-2. The `STUDENT_ID_PATTERN` repository secret must be set privately, so CI runs the identifier scans.
-3. Rights to confirm: the parameter set, its "BMW 730" label and the problem framing come from university
-   course material. No course file is included, but the owner should confirm that publishing the derived
-   values and describing the studies is acceptable.
-4. Merge to `main`, public visibility, Pages, tag and the profile change all await explicit approval
-   (see [publication configuration](../publication/README.md)).
+Prepared and inactive: [Pages workflow](../publication/pages.yml), page titles, descriptions, canonical and Open
+Graph tags, `site/sitemap.xml`, a 1280 × 640 social preview, repository description and topics (recommended, not
+set), [release notes for 1.0.0](../RELEASE_NOTES.md), `LICENSE`, `LICENSE-content`, `THIRD_PARTY.md` and
+`CITATION.cff` (no release date or repository address until publication).
+
+Unresolved:
+
+1. **Rights (owner).** The parameter set, its "BMW 730" label and the problem framing come from university course
+   material. No course file is included. Confirm that publishing the derived values and describing the studies
+   is acceptable.
+2. **Branch (owner).** The remote has no `main`. Choose what to publish.
+3. **Old commits (owner).** Accept that they stay reachable by SHA, or publish from a fresh repository.
+4. Public visibility, Pages, the tag and the profile change await explicit approval.
 
 ## 12. Recommendation
 
-Ready for the owner's review. Not ready to publish until blockers 1 to 3 are cleared.
+Technically ready for publication. Publish once items 1 to 3 are decided and approval is given.
