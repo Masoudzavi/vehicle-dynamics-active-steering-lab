@@ -2,13 +2,14 @@
 // SI units throughout; each signal name ends in its unit.
 
 /** signals: {name: array}; every array has the length of the first. Missing values stay empty. */
-export function record({ lab, version, settings, model, law, validity, metrics, signals }) {
+export function record({ lab, version, settings, model, experiment, law, validity, metrics, signals }) {
   const columns = Object.fromEntries(Object.entries(signals).map(([name, values]) => [name, Array.from(values)]));
   const [length] = Object.values(columns).map((v) => v.length);
   for (const [name, values] of Object.entries(columns)) {
     if (values.length !== length) throw new RangeError(`signal ${name} has ${values.length} samples, not ${length}`);
   }
-  return { format: "vdlab-run", version, lab, settings, model, law, validity, metrics, signals: columns };
+  return { format: "vdlab-run", version, lab, settings, model, ...(experiment && { experiment }), law, validity, metrics,
+    signals: columns };
 }
 
 /** One row per sample, preceded by the rest of the record as comment lines. */

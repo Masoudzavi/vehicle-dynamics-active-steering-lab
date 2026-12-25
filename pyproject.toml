@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "vdlab"
-version = "1.0.0"
+version = "1.0.1"
 description = "Vehicle Dynamics & Active Steering Lab: single-track model, historical replay and verification"
 readme = "README.md"
 requires-python = ">=3.11,<3.13"

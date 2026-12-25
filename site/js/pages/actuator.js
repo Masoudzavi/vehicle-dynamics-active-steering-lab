@@ -1,5 +1,5 @@
 import { runLinear, runSampled, suite } from "../core/control.js";
-import { metrics } from "../core/metrics.js";
+import { metrics, outcome } from "../core/metrics.js";
 import { envelope } from "../core/model.js";
 import { exportButtons } from "../views/export.js";
 import { record as runRecord } from "../core/export.js";
@@ -34,29 +34,40 @@ try {
     const limited = run.command.filter((v, k) => Math.abs(v - run.delta[k]) > 1e-9).length / run.t.length;
     const flags = envelope(data.vehicle, data.envelope, data.nominal.v, 1, run.vy, run.r, run.delta);
 
-    if (flags.slipExceeded || flags.ayExceeded) {
+    const outside = flags.slipExceeded || flags.ayExceeded;
+    const result = outcome(m, u.torque);
+    const atLimit = limited > 0 ? `The steering is at a limit for ${(100 * limited).toFixed(1)}% of the run.`
+      : "The limits are not reached.";
+    if (outside) {
       status("warn", "Outside the model's range", "The motion needs more slip or lateral acceleration than the "
-        + "linear tire assumption allows.");
-    } else if (m.recovery_s === null && u.torque > 0) {
-      status("warn", "Not recovered within the simulation horizon",
-        "The yaw rate is still outside the settling band when the run ends.");
+        + `linear tire assumption allows. In this linear run: ${result.title.toLowerCase()}. ${atLimit}`);
     } else {
-      status("ok", limited > 0 ? "Limit reached, then recovered" : "Limits not reached",
-        `The steering is at a limit for ${(100 * limited).toFixed(1)}% of the run.`);
+      status(["reached", "recovered"].includes(result.code) ? "ok" : "warn", result.title,
+        `${result.detail} ${atLimit}`);
     }
+    const disturbed = (value) => (u.torque > 0 ? value() : "no outside moment");
+    // without a moment the two halves of the run are one: a late arrival counts as reaching the reference
+    const late = u.torque === 0 && m.recovery_s !== null ? experiment.torque_time + m.recovery_s : null;
+    const reached = m.settling_s ?? late;
+    const before = reached === null ? "not reached" : reached.toFixed(2);
     readouts($("readouts"), [
-      ["Peak yaw-rate error, limited [%]", m.torque_peak_pct.toFixed(1)],
-      ["Peak yaw-rate error, no limits [%]", free.torque_peak_pct.toFixed(1)],
-      ["Recovery [s]", m.recovery_s === null ? "not within the horizon" : m.recovery_s.toFixed(2)],
+      [u.torque > 0 ? "Reference reached before the moment [s]" : "Reference reached at [s]", before],
+      ["Recovery after the moment [s]", disturbed(() => (m.recovery_s === null ? "not within the horizon"
+        : m.recovery_s.toFixed(2)))],
+      ["Peak error after the moment, limited [%]", disturbed(() => m.torque_peak_pct.toFixed(1))],
+      ["Peak error after the moment, no limits [%]", disturbed(() => free.torque_peak_pct.toFixed(1))],
+      ["Error at the end [%]", m.final_error_pct.toFixed(1)],
       ["Largest steering [°]", m.peak_steer_deg.toFixed(2)],
     ]);
     current = runRecord({
       lab: "actuator", version: data.version, settings: u,
       model: { vehicle: data.vehicle, speed_mps: data.nominal.v, envelope: data.envelope }, law: { [u.name]: c },
-      validity: flags.slipExceeded || flags.ayExceeded ? "outside model range" : "within model range",
-      metrics: { limited: m, unlimited: free, fraction_of_run_at_a_limit: limited },
-      signals: { t_s: run.t, r_radps: run.r, vy_mps: run.vy, steer_applied_rad: run.delta, steer_command_rad: run.command,
-        r_unlimited_radps: ideal.r },
+      experiment: { ...experiment, angle_limit_deg: u.angle, rate_limit_degps: u.rate },
+      validity: outside ? "outside model range" : "within model range",
+      metrics: { outcome: result.code, limited: m, unlimited: free, fraction_of_run_at_a_limit: limited },
+      signals: { t_s: run.t, r_ref_radps: run.t.map(() => experiment.reference),
+        torque_nm: run.t.map((t) => (t >= experiment.torque_time - 1e-9 ? experiment.torque : 0)), r_radps: run.r,
+        vy_mps: run.vy, steer_applied_rad: run.delta, steer_command_rad: run.command, r_unlimited_radps: ideal.r },
     });
     const degrees = (values) => Array.from(values, (v) => v / DEG);
     chart($("chart-r"), { title: "Yaw rate", unit: "°/s", t: run.t, reference: experiment.reference / DEG,
@@ -72,13 +83,13 @@ try {
     }
     const unique = (key) => [...new Set(study.map((r) => r[key]))].sort((a, b) => a - b);
     heatmap($("map"), {
-      caption: `Peak yaw-rate error after the push [% of reference] for ${NAMES[u.name]} with anti-windup, at the study's own push. An asterisk `
-        + "marks runs that had not settled at the end.",
+      caption: `Peak yaw-rate error after the outside moment [% of reference] for ${NAMES[u.name]} with anti-windup, at `
+        + "the study's own moment. † the reference was not reached before the moment; * not recovered after it.",
       rowName: "angle [°]", columnName: "rate [°/s]", rows: unique("angle_deg"), columns: unique("rate_degps"),
       cell: (a, r) => {
         const found = study.find((x) => x.angle_deg === a && x.rate_degps === r);
-        return found && { value: found.torque_peak_pct,
-          text: `${found.torque_peak_pct.toFixed(0)}${found.settled ? "" : "*"}` };
+        return found && { value: found.torque_peak_pct, text: `${found.torque_peak_pct.toFixed(0)}`
+          + `${found.settling_s === null ? "†" : ""}${found.recovery_s === null ? "*" : ""}` };
       },
     });
   });

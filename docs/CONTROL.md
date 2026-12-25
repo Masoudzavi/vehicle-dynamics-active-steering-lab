@@ -34,7 +34,8 @@ s^3 + (a + b kp) s^2 + (d + c kp + b ki) s + c ki
 Three coefficients depend on two gains, so three poles cannot be placed freely: choosing `kp` fixes the
 sum of the poles, and `ki` moves them under that constraint. The study chooses `kp` (an approved design
 choice), solves `ki` so that one pole sits at the open-loop real part, and reports the other two.
-The loop uses about five times the peak steering of the full-state laws and jumps at the reference step.
+Its largest steering is its command jump at the reference step, an ideal step that no actuator can follow; see the
+command-jump column of the benchmark before comparing peak steering between laws.
 
 ## Loop convention
 

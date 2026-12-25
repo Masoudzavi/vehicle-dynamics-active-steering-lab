@@ -1,5 +1,21 @@
 # Release notes
 
+## 1.0.1 — not yet released
+
+Corrections after an independent review. The vehicle model, the controller gains and the nominal results are
+unchanged.
+
+- Actuator laboratory: a run that never reaches the reference is no longer reported as recovered. Reaching the
+  reference before the outside moment and recovering after it are reported and mapped separately.
+- Estimation laboratory: the simulated car is checked against the model's validity limits, separately from whether
+  the estimators' model matches it.
+- Inverse response is described as a property of body-frame lateral velocity, not of the path over the ground.
+- Findings name the conditions they were tested under. The pole-speed slider and the steering comparisons say
+  what they compare.
+- Exports include the experiment settings and the plotted signals, and a record is written even when every
+  selected loop is unstable.
+- Added a bibliography and the supported installation steps.
+
 ## 1.0.0 — 2026-12-24
 
 Independent Engineering Project · 2026.

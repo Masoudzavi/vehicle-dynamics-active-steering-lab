@@ -1,4 +1,5 @@
 import { discretise, estimate, kalmanGain, luenbergerGain, record } from "../core/estimate.js";
+import { envelope } from "../core/model.js";
 import { exportButtons } from "../views/export.js";
 import { record as runRecord } from "../core/export.js";
 import { chart } from "../views/plot.js";
@@ -39,22 +40,40 @@ try {
     const [k, l] = [rms(kalman), rms(luenberger)];
     const better = k < l ? "Kalman filter" : "observer";
     const unmodelled = u.torque > 0 || u.mu < 1;
-    status(unmodelled ? "warn" : "ok", `Smaller error here: ${better}`, unmodelled
+    // two separate questions: is the simulated car inside the linear model's range, and do the estimators know it
+    const flags = envelope(data.vehicle, data.envelope, v, u.mu, truth.vy, truth.r, truth.delta);
+    const outside = flags.slipExceeded || flags.ayExceeded;
+    const mismatch = unmodelled
       ? "The car does something the estimators' model does not include, so both are biased."
-      : "The estimators' model matches the car; only the noise separates them.");
+      : "The estimators' model matches the car. They still start from rest while the car does not, so noise is not "
+        + "the only difference at the start.";
+    status(outside || unmodelled ? "warn" : "ok",
+      outside ? "The simulated car is outside the model's range" : `Smaller error here: ${better}`,
+      outside ? `It needs more slip or lateral acceleration than the linear tire assumption allows. ${mismatch}` : mismatch);
     readouts($("readouts"), [
       ["Kalman error, RMS [m/s]", k.toFixed(4)],
       ["Observer error, RMS [m/s]", l.toFixed(4)],
       ["Sensor noise, one sigma [°/s]", ((u.sensor * e.yaw_noise_std) / DEG).toFixed(3)],
+      ["Car: largest lateral acceleration [m/s²]", flags.maxAy.toFixed(2)],
+      ["Car: largest slip angle [°]", flags.maxSlipDeg.toFixed(2)],
+      ["Smaller lateral-velocity error", better],
     ]);
     current = runRecord({
       lab: "estimation", version: data.version, settings: u,
-      model: { vehicle: data.vehicle, speed_mps: v, sample_time_s: Ts, true_stiffness_multiplier: u.mu },
+      model: { vehicle: data.vehicle, speed_mps: v, sample_time_s: Ts, true_stiffness_multiplier: u.mu,
+        envelope: data.envelope },
+      experiment: { ...e, torque_step: u.torque, initial_vy_mps: u.initialVy, estimator_initial_state: [0, 0] },
       law: { kalman_gain: gains[0], observer_gain: gains[1] },
-      validity: unmodelled ? "estimators' model does not include what the car does" : "estimators' model matches the car",
+      validity: { vehicle_model: outside ? "outside model range" : "within model range",
+        estimator_model: unmodelled ? "does not include what the car does" : "matches the car",
+        max_slip_deg: flags.maxSlipDeg, max_ay_mps2: flags.maxAy },
       metrics: { kalman_vy_rms_mps: k, observer_vy_rms_mps: l, from_s: e.statistics_from },
-      signals: { t_s: truth.t, steer_rad: truth.delta, r_measured_radps: truth.y, r_true_radps: truth.r,
-        vy_true_mps: truth.vy, vy_kalman_mps: kalman.map((s) => s[0]), vy_observer_mps: luenberger.map((s) => s[0]) },
+      signals: { t_s: truth.t, steer_rad: truth.delta,
+        torque_nm: truth.t.map((t) => (t >= e.torque_step_time - 1e-9 ? u.torque : 0)), r_measured_radps: truth.y,
+        r_true_radps: truth.r, r_kalman_radps: kalman.map((s) => s[1]), r_observer_radps: luenberger.map((s) => s[1]),
+        vy_true_mps: truth.vy, vy_kalman_mps: kalman.map((s) => s[0]), vy_observer_mps: luenberger.map((s) => s[0]),
+        innovation_kalman_radps: kalman.map((s, i) => truth.y[i] - s[1]),
+        innovation_observer_radps: luenberger.map((s, i) => truth.y[i] - s[1]) },
     });
     const column = (x) => x.map((s) => s[0]);
     const settled = (values) => values.filter((_, i) => truth.t[i] >= e.statistics_from);

@@ -25,7 +25,7 @@ try {
     { id: "cr", label: "Rear tire stiffness", min: 0.3, max: 1.3, step: 0.05, value: 1, format: times },
     { id: "kp", label: "PI proportional gain", min: 0.2, max: 3, step: 0.1, value: data.design.kp,
       format: (v) => v.toFixed(1) },
-    { id: "speedUp", label: "State-feedback pole speed (observer unchanged)", min: 0.5, max: 3, step: 0.1, value: 1, format: times },
+    { id: "speedUp", label: "Feedback pole speed (observer poles fixed)", min: 0.5, max: 3, step: 0.1, value: 1, format: times },
   ], (u) => {
     const controllers = suite(redesign(data, { kp: u.kp, speedUp: u.speedUp }));
     const p = { ...data.vehicle, cf: data.vehicle.cf * u.cf, cr: data.vehicle.cr * u.cr };
@@ -51,14 +51,20 @@ try {
     }
 
     const shown = runs.filter((r) => r.run);
-    current = shown.length ? runRecord({
+    // with every selected loop unstable the record still says what was tried; it simply has no signals
+    const t0 = shown[0]?.run.t;
+    current = runRecord({
       lab: "control-studio", version: data.version, settings: u, model: { vehicle: p, speed_mps: u.v, envelope: data.envelope },
+      experiment,
       law: Object.fromEntries(runs.map((r) => [r.key, controllers[r.key]])),
       validity: Object.fromEntries(runs.map((r) => [r.key, r.unstable ? "unstable" : r.outside ? "outside model range" : "within model range"])),
       metrics: Object.fromEntries(shown.map((r) => [r.key, r.m])),
-      signals: { t_s: shown[0].run.t, ...Object.fromEntries(shown.flatMap((r) => [[`${r.key}_r_radps`, r.run.r],
-        [`${r.key}_vy_mps`, r.run.vy], [`${r.key}_steer_rad`, r.run.delta]])) },
-    }) : null;
+      signals: t0 ? { t_s: t0, r_ref_radps: t0.map(() => experiment.reference),
+        torque_nm: t0.map((t) => (t >= experiment.torque_time - 1e-9 ? experiment.torque : 0)),
+        ...Object.fromEntries(shown.flatMap((r) => [[`${r.key}_r_radps`, r.run.r], [`${r.key}_vy_mps`, r.run.vy],
+          [`${r.key}_sideslip_rad`, Array.from(r.run.vy, (x) => Math.atan2(x, u.v))],
+          [`${r.key}_steer_rad`, r.run.delta]])) } : {},
+    });
     const cell = (r, value) => (r.unstable ? "unstable" : value(r.m));
     const fixed = (v, digits, none) => (v === null ? none : v.toFixed(digits));
     table($("metrics"), [
@@ -66,7 +72,8 @@ try {
       ["Settles to the reference [s]", ...runs.map((r) => cell(r, (m) => fixed(m.settling_s, 2, "not settled before the push")))],
       ["Overshoot [%]", ...runs.map((r) => cell(r, (m) => m.tracking_overshoot_pct.toFixed(1)))],
       ["Peak yaw-rate error after the push [% of reference]", ...runs.map((r) => cell(r, (m) => m.torque_peak_pct.toFixed(1)))],
-      ["Recovery [s]", ...runs.map((r) => cell(r, (m) => fixed(m.recovery_s, 2, "not recovered within the simulation horizon")))],
+      ["Recovery [s]", ...runs.map((r) => cell(r, (m) => (u.torque > 0
+        ? fixed(m.recovery_s, 2, "not recovered within the simulation horizon") : "no outside moment")))],
       ["Error at the end [%]", ...runs.map((r) => cell(r, (m) => m.final_error_pct.toFixed(1)))],
       ["Largest steering [°]", ...runs.map((r) => cell(r, (m) => m.peak_steer_deg.toFixed(2)))],
       ["Steering jump at t = 0 [°]", ...runs.map((r) => cell(r, (m) => m.initial_steer_step_deg.toFixed(2)))],

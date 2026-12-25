@@ -34,7 +34,7 @@
 
       <div class="views">
         <section class="panel" aria-labelledby="metrics-title"><h2 id="metrics-title">Result</h2><div class="wide"><table id="metrics"></table></div>
-          <p class="note">These are ideal continuous commands with no actuator. Where the reference steps at t = 0 the command jumps, which no actuator can do; the steering rate is measured on the 5 ms samples after that jump. For a rate-limited response use <a href="actuator.html">Actuator limits</a>.</p></section>
+          <p class="note">These are ideal continuous commands with no actuator. The speed slider redesigns the feedback gains, including those of the observer-based laws; the observer’s estimation poles stay fixed. Where the reference steps at t = 0 the command jumps, which no actuator can do. A law’s largest steering can be that jump itself, so compare the two rows before reading it as the steering needed against the moment; the steering rate is measured on the 5 ms samples after that jump. For a rate-limited response use <a href="actuator.html">Actuator limits</a>.</p></section>
         <div class="plots">
           <section class="panel chart" id="chart-r"></section>
           <section class="panel chart" id="chart-delta"></section>

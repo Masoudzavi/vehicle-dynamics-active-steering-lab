@@ -10,7 +10,7 @@ import { record as runRecord, toCsv } from "../../site/js/core/export.js";
 import { discretise, estimate, kalmanGain, luenbergerGain, record } from "../../site/js/core/estimate.js";
 import { eigenvalues, zoh } from "../../site/js/core/linalg.js";
 import { handling, scaledGramian } from "../../site/js/core/handling.js";
-import { metrics } from "../../site/js/core/metrics.js";
+import { metrics, outcome } from "../../site/js/core/metrics.js";
 import { envelope, matrices, steadyGains } from "../../site/js/core/model.js";
 import { pose, simulate, timeGrid } from "../../site/js/core/sim.js";
 
@@ -287,4 +287,48 @@ test("an exported run keeps its settings, status and samples", () => {
 test("a time derivative dots the letter and keeps its subscript outside", () => {
   assert.match(tex("\\dot{e_x}"), /<msub><mover accent="true"><mi>e<\/mi><mo>˙<\/mo><\/mover><mi>x<\/mi><\/msub>/);
   assert.match(tex("\\dot{\\psi}"), /<mspace height="0\.95em"\/><mrow><mi>ψ<\/mi>/);
+});
+
+// Regressions from the independent review of 1.0.0.
+const stressed = (angle, rate, torque) => {
+  const ex = { ...experiment, torque };
+  const run = runSampled(data.vehicle, data.nominal.v, 1, controllers.observer_integral, ex,
+    { angle: (angle * Math.PI) / 180, rate: (rate * Math.PI) / 180 });
+  return metrics(run, ex);
+};
+
+test("a run that never reaches the reference is not called recovered", () => {
+  const m = stressed(0.35, 5, 0);
+  assert.equal(m.settling_s, null);
+  assert.equal(m.recovery_s, null);
+  assert.ok(m.final_error_pct > 40);
+  assert.equal(outcome(m, 0).code, "not_reached");
+});
+
+test("failing to reach before the moment and recovering after it are kept apart", () => {
+  const m = stressed(0.5, 5, 1000);
+  assert.equal(m.settling_s, null);
+  assert.ok(Math.abs(m.recovery_s - 0.411) < 1e-9);
+  assert.equal(outcome(m, 1000).code, "reached_after_push");
+  assert.equal(outcome(stressed(3, 15, 1000), 1000).code, "recovered");
+  assert.equal(outcome(stressed(3, 15, 0), 0).code, "reached");
+});
+
+test("an unknown starting side velocity can take the simulated car outside the model's range", () => {
+  const truth = record(data.vehicle, data.nominal.v, data.estimation, { torque: 0, mu: 1, initialVy: 1 });
+  const flags = envelope(data.vehicle, data.envelope, data.nominal.v, 1, truth.vy, truth.r, truth.delta);
+  assert.ok(flags.ayExceeded && flags.maxAy > 5.5 && flags.maxAy < 5.55);
+});
+
+test("redesigning the feedback poles changes observer feedback gains and leaves the estimation poles", () => {
+  const faster = redesign(data, { speedUp: 2 });
+  assert.notDeepEqual(suite(faster).observer_integral.Cc, controllers.observer_integral.Cc);
+  assert.deepEqual(faster.design.L, data.design.L);
+});
+
+test("a record without signals is still a record", () => {
+  const empty = runRecord({ lab: "control-studio", version: "x", settings: {}, model: {}, experiment: { torque: 1 },
+    law: {}, validity: { a: "unstable" }, metrics: {}, signals: {} });
+  assert.deepEqual(empty.signals, {});
+  assert.match(toCsv(empty), /# experiment: \{"torque":1\}\n# law/);
 });

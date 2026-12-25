@@ -224,6 +224,28 @@ test("pages in a real browser", { skip, timeout: 900000 }, async (t) => {
       }
     });
 
+    await t.test("review regressions: actuator status, estimation validity, unstable export", async () => {
+      const apply = (settings) => browser.run(`(() => { for (const [id, value] of ${JSON.stringify(Object.entries(settings))}) {
+        const e = document.getElementById(id); e.value = value; e.dispatchEvent(new Event("input", { bubbles: true })); }
+        return document.querySelector("#status strong").textContent; })()`);
+      browser.problems.length = 0;
+      await browser.view("actuator.html", SIZES[2], "dark");
+      assert.equal(await apply({ name: "observer_integral", angle: 0.35, rate: 5, torque: 0 }), "Reference not reached");
+      assert.equal(await apply({ angle: 0.5, torque: 1000 }), "Reference reached only after the outside moment");
+      await browser.view("estimation.html", SIZES[2], "dark");
+      assert.equal(await apply({ torque: 0, mu: 1, initialVy: 1 }), "The simulated car is outside the model's range");
+      await browser.view("control.html", SIZES[2], "dark");
+      assert.equal(await apply({ a: "state_feedback", b: "state_feedback", c: "", v: 60 }), "Unstable");
+      const text = await browser.run(`(async () => { const blobs = []; const real = URL.createObjectURL;
+        URL.createObjectURL = (b) => { blobs.push(b); return real(b); }; HTMLAnchorElement.prototype.click = () => {};
+        document.getElementById("export-json").click(); return blobs.length ? blobs[0].text() : ""; })()`);
+      const run = JSON.parse(text);
+      assert.equal(run.validity.state_feedback, "unstable");
+      assert.deepEqual(run.signals, {});
+      assert.ok(run.experiment.horizon > 0);
+      assert.deepEqual(browser.problems, []);
+    });
+
     await t.test("reduced motion draws the end of the run without animating", async () => {
       const frames = async (motion) => {
         await browser.view("drive.html", SIZES[2], "dark", motion);

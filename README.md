@@ -27,9 +27,9 @@ estimation. The emphasis is on controller performance, the assumptions under it 
 Each sentence is produced by `scripts/gallery.py` from computed results; a test fails if this list and the
 figures disagree.
 
-- Above 16.85 m/s the lateral-velocity zero is in the right half plane, so a steering step first moves the car sideways the other way.
+- Above 16.85 m/s the lateral-velocity zero is in the right half plane: after a steering step the body-frame lateral velocity first takes the sign opposite to its final one.
 - Feedforward ends 49 % away from the reference; both integral designs return to it.
-- The fixed state-feedback design is unstable above 45.87 m/s (root-solved); redesigned at each speed it stays stable.
+- With nominal mass and stiffness the fixed state-feedback design is unstable above 45.87 m/s (root-solved); redesigned at each tested speed from 5 to 60 m/s it stays stable.
 - After the push the observer's estimate is off by 0.178 m/s on average and the Kalman filter's by 0.020 m/s.
 - The Kalman filter's error grows fastest as tire stiffness falls and exceeds the observer's at a stiffness of 0.7: best for the assumed noise is not best for a wrong model.
 
@@ -52,7 +52,7 @@ python -m http.server 8000 --directory site
 | [Robustness](https://masoudzavi.github.io/vehicle-dynamics-active-steering-lab/robustness.html) | How far can the vehicle change before a fixed design fails? |
 
 Drive, Control, Actuator, Estimation and Robustness runs can be exported as JSON or CSV with their settings,
-signals, metrics and validity status. The [Academy](https://masoudzavi.github.io/vehicle-dynamics-active-steering-lab/academy.html) has twelve tutorials and the
+experiment, signals, metrics and validity status. The [Academy](https://masoudzavi.github.io/vehicle-dynamics-active-steering-lab/academy.html) has twelve tutorials and the
 [Research](https://masoudzavi.github.io/vehicle-dynamics-active-steering-lab/research.html) page sixteen figures with their data.
 
 ## Controller and estimation benchmarks
@@ -84,13 +84,17 @@ python -m venv .venv
 .venv\Scripts\python -m pytest -q -rs
 ```
 
+Supported: Python 3.11 and 3.12, on Windows and Linux (the combinations CI runs). The scripts and tests are run
+from the repository root and import the package from `src/`, so it does not have to be installed. To import
+`vdlab` from elsewhere, add `.venv\Scripts\python -m pip install -e .`.
+
 On Linux or macOS use `.venv/bin/python`. Node 22 or later runs the parity tests between the Python reference
 and the browser code, and a browser test of every page in Chrome, Chromium or Edge. Tests that cannot run are
 reported as skipped, which is not a pass.
 
 Verification status:
 
-- Hosted CI: 131 passed, none failed or skipped, on each of Ubuntu and Windows with Python 3.11 and 3.12,
+- Hosted CI: 133 passed, none failed or skipped, on each of Ubuntu and Windows with Python 3.11 and 3.12,
   including the private-identifier scans. The [release candidate report](docs/reports/FINAL_RELEASE_CANDIDATE_REPORT.md)
   records the revisions.
 - Historical replay: 57 numeric comparisons, 52 matches and 5 differences that depend on the time grid.
@@ -106,7 +110,7 @@ Verification status:
 
 `configs/` holds every parameter, `scripts/` generates `results/` and the site data, `site/` is the static
 website and `tests/` checks them. See also the [validation report](docs/reports/P2_1_VALIDATION_REPORT.md)
-and [design decisions](DESIGN.md).
+and [design decisions](DESIGN.md), and the [references](docs/REFERENCES.md).
 
 ## Engineering limitations
 

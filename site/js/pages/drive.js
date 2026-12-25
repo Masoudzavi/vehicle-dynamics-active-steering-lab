@@ -96,7 +96,9 @@ function update() {
     law: "no feedback: the steering is the input",
     validity: unstable ? "unstable" : flags.slipExceeded || flags.ayExceeded ? "outside model range" : "within model range",
     metrics: { max_slip_deg: flags.maxSlipDeg, max_ay_mps2: flags.maxAy, damping_ratio: zeta },
-    signals: { t_s: t, steer_rad: delta, r_radps: r, vy_mps: vy },
+    experiment: { steering_shape: u.shape, steering_amplitude_deg: u.steer, horizon_s: END, sample_time_s: H },
+    signals: { t_s: t, steer_rad: delta, r_radps: r, vy_mps: vy, slip_front_rad: slip[0].map((x) => x * DEG),
+      slip_rear_rad: slip[1].map((x) => x * DEG), ay_mps2: ay.map((x) => x * G) },
   });
   const degrees = (values) => Array.from(values, (v) => v / DEG);
   chart($("chart-delta"), { title: "Steering angle", unit: "°", t, series: [{ name: "steering", values: degrees(delta) }] });

@@ -31,3 +31,27 @@ export function metrics(run, experiment) {
       / (t[1] - t[0]) * 180) / Math.PI,
   };
 }
+
+/**
+ * What an actuator run did, from its metrics. Reaching the reference before the outside moment and recovering
+ * after it are separate questions; without a moment there is nothing to recover from.
+ */
+export function outcome(m, torque) {
+  const off = `The yaw rate ends ${m.final_error_pct.toFixed(1)}% from the reference.`;
+  if (torque === 0) {
+    return m.recovery_s === null
+      ? { code: "not_reached", title: "Reference not reached", detail: `${off} No outside moment acts.` }
+      : { code: "reached", title: "Reference reached", detail: "No outside moment acts." };
+  }
+  if (m.recovery_s === null) {
+    return { code: "not_recovered", title: "Not recovered within the simulation horizon",
+      detail: `${off} Before the outside moment it ${m.settling_s === null ? "had not" : "had"} reached the reference.` };
+  }
+  if (m.settling_s === null) {
+    return { code: "reached_after_push", title: "Reference reached only after the outside moment",
+      detail: "It was not reached before the moment acted. The moment turns the car the way that was asked and "
+        + "supplies part of the yaw rate, so holding it takes different, here attainable, steering." };
+  }
+  return { code: "recovered", title: "Reference reached, then recovered",
+    detail: "It was reached before the outside moment and again after it." };
+}

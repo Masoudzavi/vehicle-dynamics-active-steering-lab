@@ -212,3 +212,21 @@ def test_random_car_statistics_are_split_by_validity():
         assert inside["count"] + outside["count"] + u["unstable"] == study["samples"], name
     fixed = study["controllers"]["state_feedback"]
     assert (fixed["within_range"]["count"], fixed["stable_outside_range"]["count"], fixed["unstable"]) == (204, 86, 10)
+
+
+def test_actuator_map_keeps_reaching_and_recovering_apart():
+    """Review of 1.0.0: these runs miss the reference before the moment yet recover after it."""
+    cells = json.loads((ROOT / "results" / "p2_1" / "actuator.json").read_text(encoding="utf-8"))["map"]
+    cell = next(c for c in cells["observer_integral"] if c["angle_deg"] == 0.5 and c["rate_degps"] == 5)
+    assert cell["settling_s"] is None and not cell["settled"]
+    assert cell["recovery_s"] == pytest.approx(0.411, abs=1e-9)
+    for c in cells["observer_integral"] + cells["yaw_pi"]:
+        assert c["settled"] == (c["settling_s"] is not None and c["recovery_s"] is not None)
+
+
+def test_generated_wording_states_what_was_tested():
+    findings = " ".join(e["finding"] for e in json.loads(
+        (ROOT / "site" / "data" / "gallery.json").read_text(encoding="utf-8")))
+    assert "body-frame lateral velocity" in findings and "moves the car sideways" not in findings
+    assert "With nominal mass and stiffness" in findings and "lets the loop settle" not in findings
+

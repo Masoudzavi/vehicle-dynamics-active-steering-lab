@@ -46,6 +46,9 @@
       <section class="panel"><h2>Windup</h2>
         <p>While the actuator is at its limit, an integrator that keeps counting stores a correction that can never be delivered. It has to unwind later, which causes a swing the other way. Anti-windup stops the count while the limit is active.</p>
       </section>
+      <section class="panel"><h2>Before and after the outside moment</h2>
+        <p>A tight angle limit can leave the requested turn out of reach while the steering acts alone. The outside moment in this experiment turns the car the same way as the request, so afterwards less steering is needed and the reference can be reached. That is help from the disturbance, not a property of the controller.</p>
+      </section>
       <section class="panel"><h2>What the observer is told</h2>
         <p>An observer predicts the motion from the steering. Told the command instead of the angle that was really applied, its prediction drifts whenever a limit is active.</p>
       </section>

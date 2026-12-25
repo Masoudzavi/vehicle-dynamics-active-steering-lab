@@ -90,6 +90,9 @@ export function heatmap(container, { caption, rowName, columnName, rows, columns
     if (data?.marked) td.classList.add("marked");
     return td;
   })));
-  container.replaceChildren(el("div", { className: "scroll tall" },
-    el("table", { className: "heat" }, el("caption", {}, caption), head, ...body)));
+  // the caption sits outside the scrolling box, so that a wide grid does not carry its text off a small screen
+  const note = el("p", { className: "note", id: `${container.id}-caption` }, caption);
+  const table = el("table", { className: "heat" }, head, ...body);
+  table.setAttribute("aria-labelledby", note.id);
+  container.replaceChildren(note, el("div", { className: "scroll tall" }, table));
 }

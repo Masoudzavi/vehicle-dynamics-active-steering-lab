@@ -46,7 +46,7 @@
 
     <div class="explain">
       <section class="panel"><h2>Poles and zeros</h2>
-        <p>The poles are the car's own rhythms: their distance left of the axis is how fast a disturbance dies, their height how fast it swings. A zero belongs to one output. When the zero of lateral velocity is on the right, the car first slides one way and then settles the other way.</p>
+        <p>The poles are the car's own rhythms: their distance left of the axis is how fast a disturbance dies, their height how fast it swings. A zero belongs to one output. When the zero of lateral velocity is on the right, the velocity along the car’s side axis first takes one sign and then settles with the other; the path over the ground does not reverse.</p>
       </section>
       <section class="panel"><h2>Why the conditioning is scaled</h2>
         <p>A determinant says whether steering can reach every state, but its size depends on the units. The condition number here is computed after dividing each state and the steering by a declared typical size, so that speeds can be compared. The larger it is, the more lopsided the steering's authority.</p>

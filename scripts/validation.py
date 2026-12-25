@@ -90,7 +90,8 @@ def limits(cfg, s, suite):
                 run = actuator.run_sampled(cfg, suite[name], s, angle=np.radians(angle), rate=np.radians(rate))
                 m = closed_loop.metrics(cfg, run, s)
                 cells.append({"angle_deg": angle, "rate_degps": rate, "torque_peak_pct": m["torque_peak_pct"],
-                              "recovery_s": m["recovery_s"], "settled": not m["not_settled"]})
+                              "settling_s": m["settling_s"], "recovery_s": m["recovery_s"],
+                              "settled": not m["not_settled"]})
         out["map"][name] = cells
     for torque in s["sweep_torque"]:
         for name in ("yaw_pi", "integral_state_feedback", "observer_integral"):
@@ -367,11 +368,13 @@ def figures(plt, save, base, s, bench, lim, speed, maps, est_out):
     for ax, name in zip(axes, ("yaw_pi", "observer_integral")):
         cells = {(c["angle_deg"], c["rate_degps"]): c for c in lim["map"][name]}
         grid = [[cells[a, r]["torque_peak_pct"] for r in rates] for a in angles]
-        marks = {(i, j): "N" for i, a in enumerate(angles) for j, r in enumerate(rates) if not cells[a, r]["settled"]}
+        marks = {(i, j): ("B" if cells[a, r]["settling_s"] is None else "") + ("N" if cells[a, r]["recovery_s"] is None else "")
+                 for i, a in enumerate(angles) for j, r in enumerate(rates)
+                 if cells[a, r]["settling_s"] is None or cells[a, r]["recovery_s"] is None}
         mesh = heat(plt, ax, rates, angles, grid, SHORT[name], "rate limit [deg/s]", "angle limit [deg]",
                     marks, vmax=45)
         fig.colorbar(mesh, ax=ax, label="peak yaw-rate error [%]")
-    fig.suptitle("Actuator limits (N: not settled within the 5 s simulation horizon)")
+    fig.suptitle("Actuator limits (B: reference not reached before the moment; N: not recovered within the horizon)")
     fig.tight_layout()
     save(fig, base / "actuator_map.svg")
 
@@ -451,9 +454,10 @@ def benchmark_report(bench):
     far_pi = min((r for r in sweep_rows("yaw_pi") if not r["envelope_exceeded"]), key=lambda r: r["torque_peak_pct"])
     fast_obs = max(sweep_rows("observer_integral"), key=lambda r: r["parameter"])
     reading = [
-        f"- Yaw PI has the lowest peak error ({fmt(rows['yaw_pi']['torque_peak_pct'])} %) and uses "
-        f"{fmt(rows['yaw_pi']['peak_steer_deg'] / obs['peak_steer_deg'], 2)} times the peak steering of the "
-        "observer-based law. The ranking at one design point is not a ranking of the structures: the trade-off "
+        f"- Yaw PI has the lowest peak error ({fmt(rows['yaw_pi']['torque_peak_pct'])} %). Its largest steering, "
+        f"{fmt(rows['yaw_pi']['peak_steer_deg'])} deg, is its ideal command jump at t = 0 "
+        f"({fmt(rows['yaw_pi']['initial_steer_step_deg'])} deg), so set against the observer-based law's "
+        f"{fmt(obs['peak_steer_deg'])} deg it does not measure the steering needed against the moment. The ranking at one design point is not a ranking of the structures: the trade-off "
         "figure sweeps each design parameter.",
         f"- The observer-based law has a smaller peak error than the ideal full-state law "
         f"({fmt(obs['torque_peak_pct'])} % against {fmt(ideal['torque_peak_pct'])} %). This is not an advantage of "
@@ -577,7 +581,7 @@ def robustness_report(s, speed, sweeps, maps, unc, lim, boundary):
                 *[fmt(u["stable_outside_range"]["torque_peak_pct"][k]) if u["stable_outside_range"]["count"] else "-"
                   for k in ("median", "p95")], str(u["unstable"])] for n, u in unc["controllers"].items()]),
         "### All stable cases together, as first reported (both groups mixed)",
-        table(["controller", "unstable", "settled", "peak median [%]", "peak p95 [%]", "peak max [%]",
+        table(["controller", "unstable", "settled and recovered", "peak median [%]", "peak p95 [%]", "peak max [%]",
                "steady error p95 [%]"], unc_rows),
         "## Yaw-moment magnitude with the nominal actuator limits",
         table(["torque [N m]", "controller", "peak error [%]", "final error [%]", "saturated share",

@@ -145,8 +145,9 @@ def vehicle_figures(g: Gallery, cfg):
     ax.axvline(crossing, color="#f2b84b", linewidth=1, linestyle=(0, (5, 4)))
     ax.set_ylim(-40, 45)
     g.add("zeros", "Vehicle", "Zeros against speed",
-          f"Above {crossing:.2f} m/s the lateral-velocity zero is in the right half plane, so a steering step "
-          "first moves the car sideways the other way.", nominal + " The frame is cut at -40 1/s.",
+          f"Above {crossing:.2f} m/s the lateral-velocity zero is in the right half plane: after a steering step the "
+          "body-frame lateral velocity first takes the sign opposite to its final one.",
+          nominal + " The frame is cut at -40 1/s.",
           {"v_mps": SPEEDS, "zero_vy": z[:, 0], "zero_r": z[:, 1]}, fig)
 
     factors = (1.0, 0.7, 0.4)
@@ -249,15 +250,21 @@ def limit_figures(g: Gallery, cfg, settings):
     rates = sorted({r["rate_degps"] for r in rows})
     lookup = {(r["angle_deg"], r["rate_degps"]): r for r in rows}
     values = np.array([[lookup[a, r]["torque_peak_pct"] for r in rates] for a in angles])
-    marks = [["" if lookup[a, r]["settled"] else "*" for r in rates] for a in angles]
+    marks = [[("†" if lookup[a, r]["settling_s"] is None else "") + ("*" if lookup[a, r]["recovery_s"] is None else "")
+              for r in rates] for a in angles]
     fig = heat(values, angles, rates, "rate limit [deg/s]", "angle limit [deg]",
-               "peak yaw-rate error [%], * not settled", marks)
-    lost = max(a for a in angles if not any(lookup[a, r]["settled"] for r in rates))
+               "peak yaw-rate error [%], † not reached before the moment, * not recovered", marks)
+    lost = max(a for a in angles if all(lookup[a, r]["settling_s"] is None for r in rates))
+    back = all(lookup[a, r]["recovery_s"] is not None for a in angles if a <= lost for r in rates)
+    after = ("yet all of those runs recover once the moment, which turns the car the same way, is acting"
+             if back else "and some of them do not recover after it either")
     g.add("actuator_map", "Limits", "How much actuator the correction needs",
-          f"With an angle limit of {lost:g} deg or less no rate limit tested lets the loop settle.",
+          f"With an angle limit of {lost:g} deg or less no tested rate limit reaches the reference before the outside "
+          f"moment, {after}.",
           f"Observer integral with anti-windup, {cfg.v:g} m/s.",
           {"angle_deg": [r["angle_deg"] for r in rows], "rate_deg_s": [r["rate_degps"] for r in rows],
-           "peak_yaw_rate_error_pct": [r["torque_peak_pct"] for r in rows], "settled": [r["settled"] for r in rows]}, fig)
+           "peak_yaw_rate_error_pct": [r["torque_peak_pct"] for r in rows], "settled": [r["settled"] for r in rows],
+           "settling_before_s": [r["settling_s"] for r in rows], "recovery_s": [r["recovery_s"] for r in rows]}, fig)
 
 
 def robustness_figures(g: Gallery, cfg):
@@ -280,8 +287,9 @@ def robustness_figures(g: Gallery, cfg):
     boundary = brentq(lambda x: float(np.linalg.eigvals(
         closed_loop.assemble(robustness.variant(cfg, v=x), fixed)[0]).real.max()), v[after - 1], v[after])
     g.add("speed_stability", "Robustness", "A fixed design against speed",
-          f"The fixed state-feedback design is unstable above {boundary:.2f} m/s (root-solved); redesigned at each "
-          "speed it stays stable.", f"Gains from {cfg.v:g} m/s. A rate below zero means unstable.",
+          f"With nominal mass and stiffness the fixed state-feedback design is unstable above {boundary:.2f} m/s "
+          f"(root-solved); redesigned at each tested speed from {v.min():g} to {v.max():g} m/s it stays stable.",
+          f"Gains from {cfg.v:g} m/s. A rate below zero means unstable.",
           {"v_mps": v, "fixed_per_s": decay["one fixed design"], "fixed_status": status["fixed"],
            "redesigned_per_s": decay["redesigned at each speed"], "redesigned_status": status["redesigned"]}, fig)
 

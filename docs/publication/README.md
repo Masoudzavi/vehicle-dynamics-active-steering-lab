@@ -1,6 +1,6 @@
 # Publication
 
-The owner approved publication of version 1.0.0.
+Version 1.0.0 is published.
 
 | | |
 | --- | --- |

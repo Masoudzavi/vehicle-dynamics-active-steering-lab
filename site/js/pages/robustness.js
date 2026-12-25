@@ -57,10 +57,12 @@ try {
     }
     current = runRecord({
       lab: "robustness", version: data.version, settings: u,
-      model: { vehicle: p, speed_mps: u.v, envelope: data.envelope }, law: { [u.name]: c },
+      model: { vehicle: p, speed_mps: u.v, envelope: data.envelope }, experiment, law: { [u.name]: c },
       validity: !run ? "unstable" : outside ? "outside model range" : "within model range",
       metrics: { growth_rate_per_s: growth, ...(m ?? {}) },
-      signals: run ? { t_s: run.t, r_radps: run.r, vy_mps: run.vy, steer_rad: run.delta } : {},
+      signals: run ? { t_s: run.t, r_ref_radps: run.t.map(() => experiment.reference),
+        torque_nm: run.t.map((t) => (t >= experiment.torque_time - 1e-9 ? experiment.torque : 0)), r_radps: run.r,
+        vy_mps: run.vy, steer_rad: run.delta } : {},
     });
     readouts($("readouts"), [
       ["Slowest decay rate [1/s]", run ? (-growth).toFixed(2) : "grows"],
@@ -76,7 +78,8 @@ try {
 
     const rows = studies.stiffness.filter((r) => r.controller === u.name && r.v_mps === Number(u.map));
     heatmap($("grid"), {
-      caption: `${NAMES[u.name]} at ${u.map} m/s, gains fixed at the 30 m/s design. Peak yaw-rate error [%]. `
+      caption: `${NAMES[u.name]} at ${u.map} m/s, gains fixed at the ${data.nominal.v} m/s design, nominal mass and `
+        + "yaw inertia (the speed and mass sliders do not change this grid). Peak yaw-rate error [%]. "
         + "“unstable” diverges; “range” is stable but outside the model's range; “ref.” means the reference itself is outside it. "
         + "The outlined cell is the stiffness chosen on the left.",
       rowName: "rear", columnName: "front", rows: unique(rows, "cr"), columns: unique(rows, "cf"),
@@ -108,7 +111,7 @@ try {
       { name: `${name}, within range`, values: line(design, true), color, dash, markers: "solid" },
       { name: `${name}, stable but outside range`, values: line(design, false), color, markers: "hollow" },
     ]).filter((s) => s.values.some((v) => v !== null));
-    chart($("chart-speed"), { title: "Peak yaw-rate error against speed", unit: "%", t: speeds, xName: "speed",
+    chart($("chart-speed"), { title: "Peak yaw-rate error against speed, nominal mass and stiffness", unit: "%", t: speeds, xName: "speed",
       xUnit: "m/s", series, bands, bandName: "fixed design unstable" });
     if (run) {
       chart($("chart-r"), { title: outside ? "Yaw rate, this car (outside the model's range)" : "Yaw rate, this car", unit: "°/s", t: run.t, reference: experiment.reference / DEG,

@@ -2,14 +2,13 @@ cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
 title: "Vehicle Dynamics & Active Steering Lab"
 type: software
-version: 1.0.0
+version: 1.0.1
 authors:
   - given-names: Masoud
     family-names: Esmaeili
 license: MIT
 repository-code: "https://github.com/Masoudzavi/vehicle-dynamics-active-steering-lab"
 url: "https://masoudzavi.github.io/vehicle-dynamics-active-steering-lab/"
-date-released: 2026-12-24
 abstract: "A reproducible engineering laboratory for lateral vehicle dynamics, active steering, feedback control, robustness and state estimation."
 keywords:
   - vehicle dynamics

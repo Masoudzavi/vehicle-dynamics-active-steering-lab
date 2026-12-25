@@ -17,7 +17,7 @@
   "key": "zeros",
   "group": "Vehicle",
   "title": "Zeros against speed",
-  "finding": "Above 16.85 m/s the lateral-velocity zero is in the right half plane, so a steering step first moves the car sideways the other way.",
+  "finding": "Above 16.85 m/s the lateral-velocity zero is in the right half plane: after a steering step the body-frame lateral velocity first takes the sign opposite to its final one.",
   "settings": "Nominal car, speed 5 to 60 m/s. The frame is cut at -40 1/s."
  },
  {
@@ -66,14 +66,14 @@
   "key": "actuator_map",
   "group": "Limits",
   "title": "How much actuator the correction needs",
-  "finding": "With an angle limit of 0.5 deg or less no rate limit tested lets the loop settle.",
+  "finding": "With an angle limit of 0.5 deg or less no tested rate limit reaches the reference before the outside moment, yet all of those runs recover once the moment, which turns the car the same way, is acting.",
   "settings": "Observer integral with anti-windup, 30 m/s."
  },
  {
   "key": "speed_stability",
   "group": "Robustness",
   "title": "A fixed design against speed",
-  "finding": "The fixed state-feedback design is unstable above 45.87 m/s (root-solved); redesigned at each speed it stays stable.",
+  "finding": "With nominal mass and stiffness the fixed state-feedback design is unstable above 45.87 m/s (root-solved); redesigned at each tested speed from 5 to 60 m/s it stays stable.",
   "settings": "Gains from 30 m/s. A rate below zero means unstable."
  },
  {

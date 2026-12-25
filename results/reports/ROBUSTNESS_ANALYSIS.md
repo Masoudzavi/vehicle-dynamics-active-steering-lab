@@ -90,7 +90,7 @@ All gains are designed at 30 m/s with nominal parameters and held fixed unless a
 
 ### All stable cases together, as first reported (both groups mixed)
 
-| controller | unstable | settled | peak median [%] | peak p95 [%] | peak max [%] | steady error p95 [%] |
+| controller | unstable | settled and recovered | peak median [%] | peak p95 [%] | peak max [%] | steady error p95 [%] |
 | --- | --- | --- | --- | --- | --- | --- |
 | Feedforward | 0 | 0 | 64.9 | 144 | 220 | 141 |
 | Yaw damping | 0 | 0 | 18.6 | 30.2 | 35.9 | 29 |
