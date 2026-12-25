@@ -1,6 +1,6 @@
 # Publication
 
-Version 1.0.0 is published.
+Version 1.0.1 is published.
 
 | | |
 | --- | --- |

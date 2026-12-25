@@ -6,7 +6,7 @@
 
 [![Top view of a single-track vehicle in a steady left turn with body and ground axes, velocity, slip angles, tire forces and yaw rate, above the yaw-rate and lateral-velocity responses to a steering step](docs/assets/hero.svg)](https://masoudzavi.github.io/vehicle-dynamics-active-steering-lab/)
 
-**[Open the interactive laboratory](https://masoudzavi.github.io/vehicle-dynamics-active-steering-lab/drive.html)** · [Research gallery](https://masoudzavi.github.io/vehicle-dynamics-active-steering-lab/research.html) · [Release v1.0.0](https://github.com/Masoudzavi/vehicle-dynamics-active-steering-lab/releases/tag/v1.0.0) · [Documentation](#project-architecture) · [High-resolution image](docs/assets/hero.png)
+**[Open the interactive laboratory](https://masoudzavi.github.io/vehicle-dynamics-active-steering-lab/drive.html)** · [Research gallery](https://masoudzavi.github.io/vehicle-dynamics-active-steering-lab/research.html) · [Release v1.0.1](https://github.com/Masoudzavi/vehicle-dynamics-active-steering-lab/releases/tag/v1.0.1) · [Documentation](#project-architecture) · [High-resolution image](docs/assets/hero.png)
 
 ## Engineering overview
 

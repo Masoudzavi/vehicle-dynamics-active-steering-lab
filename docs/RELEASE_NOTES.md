@@ -1,6 +1,6 @@
 # Release notes
 
-## 1.0.1 — not yet released
+## 1.0.1 — 2026-12-25
 
 Corrections after an independent review. The vehicle model, the controller gains and the nominal results are
 unchanged.
